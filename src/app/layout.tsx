@@ -3,6 +3,7 @@ import { Manrope, Inter, Fraunces, Cormorant_Garamond, Bricolage_Grotesque } fro
 import './globals.css';
 import Providers from '@/components/providers';
 import PWARegister from '@/components/pwa-register';
+import { APP_DOMAIN } from '@/lib/storefront/url';
 
 const manrope = Manrope({
   variable: '--font-manrope',
@@ -41,9 +42,30 @@ const bricolage = Bricolage_Grotesque({
   preload: false,
 });
 
+const SITE_TITLE = 'Shelflyd · Your own online store, in minutes';
+const SITE_DESCRIPTION =
+  'Beautiful templates, ordering by chat, secure payments, orders, stock and your own domain. Buy and sell on Shelflyd, the platform for African businesses.';
+
 export const metadata: Metadata = {
+  // Link previews (WhatsApp, X, LinkedIn, iMessage) need absolute URLs; pages that set their own (stores, products) keep theirs.
+  metadataBase: new URL(`https://www.${APP_DOMAIN}`),
   title: 'Shelflyd · Shop local businesses online',
   description: 'Buy and sell anything on Shelflyd, the platform for African businesses.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Shelflyd',
+    url: '/',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    // 1200×630 JPEG under 300 KB: the size WhatsApp shows as a large preview.
+    images: [{ url: '/og/shelflyd.jpg', width: 1200, height: 630, alt: 'Shelflyd: your own online store, in minutes' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/og/shelflyd.jpg'],
+  },
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
