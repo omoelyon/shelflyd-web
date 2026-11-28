@@ -201,14 +201,14 @@ function Builder({ businessId, businessName, onOpenChange, editing, initialItem 
     <>
       <DialogHeader className="shrink-0 gap-1 border-b p-4 pr-12">
         <DialogTitle className="flex items-center gap-2 text-base font-semibold">
-          <Layers className="h-4 w-4 text-[#0058be]" aria-hidden="true" />
+          <Layers className="h-4 w-4 text-[color:var(--sf-accent-text,#0058be)]" aria-hidden="true" />
           {editing ? 'Edit set' : 'Build a set'}
         </DialogTitle>
         <DialogDescription>{businessName ? `From ${businessName}` : 'Order the same combo several times.'}</DialogDescription>
       </DialogHeader>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
-        <div className="rounded-lg bg-[#eff4ff] px-3 py-2.5 text-xs text-[#0058be]">
+        <div className="rounded-lg bg-[color:var(--sf-accent-soft,#eff4ff)] px-3 py-2.5 text-xs text-[color:var(--sf-accent-text,#0058be)]">
           <span className="font-semibold">Step 1.</span> Add what goes in <u>one</u> set. You&apos;ll choose how many sets next.
         </div>
 
@@ -273,7 +273,7 @@ function Builder({ businessId, businessName, onOpenChange, editing, initialItem 
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-9 shrink-0 border-[#0058be]/30 bg-[#eff4ff] text-[#0058be] hover:bg-[#dbe7ff]"
+                      className="h-9 shrink-0 border-[color:var(--sf-accent-line,rgba(0,88,190,0.3))] bg-[color:var(--sf-accent-soft,#eff4ff)] text-[color:var(--sf-accent-text,#0058be)] hover:bg-[color:var(--sf-accent-soft-hover,#dbe7ff)]"
                       onClick={() => addProduct(p)}
                     >
                       Add to set
@@ -336,7 +336,7 @@ function Builder({ businessId, businessName, onOpenChange, editing, initialItem 
 
         <Button
           type="button"
-          className="h-11 w-full bg-[#091426] text-white hover:bg-[#091426]/90"
+          className="h-11 w-full bg-[color:var(--sf-accent,#091426)] text-[color:var(--sf-accent-fg,#ffffff)] hover:opacity-90"
           disabled={submitting || isLoading || stillLoading}
           onClick={submit}
         >
@@ -385,7 +385,7 @@ export function BuildSetButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={cn('inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[#0058be] hover:underline', className)}
+          className={cn('inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[color:var(--sf-accent-text,#0058be)] hover:underline', className)}
         >
           <Layers className="h-4 w-4" aria-hidden="true" />
           {label}

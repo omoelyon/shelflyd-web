@@ -9,6 +9,7 @@ import About from './sections/about';
 import AnnouncementBar from './sections/announcement-bar';
 import Hero from './sections/hero';
 import Categories from './sections/categories';
+import Collections from './sections/collections';
 import Cta from './sections/cta';
 import Faq from './sections/faq';
 import Featured from './sections/featured';
@@ -36,6 +37,7 @@ const REGISTRY: Registry = {
   testimonials: Testimonials,
   cta: Cta,
   socials: Socials,
+  collections: Collections,
 };
 
 /** Sections that sit at the very top of a page: they are on screen at once, so they are never scroll-revealed. */

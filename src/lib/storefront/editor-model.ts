@@ -6,6 +6,8 @@ import {
   type AnnouncementSection,
   type CartSettings,
   type CategoriesSection,
+  type CollectionsSection,
+  heroProps,
   type CtaSection,
   type CustomPage,
   type FaqSection,
@@ -48,6 +50,7 @@ export const MAX_PER_TYPE: Record<SectionType, number> = {
   testimonials: 1,
   cta: 3,
   socials: 1,
+  collections: 2,
 };
 
 export const SECTION_LABEL: Record<SectionType, string> = {
@@ -64,6 +67,7 @@ export const SECTION_LABEL: Record<SectionType, string> = {
   testimonials: 'Customer reviews',
   cta: 'Call to action',
   socials: 'Social links',
+  collections: 'Collections',
 };
 
 export const SECTION_BLURB: Record<SectionType, string> = {
@@ -80,6 +84,7 @@ export const SECTION_BLURB: Record<SectionType, string> = {
   testimonials: 'Quotes from happy customers.',
   cta: 'A coloured band with a message and a button.',
   socials: 'Links to your Instagram, Facebook, TikTok, X or YouTube.',
+  collections: 'Up to 4 big tiles (New in, Best sellers…), each with a photo and a button.',
 };
 
 /** Text limits (characters / counts), identical to the server's. */
@@ -88,6 +93,13 @@ export const LIMITS = {
   heroHeading: 80,
   heroTagline: 200,
   heroLocation: 120,
+  heroEyebrow: 40,
+  heroStats: 3,
+  heroStatValue: 12,
+  heroStatLabel: 40,
+  collectionItems: 4,
+  collectionTitle: 40,
+  collectionText: 100,
   productsTitle: 60,
   aboutTitle: 60,
   aboutBody: 2000,
@@ -127,7 +139,7 @@ export function newSection(type: SectionType): StorefrontSection {
       return s;
     }
     case 'hero': {
-      const s: HeroSection = { id, type, variant: 'tinted', props: { heading: '', tagline: '', image: '', showOpenBadge: true, location: '' } };
+      const s: HeroSection = { id, type, variant: 'tinted', props: heroProps() };
       return s;
     }
     case 'products': {
@@ -187,6 +199,11 @@ export function newSection(type: SectionType): StorefrontSection {
     }
     case 'socials': {
       const s: SocialsSection = { id, type, variant: 'row', props: { title: 'Follow us', instagram: '', facebook: '', tiktok: '', x: '', youtube: '' } };
+      return s;
+    }
+    case 'collections': {
+      const tile = (title: string) => ({ title, text: '', image: '', buttonLabel: 'Shop now', link: '' });
+      const s: CollectionsSection = { id, type, variant: 'tiles', props: { title: '', items: [tile('New in'), tile('Best sellers'), tile('Gift ideas')] } };
       return s;
     }
   }
@@ -260,7 +277,7 @@ export function sectionSummary(s: StorefrontSection): string {
     case 'announcement':
       return s.props.text.trim() || 'No text yet';
     case 'hero':
-      return `${s.variant === 'banner' ? 'Banner' : 'Card'}${s.props.heading.trim() ? ` · ${s.props.heading.trim()}` : ''}`;
+      return `${{ tinted: 'Card', banner: 'Banner', overlay: 'Photo with panel', split: 'Split' }[s.variant]}${s.props.heading.trim() ? ` · ${s.props.heading.trim()}` : ''}`;
     case 'products': {
       const look = { grid: 'Cards', portrait: 'Portrait photos', compact: 'Compact' }[s.variant];
       return `${look} · ${s.props.columns} columns`;
@@ -289,6 +306,8 @@ export function sectionSummary(s: StorefrontSection): string {
       const n = [s.props.instagram, s.props.facebook, s.props.tiktok, s.props.x, s.props.youtube].filter((v) => v.trim()).length;
       return n ? count(n, 'link') : 'Add your profiles';
     }
+    case 'collections':
+      return `${{ tiles: 'Photo tiles', panels: 'Panels', circles: 'Circles' }[s.variant]} · ${count(s.props.items.length, 'collection')}`;
   }
 }
 
@@ -372,7 +391,13 @@ function sectionProblem(s: StorefrontSection, where: string): string | null {
         t(s.props.heading, LIMITS.heroHeading, 'the heading') ??
         t(s.props.tagline, LIMITS.heroTagline, 'the tagline') ??
         t(s.props.location, LIMITS.heroLocation, 'the location') ??
-        link(s.props.image, 'the image')
+        t(s.props.eyebrow, LIMITS.heroEyebrow, 'the small line above the heading') ??
+        t(s.props.buttonLabel, LIMITS.buttonLabel, 'the button label') ??
+        link(s.props.image, 'the image') ??
+        link(s.props.buttonLink, 'the button link') ??
+        (s.props.stats.length > LIMITS.heroStats ? `${where}: at most ${LIMITS.heroStats} highlights.` : null) ??
+        s.props.stats.map((i) => t(i.value, LIMITS.heroStatValue, 'a highlight') ?? t(i.label, LIMITS.heroStatLabel, 'a highlight label')).find(Boolean) ??
+        null
       );
     case 'products':
       return t(s.props.title, LIMITS.productsTitle, 'the title');
@@ -438,6 +463,19 @@ function sectionProblem(s: StorefrontSection, where: string): string | null {
         }
       }
       return t(s.props.title, LIMITS.sectionTitle, 'the title');
+    case 'collections': {
+      if (s.props.items.length > LIMITS.collectionItems) return `${where}: at most ${LIMITS.collectionItems} collections.`;
+      for (const i of s.props.items) {
+        const p =
+          t(i.title, LIMITS.collectionTitle, 'a collection name') ??
+          t(i.text, LIMITS.collectionText, 'a collection line') ??
+          t(i.buttonLabel, LIMITS.buttonLabel, 'a button label') ??
+          link(i.image, 'a collection photo') ??
+          link(i.link, 'a collection link');
+        if (p) return p;
+      }
+      return t(s.props.title, LIMITS.sectionTitle, 'the title');
+    }
   }
 }
 

@@ -17,8 +17,8 @@ export default function ImageText({ section }: { section: ImageTextSection }) {
 
   const text = hasText && (
     <div className={cn('max-w-xl', !hasImage && 'max-w-3xl')}>
-      {heading.trim() && <h2 className="text-2xl font-semibold">{heading}</h2>}
-      {body.trim() && <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">{body}</p>}
+      {heading.trim() && <h2 className="text-balance text-2xl font-semibold leading-tight sm:text-4xl">{heading}</h2>}
+      {body.trim() && <p className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground sm:text-lg">{body}</p>}
       {buttonLabel.trim() && buttonLink.trim() && (
         <SectionLink
           href={buttonLink}
@@ -32,8 +32,8 @@ export default function ImageText({ section }: { section: ImageTextSection }) {
   );
 
   return (
-    <section aria-label={heading.trim() || 'Image and text'} className="max-w-7xl mx-auto px-4 pt-10">
-      <div className={cn('grid items-center gap-6 md:gap-10', hasImage && hasText && 'md:grid-cols-2')}>
+    <section aria-label={heading.trim() || 'Image and text'} className="max-w-7xl mx-auto px-4 pt-10 sm:pt-16">
+      <div className={cn('grid items-center gap-6 md:gap-14', hasImage && hasText && 'md:grid-cols-2')}>
         {hasImage && (
           <div className={cn('relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted', section.variant === 'right' && 'md:order-2')}>
             <SafeImage src={image} alt={heading.trim()} sizes="(min-width: 768px) 50vw, 100vw" />

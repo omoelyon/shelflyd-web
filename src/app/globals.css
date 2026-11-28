@@ -396,3 +396,12 @@
 .dash-page [data-slot="stat-card"]:nth-child(3) { animation-delay: 90ms; }
 .dash-page [data-slot="stat-card"]:nth-child(4) { animation-delay: 120ms; }
 .dash-page [data-slot="stat-card"]:nth-child(n+5) { animation-delay: 150ms; }
+
+/* Storefront ticker: the strip holds the items twice, so sliding it by half loops seamlessly. Paused on hover;
+   still for people who turn motion off (the items then wrap and stay put). */
+@keyframes sf-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.sf-marquee { animation: sf-marquee var(--sf-marquee-duration, 40s) linear infinite; }
+.sf-marquee-wrap:hover .sf-marquee, .sf-marquee-wrap:focus-within .sf-marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sf-marquee { animation: none; }
+}

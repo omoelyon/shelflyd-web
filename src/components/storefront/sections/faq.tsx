@@ -11,7 +11,7 @@ export default function Faq({ section }: { section: FaqSection }) {
     <section aria-label={title || 'Questions'} className="max-w-7xl mx-auto px-4 pt-10">
       <div className="max-w-3xl">
         {title.trim() && <h2 className="mb-4 text-xl font-semibold">{title}</h2>}
-        <div className="divide-y rounded-xl border bg-white">
+        <div className="divide-y rounded-xl border bg-card">
           {items.map((item, i) => (
             <details key={`${item.question}-${i}`} className="sf-faq group px-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-sm font-medium outline-none transition-colors duration-200 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">

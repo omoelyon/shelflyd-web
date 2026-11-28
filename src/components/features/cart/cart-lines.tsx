@@ -173,23 +173,23 @@ export default function CartLines({
           <button
             type="button"
             onClick={startSelecting}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0058be] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--sf-accent-text,#0058be)] hover:underline"
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             Group items into sets
           </button>
         ) : (
-          <div className="flex items-start gap-2 rounded-lg bg-[#eff4ff] p-2.5">
-            <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#0058be]" aria-hidden="true" />
-            <p className="min-w-0 flex-1 text-xs text-[#0b2a5b]">Ordering the same combo for several people? Group items into sets.</p>
-            <Button type="button" size="xs" variant="ghost" className="shrink-0 text-[#0058be] hover:bg-white/60" onClick={startSelecting}>
+          <div className="flex items-start gap-2 rounded-lg bg-[color:var(--sf-accent-soft,#eff4ff)] p-2.5">
+            <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--sf-accent-text,#0058be)]" aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-xs text-[color:var(--sf-accent-ink,#0b2a5b)]">Ordering the same combo for several people? Group items into sets.</p>
+            <Button type="button" size="xs" variant="ghost" className="shrink-0 text-[color:var(--sf-accent-text,#0058be)] hover:bg-white/60" onClick={startSelecting}>
               Group items
             </Button>
             <button
               type="button"
               onClick={dismissHint}
               aria-label="Dismiss this tip"
-              className="-mr-1 shrink-0 rounded p-1 text-[#0b2a5b]/60 hover:text-[#0b2a5b]"
+              className="-mr-1 shrink-0 rounded p-1 text-[color:var(--sf-accent-ink,#0b2a5b)] opacity-60 hover:opacity-100"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -197,9 +197,9 @@ export default function CartLines({
         ))}
 
       {selecting && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-[#eff4ff] p-2.5">
-          <p className="min-w-0 text-xs text-[#0b2a5b]">Tick the items that go together in one set</p>
-          <Button type="button" size="xs" variant="ghost" className="shrink-0 text-[#0058be] hover:bg-white/60" onClick={stopSelecting}>
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-[color:var(--sf-accent-soft,#eff4ff)] p-2.5">
+          <p className="min-w-0 text-xs text-[color:var(--sf-accent-ink,#0b2a5b)]">Tick the items that go together in one set</p>
+          <Button type="button" size="xs" variant="ghost" className="shrink-0 text-[color:var(--sf-accent-text,#0058be)] hover:bg-white/60" onClick={stopSelecting}>
             Cancel
           </Button>
         </div>
@@ -225,7 +225,7 @@ export default function CartLines({
                 ? 'pointer-events-none -translate-x-3 opacity-0 transition-[opacity,translate] duration-200 ease-in'
                 : 'sf-rise',
               selecting && 'cursor-pointer',
-              selecting && ticked && 'ring-2 ring-[#0058be]/50',
+              selecting && ticked && 'ring-2 ring-[color:var(--sf-accent-line,rgba(0,88,190,0.5))]',
             )}
             style={{ '--sf-i': index } as CSSProperties}
           >
@@ -235,7 +235,7 @@ export default function CartLines({
                 checked={ticked}
                 onChange={() => toggle(product)}
                 aria-label={`Select ${product.name}`}
-                className="h-4 w-4 shrink-0 accent-[#0058be]"
+                className="h-4 w-4 shrink-0 accent-[color:var(--sf-accent,#0058be)]"
               />
             )}
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">

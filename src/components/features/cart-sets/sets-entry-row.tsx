@@ -11,7 +11,7 @@ export default function SetsEntryRow({ businessId, businessName }: { businessId:
   return (
     <div className="mb-6 flex flex-col gap-2 rounded-xl border border-dashed px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
-        <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#0058be]" aria-hidden="true" />
+        <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--sf-accent-text,#0058be)]" aria-hidden="true" />
         Same combo for a team or event? Build one set, then choose how many.
       </p>
       <BuildSetButton businessId={businessId} businessName={businessName} appearance="outline" className="h-10 shrink-0" />

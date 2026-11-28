@@ -11,10 +11,10 @@ import { useThemeStore } from '@/stores/theme.store';
  * Pass enabled=false to skip it (while the design is still loading, or in the editor preview).
  */
 export function useApplyDesignTheme(design: StorefrontDesign, enabled = true) {
-  const { primary, radius, headingFont, bodyFont } = design.theme;
+  const { primary, radius, headingFont, bodyFont, tone } = design.theme;
   useEffect(() => {
     if (!enabled) return;
-    const vars = themeCssVars({ primary, radius, headingFont, bodyFont });
+    const vars = themeCssVars({ primary, radius, headingFont, bodyFont, tone });
     const root = document.documentElement.style;
     const previous = Object.keys(vars).map((name) => [name, root.getPropertyValue(name)] as const);
     const previousPrimary = useThemeStore.getState().primaryColor;
@@ -27,5 +27,5 @@ export function useApplyDesignTheme(design: StorefrontDesign, enabled = true) {
       }
       useThemeStore.setState({ primaryColor: previousPrimary });
     };
-  }, [enabled, primary, radius, headingFont, bodyFont]);
+  }, [enabled, primary, radius, headingFont, bodyFont, tone]);
 }

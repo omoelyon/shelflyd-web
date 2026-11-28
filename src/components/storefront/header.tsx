@@ -59,7 +59,7 @@ function Brand() {
               <Store className="h-5 w-5" style={{ color: readableTextOn(primary) }} />
             </div>
           )}
-          <span className="truncate whitespace-nowrap font-bold text-lg text-[#091426]" style={{ fontFamily: 'var(--sf-heading-font, var(--font-manrope))' }}>
+          <span className="truncate whitespace-nowrap font-bold text-lg text-(color:--sf-ink)" style={{ fontFamily: 'var(--sf-heading-font, var(--font-manrope))' }}>
             {info?.name}
           </span>
         </>
@@ -92,7 +92,7 @@ function CartLink({ totalItems }: { totalItems: number }) {
   const { slug, design, preview } = useStorefront();
   const primary = design.theme.primary;
   const inner = (
-    <div className="h-9 w-9 rounded-lg flex items-center justify-center text-[#64748b] transition-[color,background-color,transform,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#091426] hover:bg-[#eff4ff] active:scale-90">
+    <div className="h-9 w-9 rounded-lg flex items-center justify-center text-(color:--sf-ink-muted) transition-[color,background-color,transform,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-(color:--sf-ink) hover:bg-muted active:scale-90">
       <ShoppingCart className="h-4.5 w-4.5" />
       <CartBadge count={totalItems} primary={primary} />
     </div>
@@ -131,7 +131,7 @@ function NavLinks({ className, listClassName }: { className?: string; listClassN
             <SfLink
               href={l.href}
               aria-current={active === l.key ? 'page' : undefined}
-              className="relative block whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-[#64748b] outline-none transition-[color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#091426] hover:after:scale-x-100 focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:text-[#091426] aria-[current=page]:after:scale-x-100"
+              className="relative block whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-(color:--sf-ink-muted) outline-none transition-[color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-(color:--sf-ink) hover:after:scale-x-100 focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/10 aria-[current=page]:text-(color:--sf-ink) aria-[current=page]:after:scale-x-100"
             >
               {l.label}
             </SfLink>
@@ -185,13 +185,13 @@ function AccountMenu() {
         type="button"
         disabled={preview}
         aria-label="Your account"
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eff4ff] text-xs font-semibold text-[#091426] outline-none transition-[background-color,transform,scale] duration-200 hover:bg-[#dce9ff] focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-xs font-semibold text-(color:--sf-ink) outline-none transition-[background-color,transform,scale] duration-200 hover:bg-(color:--sf-line) focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95"
       >
         {initials || <UserCircle className="h-4.5 w-4.5" aria-hidden="true" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <div className="mb-1 px-2 py-1.5">
-          <p className="truncate text-sm font-semibold text-[#0b1c30]">{[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Signed in'}</p>
+          <p className="truncate text-sm font-semibold text-popover-foreground">{[user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Signed in'}</p>
           {user?.email && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
         </div>
         <DropdownMenuSeparator />
@@ -238,10 +238,10 @@ export default function StorefrontHeader({ totalItems, isAuthenticated }: Header
   const scrolled = useScrolled(sticky);
   const bar = cn(
     // The shadow and glass fade between "resting" and "scrolled" instead of snapping.
-    'z-50 border-b border-[#e2e8f0]/60 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+    'z-50 border-b border-(color:--sf-line)/60 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
     scrolled
-      ? 'bg-white/95 shadow-[0_8px_28px_-14px_rgba(9,20,38,0.28)]'
-      : 'bg-white/85 shadow-[0_1px_3px_0_rgba(9,20,38,0.06)]',
+      ? 'bg-(color:--sf-surface)/95 shadow-[0_8px_28px_-14px_rgba(9,20,38,0.28)]'
+      : 'bg-(color:--sf-surface)/85 shadow-[0_1px_3px_0_rgba(9,20,38,0.06)]',
     sticky && 'sticky top-0',
   );
 
@@ -267,7 +267,7 @@ export default function StorefrontHeader({ totalItems, isAuthenticated }: Header
         <div className="flex items-center gap-3">
           <SfLink
             href="/businesses"
-            className="flex items-center gap-1 text-xs text-[#64748b] hover:text-[#091426] transition-colors mr-1"
+            className="flex items-center gap-1 text-xs text-(color:--sf-ink-muted) hover:text-(color:--sf-ink) transition-colors mr-1"
             title="Back to marketplace"
             aria-label="Back to marketplace"
           >

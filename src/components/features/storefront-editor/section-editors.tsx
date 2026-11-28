@@ -8,6 +8,7 @@ import type {
   AboutSection,
   AnnouncementSection,
   CategoriesSection,
+  CollectionsSection,
   CtaSection,
   FaqSection,
   FeaturedSection,
@@ -37,8 +38,31 @@ function Announcement({ section, onChange }: EditorProps<AnnouncementSection>) {
   const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
   return (
     <div className="space-y-3">
-      <Field label="Message" counter={count(props.text, LIMITS.announcementText)}>
-        {(id) => <Input id={id} value={props.text} maxLength={LIMITS.announcementText} onChange={(e) => set({ text: e.target.value })} placeholder="Free delivery on orders over ₦20,000" />}
+      <Field label="Style">
+        <Segmented
+          label="Announcement style"
+          value={section.variant}
+          onChange={(variant) => onChange({ ...section, variant })}
+          options={[
+            { value: 'bar', label: 'Still', hint: 'One centred line' },
+            { value: 'ticker', label: 'Scrolling', hint: 'Slides past in a loop' },
+          ]}
+        />
+      </Field>
+      <Field
+        label="Message"
+        hint={section.variant === 'ticker' ? 'Separate items with · or | and each one scrolls past on its own.' : undefined}
+        counter={count(props.text, LIMITS.announcementText)}
+      >
+        {(id) => (
+          <Input
+            id={id}
+            value={props.text}
+            maxLength={LIMITS.announcementText}
+            onChange={(e) => set({ text: e.target.value })}
+            placeholder={section.variant === 'ticker' ? 'Free delivery over ₦20,000 · New in every Friday' : 'Free delivery on orders over ₦20,000'}
+          />
+        )}
       </Field>
       <Field label="Link (optional)" hint="Starts with https:// or /. Shoppers can tap the bar to open it.">
         {(id) => <Input id={id} value={props.link} onChange={(e) => set({ link: e.target.value })} placeholder="https://" inputMode="url" />}
@@ -50,6 +74,7 @@ function Announcement({ section, onChange }: EditorProps<AnnouncementSection>) {
 function Hero({ section, onChange }: EditorProps<HeroSection>) {
   const { props } = section;
   const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
+  const rich = section.variant === 'overlay' || section.variant === 'split';
   return (
     <div className="space-y-3">
       <Field label="Style">
@@ -57,19 +82,62 @@ function Hero({ section, onChange }: EditorProps<HeroSection>) {
           label="Hero style"
           value={section.variant}
           onChange={(variant) => onChange({ ...section, variant })}
+          columns={2}
           options={[
             { value: 'tinted', label: 'Soft card', hint: 'A tinted card with your name' },
             { value: 'banner', label: 'Full banner', hint: 'Edge to edge, with a photo or your colour' },
+            { value: 'overlay', label: 'Photo + panel', hint: 'A big photo with your words in a coloured panel' },
+            { value: 'split', label: 'Split', hint: 'A tall headline beside your photo' },
           ]}
         />
       </Field>
+      {rich && (
+        <Field label="Small line above the heading (optional)" counter={count(props.eyebrow, LIMITS.heroEyebrow)}>
+          {(id) => <Input id={id} value={props.eyebrow} maxLength={LIMITS.heroEyebrow} onChange={(e) => set({ eyebrow: e.target.value })} placeholder="New season" />}
+        </Field>
+      )}
       <Field label="Heading" hint="Leave empty to use your business name." counter={count(props.heading, LIMITS.heroHeading)}>
         {(id) => <Input id={id} value={props.heading} maxLength={LIMITS.heroHeading} onChange={(e) => set({ heading: e.target.value })} />}
       </Field>
       <Field label="Tagline" hint="Leave empty to use your business description." counter={count(props.tagline, LIMITS.heroTagline)}>
         {(id) => <Textarea id={id} rows={2} value={props.tagline} maxLength={LIMITS.heroTagline} onChange={(e) => set({ tagline: e.target.value })} />}
       </Field>
-      {section.variant === 'banner' && <ImageField label="Banner photo" value={props.image} onChange={(image) => set({ image })} emptyHint="Without a photo the banner uses your brand colour." />}
+      {section.variant !== 'tinted' && (
+        <ImageField
+          label={section.variant === 'banner' ? 'Banner photo' : 'Photo'}
+          value={props.image}
+          onChange={(image) => set({ image })}
+          emptyHint={section.variant === 'split' ? 'Without a photo, your colour shows with your first letter.' : 'Without a photo the hero uses your brand colour.'}
+        />
+      )}
+      {rich && (
+        <>
+          <Field label="Button label (optional)" counter={count(props.buttonLabel, LIMITS.buttonLabel)}>
+            {(id) => <Input id={id} value={props.buttonLabel} maxLength={LIMITS.buttonLabel} onChange={(e) => set({ buttonLabel: e.target.value })} placeholder="Shop now" />}
+          </Field>
+          {props.buttonLabel.trim() && (
+            <Field label="Button link (optional)" hint="Leave empty and the button scrolls down to your products. Or use a page (/p/sale) or an https:// link.">
+              {(id) => <Input id={id} value={props.buttonLink} onChange={(e) => set({ buttonLink: e.target.value.trim() })} placeholder="/p/sale" inputMode="url" />}
+            </Field>
+          )}
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">Highlights (optional)</p>
+            <p className="text-xs text-muted-foreground">Up to 3 short facts under your words, like “Same-day” and “Delivery in Lagos”. Only say what’s true.</p>
+            <Repeater items={props.stats} onChange={(stats) => set({ stats })} max={LIMITS.heroStats} create={() => ({ value: '', label: '' })} noun="Highlight">
+              {(item, update) => (
+                <div className="grid grid-cols-[2fr_3fr] gap-2">
+                  <Field label="Big text" counter={count(item.value, LIMITS.heroStatValue)}>
+                    {(id) => <Input id={id} value={item.value} maxLength={LIMITS.heroStatValue} onChange={(e) => update({ value: e.target.value })} placeholder="Same-day" />}
+                  </Field>
+                  <Field label="Small text" counter={count(item.label, LIMITS.heroStatLabel)}>
+                    {(id) => <Input id={id} value={item.label} maxLength={LIMITS.heroStatLabel} onChange={(e) => update({ label: e.target.value })} placeholder="Delivery in Lagos" />}
+                  </Field>
+                </div>
+              )}
+            </Repeater>
+          </div>
+        </>
+      )}
       <Field label="Location (optional)" counter={count(props.location, LIMITS.heroLocation)}>
         {(id) => <Input id={id} value={props.location} maxLength={LIMITS.heroLocation} onChange={(e) => set({ location: e.target.value })} placeholder="Yaba, Lagos" />}
       </Field>
@@ -370,6 +438,65 @@ function Socials({ section, onChange }: EditorProps<SocialsSection>) {
   );
 }
 
+function Collections({ section, onChange }: EditorProps<CollectionsSection>) {
+  const { props } = section;
+  const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
+  return (
+    <div className="space-y-3">
+      <Field label="Look">
+        <Segmented
+          label="Collections look"
+          value={section.variant}
+          onChange={(variant) => onChange({ ...section, variant })}
+          options={[
+            { value: 'tiles', label: 'Photo tiles', hint: 'Tall photos with the name on top' },
+            { value: 'panels', label: 'Panels', hint: 'A row of text panels, one in your colour' },
+            { value: 'circles', label: 'Circles', hint: 'Round photos with the name underneath' },
+          ]}
+        />
+      </Field>
+      <Field label="Title (optional)" counter={count(props.title, LIMITS.sectionTitle)}>
+        {(id) => <Input id={id} value={props.title} maxLength={LIMITS.sectionTitle} onChange={(e) => set({ title: e.target.value })} placeholder="Shop by category" />}
+      </Field>
+      <Repeater
+        items={props.items}
+        onChange={(items) => set({ items })}
+        max={LIMITS.collectionItems}
+        create={() => ({ title: '', text: '', image: '', buttonLabel: 'Shop now', link: '' })}
+        noun="Collection"
+      >
+        {(item, update, index) => (
+          <div className="space-y-3">
+            <Field label="Name" counter={count(item.title, LIMITS.collectionTitle)}>
+              {(id) => <Input id={id} value={item.title} maxLength={LIMITS.collectionTitle} onChange={(e) => update({ title: e.target.value })} placeholder="New in" />}
+            </Field>
+            <Field label="Line (optional)" counter={count(item.text, LIMITS.collectionText)}>
+              {(id) => <Input id={id} value={item.text} maxLength={LIMITS.collectionText} onChange={(e) => update({ text: e.target.value })} placeholder="Just landed this week" />}
+            </Field>
+            <ImageField
+              label={`Photo ${index + 1}${section.variant === 'panels' ? ' (optional)' : ''}`}
+              value={item.image}
+              onChange={(image) => update({ image })}
+              emptyHint={section.variant === 'panels' ? 'Panels show a small photo when there is one.' : 'Without a photo it uses your brand colour.'}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Button" counter={count(item.buttonLabel, LIMITS.buttonLabel)}>
+                {(id) => <Input id={id} value={item.buttonLabel} maxLength={LIMITS.buttonLabel} onChange={(e) => update({ buttonLabel: e.target.value })} placeholder="Shop now" />}
+              </Field>
+              <Field label="Goes to">
+                {(id) => <Input id={id} value={item.link} onChange={(e) => update({ link: e.target.value.trim() })} placeholder="/p/new-in" inputMode="url" />}
+              </Field>
+            </div>
+          </div>
+        )}
+      </Repeater>
+      <p className="text-xs text-muted-foreground">
+        Leave “Goes to” empty and it scrolls down to your products (filtered to that category if a category has the same name). Or point it at one of your pages (/p/new-in) or an https:// link. Collections with no name and no photo are removed when you save.
+      </p>
+    </div>
+  );
+}
+
 /** The fields for one section, chosen by its type. `pageHasProducts` tells the chips editor whether it has something to filter. */
 export default function SectionEditor({ section, onChange, pageHasProducts = true }: EditorProps<StorefrontSection> & { pageHasProducts?: boolean }) {
   switch (section.type) {
@@ -399,5 +526,7 @@ export default function SectionEditor({ section, onChange, pageHasProducts = tru
       return <Cta section={section} onChange={onChange} />;
     case 'socials':
       return <Socials section={section} onChange={onChange} />;
+    case 'collections':
+      return <Collections section={section} onChange={onChange} />;
   }
 }

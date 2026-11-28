@@ -15,7 +15,7 @@ export default function Info({ section }: { section: InfoSection }) {
   const icon = 'mt-0.5 h-4 w-4 shrink-0 text-primary';
   return (
     <section aria-label="Contact and opening hours" className="max-w-7xl mx-auto px-4 pt-10">
-      <div className="grid gap-5 rounded-2xl border border-[#e2e8f0] bg-white p-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 rounded-2xl border bg-card p-6 sm:grid-cols-2 lg:grid-cols-4">
         {address && (
           <div className={row}>
             <MapPin className={icon} aria-hidden="true" />

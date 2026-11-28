@@ -21,8 +21,7 @@ import {
   Share2,
   Star,
   Tags,
-  Trash2,
-} from 'lucide-react';
+  Trash2, LayoutPanelTop } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   SECTION_BLURB,
@@ -58,6 +57,7 @@ const ICONS: Record<SectionType, ComponentType<{ className?: string }>> = {
   testimonials: MessageSquareQuote,
   cta: MousePointerClick,
   socials: Share2,
+  collections: LayoutPanelTop,
 };
 
 interface Props {

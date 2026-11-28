@@ -58,15 +58,18 @@ export function Segmented<T extends string | number>({
   options,
   onChange,
   className,
+  columns,
 }: {
   label: string;
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
   className?: string;
+  /** How many choices per row; all on one row by default. */
+  columns?: number;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('grid gap-1.5', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} className={cn('grid gap-1.5', className)} style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => {
         const selected = o.value === value;
         return (

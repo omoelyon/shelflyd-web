@@ -14,9 +14,13 @@ export default function Cta({ section }: { section: CtaSection }) {
   const ink = readableTextOn(primary);
 
   return (
-    <section aria-label={heading.trim() || 'Call to action'} className="max-w-7xl mx-auto px-4 pt-10">
-      <div className="flex flex-col items-center gap-4 rounded-2xl px-6 py-10 text-center sm:px-10" style={{ backgroundColor: primary, color: ink }}>
-        {heading.trim() && <h2 className="text-balance text-2xl font-semibold sm:text-3xl">{heading}</h2>}
+    <section aria-label={heading.trim() || 'Call to action'} className="max-w-7xl mx-auto px-4 pt-10 sm:pt-16">
+      <div
+        className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl px-6 py-12 text-center sm:px-10 sm:py-16"
+        // A soft sheen across the brand colour, so the band has depth rather than reading as a flat block.
+        style={{ backgroundColor: primary, color: ink, backgroundImage: 'radial-gradient(120% 140% at 15% 0%, rgba(255,255,255,0.22), transparent 55%), radial-gradient(90% 120% at 100% 100%, rgba(0,0,0,0.18), transparent 60%)' }}
+      >
+        {heading.trim() && <h2 className="text-balance text-2xl font-semibold sm:text-4xl">{heading}</h2>}
         {text.trim() && <p className="max-w-xl opacity-90">{text}</p>}
         {showButton && (
           <SectionLink

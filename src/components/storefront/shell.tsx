@@ -38,7 +38,7 @@ export default function StorefrontShell({ totalItems, isAuthenticated, children 
   const scoped = preview ? (themeCssVars(design.theme) as CSSProperties) : undefined;
   return (
     <div
-      className="sf-root min-h-screen flex flex-col bg-[#f8f9ff]"
+      className="sf-root min-h-screen flex flex-col bg-(color:--sf-bg) text-foreground"
       style={{ fontFamily: 'var(--sf-body-font, var(--font-inter))', ...scoped }}
     >
       <style>{`.sf-root h1,.sf-root h2,.sf-root h3{font-family:var(--sf-heading-font,var(--font-manrope))}`}</style>

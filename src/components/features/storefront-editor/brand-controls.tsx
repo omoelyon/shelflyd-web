@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
 import { contrastWithWhite, parseHex } from '@/lib/storefront/editor-model';
-import { FONT_STACKS, readableTextOn, type FontKey, type StorefrontDesign } from '@/lib/storefront/design';
+import { FONT_STACKS, readableTextOn, tonePalette, type FontKey, type StorefrontDesign, type ToneKey } from '@/lib/storefront/design';
 import { cn } from '@/lib/utils';
 import { Field, Panel, Segmented, ToggleRow } from './controls';
 
@@ -14,7 +14,38 @@ const FONT_OPTIONS: { value: FontKey; label: string }[] = [
   { value: 'manrope', label: 'Manrope' },
   { value: 'inter', label: 'Inter' },
   { value: 'serif', label: 'Serif' },
+  { value: 'display', label: 'Display' },
+  { value: 'elegant', label: 'Elegant' },
+  { value: 'friendly', label: 'Friendly' },
 ];
+
+/** The page colour choices, each drawn as a little page (background, a line of text and a card) in this brand's colour. */
+const TONE_CHOICES: { value: ToneKey; label: string; hint: string }[] = [
+  { value: 'light', label: 'Light', hint: 'White and airy' },
+  { value: 'warm', label: 'Warm', hint: 'A soft cream' },
+  { value: 'dark', label: 'Dark', hint: 'Rich and moody' },
+  { value: 'deep', label: 'Deep', hint: 'A deep shade of your brand colour' },
+];
+
+function toneOptions(primary: string) {
+  return TONE_CHOICES.map((t) => {
+    const p = tonePalette(t.value, primary);
+    return {
+      value: t.value,
+      label: t.label,
+      hint: t.hint,
+      render: (
+        <span className="block">
+          <span className="mx-auto flex h-8 w-full max-w-[4.5rem] flex-col justify-center gap-1 rounded-md border px-1.5" style={{ backgroundColor: p.bg }} aria-hidden="true">
+            <span className="h-1 w-3/5 rounded-full" style={{ backgroundColor: p.ink }} />
+            <span className="h-2.5 w-full rounded-sm" style={{ backgroundColor: p.surface, border: `1px solid ${p.line}` }} />
+          </span>
+          <span className="mt-1 block text-[11px]">{t.label}</span>
+        </span>
+      ),
+    };
+  });
+}
 
 const fontOptions = FONT_OPTIONS.map((f) => ({
   value: f.value,
@@ -108,6 +139,15 @@ export default function BrandControls({ design, onChange }: Props) {
         </div>
       </div>
 
+      <Field label="Page colour" hint="The background and text of every page.">
+        {() => <Segmented label="Page colour" value={theme.tone} onChange={(tone) => setTheme({ tone })} options={toneOptions(theme.primary)} columns={4} />}
+      </Field>
+      {(theme.tone === 'dark' || theme.tone === 'deep') && contrastWithWhite(theme.primary) > 12 && (
+        <p className="-mt-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+          Your brand colour is very dark, so it may be hard to see on a dark page. A brighter colour works better here.
+        </p>
+      )}
+
       <Field label="Corners">
         <Segmented
           label="Corner style"
@@ -122,10 +162,10 @@ export default function BrandControls({ design, onChange }: Props) {
       </Field>
 
       <Field label="Heading font">
-        <Segmented label="Heading font" value={theme.headingFont} onChange={(headingFont) => setTheme({ headingFont })} options={fontOptions} />
+        <Segmented label="Heading font" value={theme.headingFont} onChange={(headingFont) => setTheme({ headingFont })} options={fontOptions} columns={3} />
       </Field>
       <Field label="Body font">
-        <Segmented label="Body font" value={theme.bodyFont} onChange={(bodyFont) => setTheme({ bodyFont })} options={fontOptions} />
+        <Segmented label="Body font" value={theme.bodyFont} onChange={(bodyFont) => setTheme({ bodyFont })} options={fontOptions} columns={3} />
       </Field>
 
       <Field label="Header">
