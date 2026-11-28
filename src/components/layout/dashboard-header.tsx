@@ -50,6 +50,8 @@ export default function DashboardHeader() {
     queryFn: businessesApi.getProfile,
     retry: false,
     staleTime: 60_000,
+    // A new seller has no business yet (404) while on the register page: expected, not an error to show them.
+    meta: { silentError: true },
   });
 
   const handleLogout = async () => {

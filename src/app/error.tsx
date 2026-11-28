@@ -5,11 +5,37 @@ import Link from 'next/link';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 
+/**
+ * The page's own code didn't download (a dropped connection, or a new version deployed while the tab was open). The
+ * browser remembers the failed download, so "Try again" can't fix it; only reloading the page can.
+ */
+function isLoadFailure(error: Error): boolean {
+  return /ChunkLoadError|Loading (CSS )?chunk|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(
+    `${error.name} ${error.message}`,
+  );
+}
+
+const RELOADED_KEY = 'sf-reloaded-after-load-failure';
+
 /** When a page crashes: say so plainly, offer to try again (most failures are a dropped connection), and a way home. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const loadFailure = isLoadFailure(error);
+
   useEffect(() => {
     console.error(error);
-  }, [error]);
+    if (!loadFailure) return;
+    // Reload once by itself; if it fails again within a minute, stay here so it can't loop.
+    try {
+      const last = Number(window.sessionStorage.getItem(RELOADED_KEY) ?? 0);
+      if (Date.now() - last < 60_000) return;
+      window.sessionStorage.setItem(RELOADED_KEY, String(Date.now()));
+    } catch {
+      return; // storage blocked: leave it to the Try again button
+    }
+    window.location.reload();
+  }, [error, loadFailure]);
+
+  const tryAgain = () => (loadFailure ? window.location.reload() : reset());
 
   return (
     <main className="flex min-h-[70vh] items-center justify-center bg-[#f8f9ff] px-4">
@@ -22,7 +48,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
           This page didn’t load properly. It’s often a weak connection: try again, and if it keeps happening, come back in a little while.
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button type="button" onClick={reset} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+          <Button type="button" onClick={tryAgain}className="bg-[#091426] text-white hover:bg-[#091426]/90">
             <RefreshCw />
             Try again
           </Button>

@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
+import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
 import { Store } from 'lucide-react';
 import Link from 'next/link';
 
@@ -69,13 +70,13 @@ export default function RegisterBusinessPage() {
             <div className="space-y-1">
               <Label htmlFor="slug">Storefront URL slug *</Label>
               <div className="flex items-center gap-1">
-                <span className="text-muted-foreground text-sm">shelflyd.com/</span>
                 <Input
                   id="slug"
                   placeholder="my-farm"
                   {...register('slug')}
                   className="flex-1"
                 />
+                <span className="text-muted-foreground text-sm">.{STOREFRONT_DOMAIN}</span>
               </div>
               <p className="text-xs text-muted-foreground">Lowercase letters, numbers, and hyphens only. This is your store&apos;s public address.</p>
               {errors.slug && <p className="text-xs text-destructive">{errors.slug.message}</p>}
