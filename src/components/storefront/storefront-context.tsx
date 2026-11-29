@@ -81,6 +81,11 @@ export function StorefrontProvider({ slug, info, isLoading, designOverride, prev
   return <StorefrontContext.Provider value={value}>{children}</StorefrontContext.Provider>;
 }
 
+/** The storefront's context when inside a store, or null elsewhere (components shared with the marketplace). */
+export function useOptionalStorefront(): StorefrontContextValue | null {
+  return useContext(StorefrontContext);
+}
+
 export function useStorefront(): StorefrontContextValue {
   const ctx = useContext(StorefrontContext);
   if (!ctx) throw new Error('useStorefront must be used inside <StorefrontProvider>');

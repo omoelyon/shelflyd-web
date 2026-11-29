@@ -139,6 +139,8 @@ export interface StorefrontInfo {
   assistant?: boolean;
   /** False when the store can't take payments yet (no payout account). */
   acceptsPayments?: boolean;
+  /** Which features are on for this store (Shelflyd's switches and this store's overrides), by name. */
+  features?: Partial<Record<string, boolean>>;
 }
 
 // ─── Category ────────────────────────────────────────────────────────────────

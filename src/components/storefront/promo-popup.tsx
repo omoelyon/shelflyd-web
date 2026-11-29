@@ -8,6 +8,7 @@ import { promoDue, promoIsLive, promoSignature, readableTextOn, themeCssVars } f
 import SafeImage from './sections/safe-image';
 import SectionLink from './sections/section-link';
 import { useActivePage, useStorefront } from './storefront-context';
+import { useFeatureOn } from '@/lib/features';
 
 /** How long after the page shows before the popup opens, so the store itself is seen first. */
 const OPEN_DELAY_MS = 1200;
@@ -39,21 +40,23 @@ export default function PromoPopup() {
   // Preview: the editor sends a new number each time it wants the popup shown; closing remembers which one.
   const [closedPreview, setClosedPreview] = useState(0);
   const [copied, setCopied] = useState(false);
+  // Shelflyd can switch promo popups off for everyone or for this store.
+  const allowed = useFeatureOn('PROMO_POPUP');
 
   const onCheckout = /\/(cart|checkout)(\/|$)/.test(pathname);
   const rightPage = promo.showOn === 'all' || activePage === 'home';
   const signature = promoSignature(promo);
 
   useEffect(() => {
-    if (preview || onCheckout || !rightPage || !promoIsLive(promo)) return;
+    if (!allowed || preview || onCheckout || !rightPage || !promoIsLive(promo)) return;
     if (!promoDue(promo, readDismissed(storageKey))) return;
     const timer = window.setTimeout(() => setLiveOpen(true), OPEN_DELAY_MS);
     return () => window.clearTimeout(timer);
     // Re-checked when the shopper moves between pages or the promo itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preview, onCheckout, rightPage, signature, promo.enabled, promo.startsAt, promo.endsAt, promo.frequency, storageKey]);
+  }, [allowed, preview, onCheckout, rightPage, signature, promo.enabled, promo.startsAt, promo.endsAt, promo.frequency, storageKey]);
 
-  const open = preview ? promoPreview > 0 && promoPreview !== closedPreview : liveOpen;
+  const open = allowed && (preview ? promoPreview > 0 && promoPreview !== closedPreview : liveOpen);
 
   const dismiss = () => {
     if (preview) {

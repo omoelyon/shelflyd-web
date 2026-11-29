@@ -21,7 +21,7 @@ import type { DeliveryAddress, DeliveryLocation } from '@/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { COURIER_DELIVERY } from '@/lib/constants/delivery';
+import { useMyFeatures } from '@/lib/features';
 
 const schema = z.object({
   location: z.string().min(2, 'Location name is required'),
@@ -39,6 +39,7 @@ const pickupAddressSchema = z.object({
 type PickupAddressValues = z.infer<typeof pickupAddressSchema>;
 
 export default function DeliveryLocationsPage() {
+  const COURIER_DELIVERY = useMyFeatures().features.COURIER_DELIVERY === true;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<DeliveryLocation | null>(null);
   const qc = useQueryClient();

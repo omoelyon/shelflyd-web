@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
 import { Loader2, MapPin, Truck } from 'lucide-react';
 import type { DeliveryAddress, DeliveryLocation, DeliveryRateOption } from '@/types';
-import { COURIER_DELIVERY } from '@/lib/constants/delivery';
+import { useFeatureOn } from '@/lib/features';
 
 export interface DeliveryMethodValue {
   mode: 'flat' | 'courier';
@@ -41,6 +41,8 @@ interface Props {
 const emptyAddress: DeliveryAddress = { name: '', phone: '', addressLine: '', city: '', state: '' };
 
 export default function DeliveryMethodPicker({ cartId, locations, value, onChange }: Props) {
+  // Courier delivery is a Shelflyd switch (for everyone or this store); off by default until it's set up.
+  const COURIER_DELIVERY = useFeatureOn('COURIER_DELIVERY', false);
   const [address, setAddress] = useState<DeliveryAddress>(emptyAddress);
   const [options, setOptions] = useState<DeliveryRateOption[]>([]);
 

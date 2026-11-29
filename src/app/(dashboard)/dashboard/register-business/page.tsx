@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
 import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
 import { Store } from 'lucide-react';
+import { usePlatformFeatures } from '@/lib/features';
 import Link from 'next/link';
 
 export default function RegisterBusinessPage() {
@@ -29,6 +30,7 @@ export default function RegisterBusinessPage() {
     resolver: zodResolver(registerBusinessSchema),
   });
 
+  const { data: platform } = usePlatformFeatures();
   const { mutate, isPending } = useMutation({
     mutationFn: businessesApi.register,
     onSuccess: (business) => {
@@ -39,6 +41,19 @@ export default function RegisterBusinessPage() {
     },
     onError: (error) => toast.error(getApiError(error, 'Failed to register business.')),
   });
+
+  if (platform?.features.SELLER_SIGNUPS === false) {
+    return (
+      <div className="max-w-lg mx-auto py-16 text-center">
+        <Store className="mx-auto h-8 w-8 text-muted-foreground" />
+        <h1 className="mt-3 text-xl font-bold">New shops are paused for now</h1>
+        <p className="mt-1 text-sm text-muted-foreground">We&apos;re not opening new shops at the moment. Please check back a little later.</p>
+        <Link href="/" className="mt-5 inline-block text-sm font-semibold underline">
+          Browse the marketplace
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-lg mx-auto py-10">

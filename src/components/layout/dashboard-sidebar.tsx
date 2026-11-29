@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useMyAccess } from '@/hooks/use-my-access';
 import type { Permission } from '@/types/team';
+import { useMyFeatures } from '@/lib/features';
 import { useAuthStore } from '@/stores/auth.store';
 
 const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; needs?: Permission[]; ownerOnly?: boolean }[] = [
@@ -46,7 +47,14 @@ export default function DashboardSidebar() {
 
   // Only what the person's role allows (all of it for the owner; everything while their access is loading).
   const { access, can, isOwner } = useMyAccess();
-  const items = navItems.filter((item) => (!item.ownerOnly || !access || isOwner) && (!item.needs || !access || can(...item.needs)));
+  const { features } = useMyFeatures();
+  const items = navItems.filter(
+    (item) =>
+      (!item.ownerOnly || !access || isOwner) &&
+      (!item.needs || !access || can(...item.needs)) &&
+      // Build with AI only when Shelflyd has the shop builder on for this store.
+      !(item.href === '/dashboard/shop-builder' && features.SHOP_BUILDER === false),
+  );
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { cartApi } from '@/lib/api/cart';
+import { useFeatureOn } from '@/lib/features';
 import { useAuthStore } from '@/stores/auth.store';
 import { useCartStore } from '@/stores/cart.store';
 import { useGuestCartStore, type GuestSetInput, type GuestSetItem } from '@/stores/guest-cart.store';
@@ -66,12 +67,14 @@ export function useSetsVariant() {
       window.removeEventListener('storage', sync);
     };
   }, []);
+  // Shelflyd can switch sets off (for everyone or one store); sets already in a cart still show, but no new ones.
+  const on = useFeatureOn('BUILD_A_SET');
   return {
     ...state,
     /** Group items already in the cart. */
-    design1: state.variant === '1' || state.variant === 'both',
+    design1: on && (state.variant === '1' || state.variant === 'both'),
     /** Build a set, then choose how many. */
-    design2: state.variant === '2' || state.variant === 'both',
+    design2: on && (state.variant === '2' || state.variant === 'both'),
   };
 }
 

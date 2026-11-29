@@ -1,5 +1,6 @@
 'use client';
 
+import { useMyFeatures } from '@/lib/features';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ const STARTERS = [
 export default function SellerAssistant() {
   const [open, setOpen] = useState(false);
   const { access, can } = useMyAccess();
+  const { features } = useMyFeatures();
   const { data: settings } = useQuery({
     queryKey: ['assistant-settings'],
     queryFn: assistantApi.settings,
@@ -33,8 +35,8 @@ export default function SellerAssistant() {
     staleTime: 5 * 60_000,
     meta: { silentError: true },
   });
-  // Hidden for team members whose role doesn't include the assistant.
-  if (!settings?.available || (access && !can('AI_ASSISTANT'))) return null;
+  // Hidden for team members whose role doesn't include the assistant, and when Shelflyd has switched it off.
+  if (!settings?.available || features.SELLER_ASSISTANT === false || (access && !can('AI_ASSISTANT'))) return null;
   return (
     <>
       <button
