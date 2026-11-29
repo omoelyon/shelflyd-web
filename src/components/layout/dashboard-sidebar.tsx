@@ -16,8 +16,7 @@ import {
   Wallet,
   Paintbrush,
   Boxes,
-  Landmark,
-} from 'lucide-react';
+  Landmark, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -25,11 +24,12 @@ import { useMyAccess } from '@/hooks/use-my-access';
 import type { Permission } from '@/types/team';
 import { useAuthStore } from '@/stores/auth.store';
 
-const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; needs?: Permission[] }[] = [
+const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; needs?: Permission[]; ownerOnly?: boolean }[] = [
   { href: '/dashboard',           label: 'Overview',  icon: LayoutDashboard, exact: true },
   { href: '/dashboard/products',  label: 'Products',  icon: Package },
   { href: '/dashboard/inventory', label: 'Inventory', icon: Boxes },
   { href: '/dashboard/storefront', label: 'Storefront', icon: Paintbrush, needs: ['STOREFRONT_MANAGE'] as Permission[] },
+  { href: '/dashboard/shop-builder', label: 'Build with AI', icon: Sparkles, ownerOnly: true },
   { href: '/dashboard/orders',    label: 'Orders',    icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
   { href: '/dashboard/payments',  label: 'Payments',  icon: CreditCard, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/earnings',  label: 'Earnings',  icon: Wallet, needs: ['FINANCE_VIEW'] as Permission[] },
@@ -45,8 +45,8 @@ export default function DashboardSidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   // Only what the person's role allows (all of it for the owner; everything while their access is loading).
-  const { access, can } = useMyAccess();
-  const items = navItems.filter((item) => !item.needs || !access || can(...item.needs));
+  const { access, can, isOwner } = useMyAccess();
+  const items = navItems.filter((item) => (!item.ownerOnly || !access || isOwner) && (!item.needs || !access || can(...item.needs)));
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
