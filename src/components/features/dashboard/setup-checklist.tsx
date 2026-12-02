@@ -15,7 +15,7 @@ interface StepCopy {
   href: string;
 }
 
-const STEP_COPY: Record<SetupStepKey, StepCopy> = {
+export const STEP_COPY: Record<SetupStepKey, StepCopy> = {
   store: {
     icon: Store,
     title: 'Create your store',
@@ -53,7 +53,7 @@ const STEP_COPY: Record<SetupStepKey, StepCopy> = {
   },
 };
 
-const ORDER: SetupStepKey[] = ['store', 'product', 'payout', 'pickup', 'logo'];
+export const STEP_ORDER: SetupStepKey[] = ['store', 'product', 'payout', 'pickup', 'logo'];
 
 export function SetupChecklistSkeleton() {
   return <Skeleton className="h-[22rem] rounded-2xl" />;
@@ -64,7 +64,7 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
   if (status.completed >= status.total) return null;
 
   const percent = Math.round((status.completed / Math.max(status.total, 1)) * 100);
-  const steps = ORDER.map((key) => status.steps.find((s) => s.key === key)).filter(
+  const steps = STEP_ORDER.map((key) => status.steps.find((s) => s.key === key)).filter(
     (s): s is NonNullable<typeof s> => !!s,
   );
 

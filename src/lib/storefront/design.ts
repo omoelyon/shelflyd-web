@@ -96,8 +96,9 @@ export interface ProductsSection extends SectionBase {
   /**
    * grid: image-led cards with description and price (the classic look). portrait: tall 3:4 photos with just the
    * name and price, no card chrome (fashion/beauty). compact: small dense cards for catalogues with many products.
+   * shelf: calm cards with the product on a soft tile, its size, the price and a quick "+" to add (groceries, food).
    */
-  variant: 'grid' | 'portrait' | 'compact';
+  variant: 'grid' | 'portrait' | 'compact' | 'shelf';
   props: { title: string; columns: 3 | 4; showSearch: boolean; showSets: boolean };
 }
 
@@ -116,7 +117,7 @@ export interface InfoSection extends SectionBase {
 /** A hand-picked row of products (the seller chooses which, up to 12). */
 export interface FeaturedSection extends SectionBase {
   type: 'featured';
-  variant: 'grid' | 'portrait' | 'compact';
+  variant: 'grid' | 'portrait' | 'compact' | 'shelf';
   props: { title: string; productIds: number[]; columns: 3 | 4 };
 }
 
@@ -418,7 +419,7 @@ function normalizeSection(raw: unknown, index: number): StorefrontSection | null
         id,
         hidden,
         type: 'products',
-        variant: oneOf(s.variant, ['grid', 'portrait', 'compact'] as const, 'grid'),
+        variant: oneOf(s.variant, ['grid', 'portrait', 'compact', 'shelf'] as const, 'grid'),
         props: {
           title: str(props.title, 'Products'),
           columns: props.columns === 3 ? 3 : 4,
@@ -441,7 +442,7 @@ function normalizeSection(raw: unknown, index: number): StorefrontSection | null
         id,
         hidden,
         type: 'featured',
-        variant: oneOf(s.variant, ['grid', 'portrait', 'compact'] as const, 'grid'),
+        variant: oneOf(s.variant, ['grid', 'portrait', 'compact', 'shelf'] as const, 'grid'),
         props: {
           title: str(props.title, 'Featured'),
           productIds: Array.isArray(props.productIds)

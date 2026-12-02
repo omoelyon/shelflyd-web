@@ -30,7 +30,7 @@ export default function AdminShopBuildsPage() {
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader title="AI shop builds" subtitle={data ? `${paid.length} paid build${paid.length === 1 ? '' : 's'} · ${naira(revenue)} in fees` : 'Shops built by AI for sellers'} />
-      <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(9,20,38,0.06)]">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-card-md">
         {isLoading ? (
           <div className="space-y-2 p-5">
             {Array.from({ length: 4 }).map((_, i) => (

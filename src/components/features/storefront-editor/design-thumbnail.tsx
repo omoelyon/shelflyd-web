@@ -75,7 +75,7 @@ function Block({ section, design }: { section: StorefrontSection; design: Storef
       );
     case 'products': {
       const { variant } = section;
-      const columns = variant === 'portrait' ? 3 : variant === 'compact' ? 5 : section.props.columns;
+      const columns = variant === 'portrait' ? 3 : variant === 'compact' ? 5 : variant === 'shelf' ? 4 : section.props.columns;
       const count = columns * (variant === 'portrait' ? 1 : 2);
       return (
         <div style={{ padding: '8px 6px 4px' }}>

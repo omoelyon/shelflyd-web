@@ -11,7 +11,7 @@ import { getApiError } from '@/lib/utils';
 import PageHeader from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const card = 'rounded-2xl bg-white shadow-[0_2px_12px_rgba(9,20,38,0.06)]';
+const card = 'rounded-2xl bg-white shadow-card-md';
 const usd = (v: number) => '$' + v.toFixed(v < 1 ? 4 : 2);
 
 /** Shelflyd staff: what the AI assistants cost across all businesses, who uses them, and adjusting a business's credit. */

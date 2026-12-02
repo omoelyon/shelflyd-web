@@ -41,9 +41,12 @@ export default function PaymentMethodPicker({
       disabled: !transferAvailable || !!transferBlockedReason,
     },
   ];
+  // A method the store can't take at all is left out (e.g. no online payments yet: transfer only).
+  // One that's merely blocked for this order (courier delivery) stays, greyed, with the reason.
+  const shown = options.filter((o) => (o.value === 'PAYSTACK' ? cardAvailable : transferAvailable));
   return (
     <div className="space-y-2.5" role="radiogroup" aria-label="Payment method">
-      {options.map(({ value: v, label, desc, icon: Icon, disabled }) => {
+      {shown.map(({ value: v, label, desc, icon: Icon, disabled }) => {
         const selected = value === v && !disabled;
         return (
           <button

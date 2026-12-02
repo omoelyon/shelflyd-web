@@ -163,6 +163,7 @@ function Products({ section, onChange }: EditorProps<ProductsSection>) {
             { value: 'grid', label: 'Cards', hint: 'Photo, description and price' },
             { value: 'portrait', label: 'Portrait', hint: 'Tall photos, name and price' },
             { value: 'compact', label: 'Compact', hint: 'Small cards for big catalogues' },
+            { value: 'shelf', label: 'Shelf', hint: 'Simple cards with a quick add button' },
           ]}
         />
       </Field>
@@ -235,6 +236,7 @@ const LOOKS = [
   { value: 'grid', label: 'Cards', hint: 'Photo, description and price' },
   { value: 'portrait', label: 'Portrait', hint: 'Tall photos, name and price' },
   { value: 'compact', label: 'Compact', hint: 'Small cards for big catalogues' },
+            { value: 'shelf', label: 'Shelf', hint: 'Simple cards with a quick add button' },
 ] as const;
 
 function Featured({ section, onChange }: EditorProps<FeaturedSection>) {

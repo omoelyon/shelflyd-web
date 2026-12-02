@@ -10,6 +10,11 @@ export type FeatureKey =
   | 'BUILD_A_SET'
   | 'PROMO_POPUP'
   | 'BANK_TRANSFER'
+  | 'ONLINE_PAYMENTS'
+  | 'PAYSTACK'
+  | 'FLUTTERWAVE'
+  | 'STRIPE'
+  | 'PLATFORM_TRANSFER'
   | 'SUBSCRIPTION_BILLING'
   | 'SUBSCRIPTION_ENFORCEMENT'
   | 'REQUIRE_PAYOUT_ACCOUNT'
@@ -35,7 +40,7 @@ export interface AdminFeatureOverride {
 
 export interface AdminFeature {
   key: FeatureKey;
-  group: 'ai' | 'domains' | 'commerce' | 'rules' | 'platform';
+  group: 'ai' | 'domains' | 'commerce' | 'payments' | 'rules' | 'platform';
   label: string;
   description: string;
   storeLevel: boolean;

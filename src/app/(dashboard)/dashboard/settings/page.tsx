@@ -8,15 +8,13 @@ import BrandIdentityForm from '@/components/features/settings/brand-identity-for
 import LogoUploader from '@/components/features/settings/logo-uploader';
 import ThemeColorPicker from '@/components/features/settings/theme-color-picker';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Store, MapPin, ArrowRight, Landmark, CalendarClock, Paintbrush, Globe, FileText } from 'lucide-react';
+import { Store, MapPin, Landmark, CalendarClock, Paintbrush, Globe, FileText, Truck, Wallet, Sparkles, ChevronRight } from 'lucide-react';
+import { useMyFeatures } from '@/lib/features';
 import { useDomainState } from '@/components/features/domains/use-store-domain';
 import Link from 'next/link';
-import AssistantSettingsCard from '@/components/features/assistant/assistant-settings-card';
 import { useMyAccess } from '@/hooks/use-my-access';
 
 export default function SettingsPage() {
@@ -26,6 +24,7 @@ export default function SettingsPage() {
   const { data: domainState } = useDomainState();
   // Team members only see the settings their role covers; payouts, billing and AI credit stay with the owner.
   const { access, can, isOwner } = useMyAccess();
+  const { features } = useMyFeatures();
   const canSettings = can('SETTINGS_MANAGE');
 
   const { data: business, isLoading, isError } = useQuery({
@@ -75,15 +74,26 @@ export default function SettingsPage() {
     );
   }
 
+  // Everything beyond the store's name, logo and colour lives on its own page: one short list of links.
+  const links: { href: string; icon: typeof Store; title: string; text: string; show: boolean }[] = [
+    { href: '/dashboard/storefront', icon: Paintbrush, title: 'Storefront design', text: 'Template, colours, fonts and sections', show: can('STOREFRONT_MANAGE') },
+    { href: '/dashboard/settings/domain', icon: Globe, title: 'Custom domain', text: domainState?.domain ? `Live at ${domainState.domain}` : 'Your own web address, like shop.yourbrand.com', show: !!domainState?.enabled && can('DOMAIN_MANAGE') },
+    { href: '/dashboard/settings/delivery', icon: Truck, title: 'Delivery areas', text: 'Where you deliver and what you charge', show: canSettings },
+    { href: '/dashboard/settings/pickup', icon: MapPin, title: 'Pickup points', text: 'Places customers can collect orders', show: canSettings },
+    { href: '/dashboard/settings/bank-transfer', icon: Landmark, title: 'Bank transfer', text: 'The account customers pay into', show: isOwner && features.BANK_TRANSFER !== false },
+    { href: '/dashboard/settings/payout', icon: Wallet, title: 'Payout account', text: 'Where online payments are settled', show: isOwner && features.ONLINE_PAYMENTS !== false },
+    { href: '/dashboard/settings/invoicing', icon: FileText, title: 'Invoicing and tax', text: 'Details shown on receipts and invoices', show: can('INVOICING_MANAGE') },
+    { href: '/dashboard/settings/ai', icon: Sparkles, title: 'AI assistant and credit', text: 'Order by chat, Ask AI and your credit', show: isOwner },
+    { href: '/dashboard/settings/subscription', icon: CalendarClock, title: 'Subscription', text: 'Your Shelflyd plan', show: isOwner },
+  ];
+  const visible = links.filter((l) => l.show);
+
   return (
-    <div className="space-y-8 max-w-2xl">
+    <div className="max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Business Settings</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Manage your brand identity, logo, and theme color.
-        </p>
+        <h1 className="text-2xl font-bold text-[#091426] font-heading">Settings</h1>
         {access && !isOwner && (
-          <p className="mt-2 text-xs text-[#64748b]">
+          <p className="mt-1 text-sm text-[#64748b]">
             {can('SETTINGS_MANAGE', 'STOREFRONT_MANAGE', 'INVOICING_MANAGE', 'DOMAIN_MANAGE')
               ? `You see the settings your role (${access.roleName}) covers. Payouts, billing and AI credit stay with the owner.`
               : `Your role (${access.roleName}) doesn't include any settings. Ask the business owner if you need to change something.`}
@@ -92,256 +102,43 @@ export default function SettingsPage() {
       </div>
 
       {canSettings && (
-        <>
-{/* Brand Identity */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Brand Identity</CardTitle>
-          <CardDescription>Update your business name and description.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BrandIdentityForm business={business} />
-        </CardContent>
-      </Card>
-
-      <Separator />
-
-      {/* Logo */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Logo</CardTitle>
-          <CardDescription>Upload, generate, or remove your business logo.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LogoUploader business={business} />
-        </CardContent>
-      </Card>
-
-      <Separator />
-
-      {/* Theme Color */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Brand Color</CardTitle>
-          <CardDescription>
-            Choose a primary color for your storefront and dashboard.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ThemeColorPicker business={business} />
-        </CardContent>
-      </Card>
-
-
-        </>
+        <section aria-labelledby="store-details" className="divide-y divide-[#eef2f6] rounded-2xl border border-[#eef2f6] bg-white">
+          <div className="p-5 sm:p-6">
+            <h2 id="store-details" className="text-sm font-semibold text-[#091426]">Store details</h2>
+            <p className="mb-4 text-xs text-[#64748b]">Your business name and what you sell.</p>
+            <BrandIdentityForm business={business} />
+          </div>
+          <div className="p-5 sm:p-6">
+            <h2 className="mb-4 text-sm font-semibold text-[#091426]">Logo</h2>
+            <LogoUploader business={business} />
+          </div>
+          <div className="p-5 sm:p-6">
+            <h2 className="text-sm font-semibold text-[#091426]">Brand colour</h2>
+            <p className="mb-4 text-xs text-[#64748b]">Used across your store and dashboard.</p>
+            <ThemeColorPicker business={business} />
+          </div>
+        </section>
       )}
 
-      {can('STOREFRONT_MANAGE') && (
-        <>
-{/* Storefront design */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Storefront design</CardTitle>
-          <CardDescription>
-            Choose a template and customise your store: colours, fonts, banner and sections.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/storefront"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <Paintbrush className="h-4 w-4" />
-            Design your storefront
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {domainState?.enabled && can('DOMAIN_MANAGE') && (
-        <>
-          <Separator />
-
-          {/* Custom domain */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Custom domain</CardTitle>
-              <CardDescription>
-                Open your store at your own web address, like shop.yourbrand.com. Connect one you own, or buy a new one.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Link
-                href="/dashboard/settings/domain"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-              >
-                <Globe className="h-4 w-4" />
-                {domainState.domain ? 'Manage your domain' : 'Set up a domain'}
-                <ArrowRight className="h-4 w-4 ml-1" />
-              </Link>
-            </CardContent>
-          </Card>
-        </>
-      )}
-
-      {canSettings && (
-        <>
-          <Separator />
-
-      {/* Delivery Zones */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Delivery Zones</CardTitle>
-          <CardDescription>
-            Manage the areas you deliver to and the fees you charge.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/delivery"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <MapPin className="h-4 w-4" />
-            Manage Delivery Locations
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {can('SETTINGS_MANAGE') && (
-        <>
-          <Separator />
-
-      {/* Pickup stations */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Pickup Stations</CardTitle>
-          <CardDescription>
-            Places shoppers can collect their orders from. Shoppers choose one at checkout.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/pickup"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <MapPin className="h-4 w-4" />
-            Manage Pickup Stations
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {isOwner && (
-        <>
-          <Separator />
-
-      {/* Bank transfer */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Bank Transfer</CardTitle>
-          <CardDescription>
-            Let shoppers pay straight into your account and upload the receipt. You confirm each one.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/bank-transfer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <Landmark className="h-4 w-4" />
-            Set Up Bank Transfer
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {isOwner && (
-        <>
-          <Separator />
-
-      {/* Payout Account */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Payout Account</CardTitle>
-          <CardDescription>
-            The bank account your customer payments are settled to.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/payout"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <Landmark className="h-4 w-4" />
-            Manage Payout Account
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {can('INVOICING_MANAGE') && (
-        <>
-          <Separator />
-
-      {/* Invoicing & tax */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Invoicing &amp; tax</CardTitle>
-          <CardDescription>
-            Your registered name, TIN, address and VAT details, printed on receipts, invoices and delivery notes.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/invoicing"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <FileText className="h-4 w-4" />
-            Set up invoicing
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
-      )}
-
-      {isOwner && (
-        <>
-          <Separator />
-
-      <AssistantSettingsCard />
-
-      {/* Subscription */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Subscription</CardTitle>
-          <CardDescription>
-            Your Shelflyd plan and any payments for it.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Link
-            href="/dashboard/settings/subscription"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
-          >
-            <CalendarClock className="h-4 w-4" />
-            Manage Subscription
-            <ArrowRight className="h-4 w-4 ml-1" />
-          </Link>
-        </CardContent>
-      </Card>
-        </>
+      {visible.length > 0 && (
+        <nav aria-label="More settings">
+          <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+            {visible.map(({ href, icon: Icon, title, text }) => (
+              <li key={href}>
+                <Link href={href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#f8fafc]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#475569]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-[#091426]">{title}</span>
+                    <span className="block truncate text-xs text-[#64748b]">{text}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#94a3b8] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
     </div>
   );

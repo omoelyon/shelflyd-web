@@ -7,7 +7,7 @@ interface StatCardProps {
   value: string | number;
   /** Icon fill colour (e.g. '#0058be') */
   accent?: string;
-  /** Icon container background (e.g. '#eff4ff') */
+  /** Kept for callers; no longer drawn (the card stays plain). */
   bg?: string;
   /** 'md' is the default dashboard bento size; 'sm' is compact */
   size?: 'sm' | 'md';
@@ -26,45 +26,23 @@ export default function StatCard({
   label,
   value,
   accent = '#0058be',
-  bg = '#eff4ff',
   size = 'md',
   className,
 }: StatCardProps) {
   const isMd = size === 'md';
 
+  // Calm by design: the label first, then the number; a small grey icon, and colour only when it carries a warning.
+  const warn = accent !== '#0058be';
   return (
     <div
       data-slot="stat-card"
-      className={cn(
-        'bg-white rounded-2xl shadow-card-md flex items-center',
-        isMd ? 'p-4 gap-3.5' : 'p-3 gap-3',
-        className,
-      )}
+      className={cn('rounded-2xl bg-white shadow-card-md', isMd ? 'p-4' : 'p-3', className)}
     >
-      <div
-        className={cn(
-          'rounded-xl flex items-center justify-center shrink-0',
-          isMd ? 'h-10 w-10' : 'h-8 w-8',
-        )}
-        style={{ backgroundColor: bg }}
-      >
-        <Icon
-          className={isMd ? 'h-5 w-5' : 'h-4 w-4'}
-          style={{ color: accent }}
-        />
-      </div>
-
-      <div>
-        <p
-          className={cn(
-            'font-bold text-[#091426] font-heading leading-none',
-            isMd ? 'text-2xl' : 'text-xl',
-          )}
-        >
-          {value}
-        </p>
-        <p className="text-xs text-[#64748b] leading-tight mt-0.5">{label}</p>
-      </div>
+      <p className="flex items-center gap-1.5 text-xs text-[#64748b]">
+        <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: warn ? accent : '#94a3b8' }} aria-hidden="true" />
+        {label}
+      </p>
+      <p className={cn('mt-1.5 font-bold tabular-nums text-[#091426] leading-none', isMd ? 'text-2xl' : 'text-xl')}>{value}</p>
     </div>
   );
 }

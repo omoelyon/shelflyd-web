@@ -50,89 +50,60 @@ export default function DashboardPaymentsPage() {
         }
       />
 
-      {/* Payments card */}
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#f1f5f9]">
-          <p className="font-semibold text-sm text-[#091426] font-heading">Payment History</p>
-          <p className="text-xs text-[#64748b] mt-0.5">Amounts are what the customer paid.</p>
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
         </div>
-
-        <div className="p-4">
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 rounded-xl" />
-              ))}
-            </div>
-          ) : !data?.content?.length ? (
-            <EmptyState
-              icon={CreditCard}
-              title="No payments yet"
-              subtitle="Payment transactions will appear here after customers complete checkout."
-            />
-          ) : (
-            <div className="space-y-2">
-              {data.content.map((payment) => (
-                <div
-                  key={payment.id}
-                  className="flex items-center justify-between p-4 rounded-xl bg-[#f8f9ff] hover:bg-[#eff4ff] transition-colors"
-                >
-                  <div className="space-y-0.5 min-w-0">
-                    <p className="font-semibold text-sm text-[#091426] truncate">
-                      {payment.reference}
-                    </p>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <StatusBadge
-                        status={payment.paymentGateway}
-                        type="gateway"
-                        raw
-                      />
-                      {payment.orderId && (
-                        <Link
-                          href={`/dashboard/orders/${payment.orderId}`}
-                          className="text-xs font-medium text-[#0058be] hover:underline"
-                        >
-                          Order #{payment.orderId}
-                        </Link>
-                      )}
-                      <span className="text-xs text-[#64748b]">
-                        {payment.createdAt
-                          ? format(new Date(payment.createdAt.replace(' ', 'T')), 'dd MMM yyyy, HH:mm')
-                          : '—'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0 ml-4 space-y-1">
-                    <p className="font-bold text-[#091426] font-heading text-sm" title="Amount the customer paid">
-                      {payment.currency} {payment.amount.toLocaleString()}
-                    </p>
-                    {payment.status === 'paid' && payment.sellerShare != null && payment.sellerShare !== payment.amount && (
-                      <p className="text-xs text-[#64748b]">
-                        You receive ₦{payment.sellerShare.toLocaleString()}
-                      </p>
-                    )}
-                    <div className="flex items-center justify-end gap-2">
-                      <StatusBadge status={payment.status} type="payment" />
-                      {payment.status !== 'paid' && (
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          title="Recheck with the payment gateway"
-                          disabled={resyncMutation.isPending}
-                          onClick={() => resyncMutation.mutate(payment.reference)}
-                        >
-                          <RefreshCw className={`h-3.5 w-3.5 ${resyncMutation.isPending && resyncMutation.variables === payment.reference ? 'animate-spin' : ''}`} />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+      ) : !data?.content?.length ? (
+        <div className="rounded-2xl border border-[#eef2f6] bg-white">
+          <EmptyState icon={CreditCard} title="No payments yet" subtitle="Payments show here once customers check out." />
         </div>
-      </div>
+      ) : (
+        <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+          {data.content.map((payment) => (
+            <li key={payment.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-[#091426]">
+                  {payment.orderId ? (
+                    <Link href={`/dashboard/orders/${payment.orderId}`} className="hover:underline">Order #{payment.orderId}</Link>
+                  ) : (
+                    <span className="text-[#64748b]">No order</span>
+                  )}
+                  <span className="font-normal text-[#94a3b8]"> · {payment.paymentGateway === 'transfer' ? 'Bank transfer' : 'Online'}</span>
+                </p>
+                <p className="truncate text-xs text-[#94a3b8]">
+                  {payment.createdAt ? format(new Date(payment.createdAt.replace(' ', 'T')), 'd MMM yyyy, HH:mm') : '—'}
+                  {' · '}<span className="font-mono">{payment.reference}</span>
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold tabular-nums text-[#091426]" title="Amount the customer paid">
+                  {payment.currency === 'NGN' ? '₦' : `${payment.currency} `}{payment.amount.toLocaleString()}
+                </p>
+                {payment.status === 'paid' && payment.sellerShare != null && payment.sellerShare !== payment.amount && (
+                  <p className="text-xs text-[#64748b]">You get ₦{payment.sellerShare.toLocaleString()}</p>
+                )}
+              </div>
+              <div className="flex w-28 shrink-0 items-center justify-end gap-1">
+                <StatusBadge status={payment.status} type="payment" />
+                {/* Only an online payment can be re-checked with the gateway; transfers are confirmed on the Transfers page. */}
+                {payment.paymentGateway !== 'transfer' && (payment.status === 'pending' || payment.status === 'failed') && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Check again with the payment provider"
+                    aria-label="Check again with the payment provider"
+                    disabled={resyncMutation.isPending}
+                    onClick={() => resyncMutation.mutate(payment.reference)}
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${resyncMutation.isPending && resyncMutation.variables === payment.reference ? 'animate-spin' : ''}`} />
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <PaginationControls
         page={page}

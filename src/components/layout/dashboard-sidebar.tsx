@@ -71,7 +71,6 @@ export default function DashboardSidebar() {
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
 
-  const activeIndex = items.findIndex((item) => isActive(item.href, item.exact));
 
   const initials = user
     ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase()
@@ -80,33 +79,29 @@ export default function DashboardSidebar() {
   return (
     <aside
       className={cn(
-        'hidden md:flex flex-col bg-[#091426] transition-[width] duration-300 ease-(--ease-in-out) shrink-0 relative',
+        'hidden md:flex flex-col bg-white border-r border-[#eef2f6] transition-[width] duration-300 ease-(--ease-in-out) shrink-0 relative',
         collapsed ? 'w-[60px]' : 'w-[220px]'
       )}
     >
-      {/* Subtle ambient glow */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-[#0058be]/10 blur-3xl" />
-      </div>
 
       {/* Logo */}
       <div className={cn(
         'h-16 flex items-center gap-2.5 shrink-0 overflow-hidden relative z-10',
         collapsed ? 'justify-center px-0' : 'px-4',
-        'border-b border-white/[0.07]'
+        'border-b border-[#eef2f6]'
       )}>
-        <div className="h-7 w-7 rounded-lg bg-[#0058be] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,88,190,0.4)]">
+        <div className="h-7 w-7 rounded-lg bg-[#091426] flex items-center justify-center shrink-0">
           <Store className="h-4 w-4 text-white" />
         </div>
         {!collapsed && (
           <div>
             <span
-              className="font-extrabold text-white text-[15px] tracking-tight block leading-none"
+              className="font-extrabold text-[#091426] text-[15px] tracking-tight block leading-none"
               style={{ fontFamily: 'var(--font-manrope)' }}
             >
               Shelflyd
             </span>
-            <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-widest leading-none">
+            <span className="text-[9px] font-semibold text-[#94a3b8] uppercase tracking-widest leading-none">
               Dashboard
             </span>
           </div>
@@ -116,26 +111,9 @@ export default function DashboardSidebar() {
       {/* Nav */}
       <nav className="flex-1 py-3 px-2 flex flex-col gap-0.5 overflow-hidden relative z-10">
         {!collapsed && (
-          <p className="text-[9px] font-bold text-slate-600 uppercase tracking-[0.12em] px-3 pt-1 pb-2">
-            Main Menu
-          </p>
+          <p className="sr-only">Menu</p>
         )}
         <div className="relative flex flex-col gap-0.5">
-          {/* The highlight glides to the active item instead of jumping (each row is 36px tall plus a 2px gap). */}
-          {activeIndex >= 0 && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 w-full transition-transform duration-300 ease-(--ease-in-out)"
-              style={{ transform: `translateY(${activeIndex * 38}px)` }}
-            >
-              <span
-                className={cn(
-                  'block h-9 rounded-lg bg-[#0058be] shadow-[0_0_16px_rgba(0,88,190,0.30)] transition-[width,margin] duration-300 ease-(--ease-in-out)',
-                  collapsed ? 'mx-auto w-9' : 'w-full'
-                )}
-              />
-            </span>
-          )}
           {items.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             return (
@@ -146,19 +124,16 @@ export default function DashboardSidebar() {
                 className={cn(
                   'group/nav relative z-10 flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-[color,background-color,transform] duration-200 ease-(--ease-out) active:scale-[0.98]',
                   collapsed ? 'mx-auto w-9 justify-center' : 'px-3',
-                  active ? 'text-white' : 'text-slate-400 hover:bg-white/[0.07] hover:text-slate-200'
+                  active ? 'bg-[#eff4ff] text-[#0058be] font-semibold' : 'text-[#475569] hover:bg-[#f6f8fb] hover:text-[#091426]'
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0 transition-transform duration-200 ease-(--ease-spring) group-hover/nav:scale-110" />
+                <Icon className="h-4 w-4 shrink-0" />
                 {!collapsed && <span>{label}</span>}
                 {href === '/dashboard/transfers' && awaitingTransfers > 0 && (
-                  <span className={cn('rounded-full bg-amber-400 px-1.5 text-[10px] font-bold leading-4 text-[#091426]',
+                  <span className={cn('rounded-full bg-amber-100 px-1.5 text-[10px] font-bold leading-4 text-amber-800',
                     collapsed ? 'absolute -right-1 -top-1' : 'ml-auto')} aria-label={`${awaitingTransfers} to confirm`}>
                     {awaitingTransfers}
                   </span>
-                )}
-                {active && !collapsed && !(href === '/dashboard/transfers' && awaitingTransfers > 0) && (
-                  <span className="sf-pop ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white/60" />
                 )}
               </Link>
             );
@@ -168,16 +143,16 @@ export default function DashboardSidebar() {
 
       {/* User footer */}
       {!collapsed && (
-        <div className="px-3 pb-3 relative z-10 border-t border-white/[0.07] pt-3">
-          <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.07] transition-colors cursor-default">
-            <div className="h-7 w-7 rounded-full bg-[#0058be]/30 border border-[#0058be]/40 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+        <div className="px-3 pb-3 relative z-10 border-t border-[#eef2f6] pt-3">
+          <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg cursor-default">
+            <div className="h-7 w-7 rounded-full bg-[#eff4ff] text-[#0058be] text-[11px] font-bold flex items-center justify-center shrink-0">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-200 truncate leading-none">
+              <p className="text-xs font-semibold text-[#091426] truncate leading-none">
                 {user ? `${user.firstName} ${user.lastName}` : 'Loading…'}
               </p>
-              <p className="text-[10px] text-slate-500 leading-none mt-0.5 truncate">
+              <p className="text-[10px] text-[#94a3b8] leading-none mt-0.5 truncate">
                 {user?.email ?? ''}
               </p>
             </div>
@@ -187,13 +162,13 @@ export default function DashboardSidebar() {
 
       {/* Collapse toggle */}
       <div className={cn(
-        'p-2 border-t border-white/[0.07] shrink-0 relative z-10',
+        'p-2 border-t border-[#eef2f6] shrink-0 relative z-10',
         collapsed && 'flex justify-center'
       )}>
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-slate-600 hover:text-slate-300 hover:bg-white/[0.07] rounded-lg"
+          className="h-8 w-8 text-[#94a3b8] hover:text-[#091426] hover:bg-[#f6f8fb] rounded-lg"
           onClick={() => setCollapsed((v) => !v)}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >

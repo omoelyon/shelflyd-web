@@ -41,7 +41,8 @@ import StatusBadge from '@/components/ui/status-badge';
 import PaginationControls from '@/components/ui/pagination-controls';
 import { toast } from 'sonner';
 import { cn, getApiError, formatStatus } from '@/lib/utils';
-import { Plus, Package, Boxes, Tag, Trash2, Pencil, ArrowLeftRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Plus, Package, Boxes, Tag, Trash2, Pencil, ArrowLeftRight, AlertCircle, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
 import ProductImagesField from '@/components/features/products/product-images-field';
 import { productImages } from '@/lib/product-images';
@@ -434,9 +435,9 @@ export default function DashboardProductsPage() {
 
       {/* ── Product grid ─────────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-56 rounded-2xl" />
+            <Skeleton key={i} className="h-16 rounded-xl" />
           ))}
         </div>
       ) : !data?.content?.length ? (
@@ -450,175 +451,97 @@ export default function DashboardProductsPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {data.content.map((product) => (
-              <div key={product.id} className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-                {/* Product image */}
-                <div className="relative h-36 bg-[#f8f9ff]">
-                  {product.hidden && (
-                    <span
-                      title="Hidden from shoppers"
-                      className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-[#091426] px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm"
-                    >
-                      <EyeOff className="h-3 w-3" />
-                      Hidden
-                    </span>
-                  )}
-                  {productImages(product)[0] ? (
-                    <Image
-                      src={productImages(product)[0]}
-                      alt={product.name}
-                      fill
-                      className={cn('object-cover transition-opacity duration-300', product.hidden && 'opacity-45 grayscale')}
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Package className="h-10 w-10 text-[#cbd5e1]" />
-                    </div>
-                  )}
-                  {productImages(product).length > 1 && (
-                    <span
-                      aria-label={`${productImages(product).length - 1} more ${productImages(product).length - 1 === 1 ? 'photo' : 'photos'}`}
-                      className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm"
-                    >
-                      +{productImages(product).length - 1}
-                    </span>
-                  )}
-                  {/* Edit / Delete overlay buttons */}
-                  {canEdit && (
-                  <div className="absolute top-2 right-2 flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => visibilityMutation.mutate({ id: product.id, hidden: !product.hidden, name: product.name })}
-                      disabled={visibilityMutation.isPending && visibilityMutation.variables?.id === product.id}
-                      className="h-7 w-7 rounded-lg bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-[#091426] hover:bg-white transition-colors disabled:opacity-60"
-                      title={product.hidden ? 'Show to shoppers' : 'Hide from shoppers'}
-                      aria-label={product.hidden ? `Show ${product.name} to shoppers` : `Hide ${product.name} from shoppers`}
-                    >
-                      {product.hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                    </button>
-                    <button
-                      onClick={() => openEditDialog(product)}
-                      className="h-7 w-7 rounded-lg bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-[#091426] hover:bg-white transition-colors"
-                      title="Edit product"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setDeleteProduct(product)}
-                      className="h-7 w-7 rounded-lg bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center text-red-500 hover:bg-white transition-colors"
-                      title="Delete product"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  )}
-                </div>
-
-                {/* Product info */}
-                <div className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-sm text-[#091426] leading-tight truncate">
-                        {product.name}
-                      </h3>
-                      {product.type && (
-                        <p className="text-xs text-[#64748b] mt-0.5">{product.type}</p>
+          <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+            {data.content.map((product) => {
+              const cover = productImages(product)[0];
+              const base = product.prices?.find((p) => p.isBaseUnit) ?? product.prices?.[0];
+              const others = (product.prices?.length ?? 0) - 1;
+              const margin = base && base.currency === 'NGN' ? marginOf(base.price, costPriceOf(product)) : null;
+              return (
+                <li key={product.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
+                  <button
+                    type="button"
+                    onClick={() => canEdit && openEditDialog(product)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    aria-label={canEdit ? `Edit ${product.name}` : product.name}
+                  >
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#f1f5f9]">
+                      {cover ? (
+                        <Image src={cover} alt="" fill unoptimized className={cn('object-cover', product.hidden && 'opacity-45 grayscale')} />
+                      ) : (
+                        <Package className="absolute inset-0 m-auto h-5 w-5 text-[#cbd5e1]" />
                       )}
-                    </div>
-                    <StatusBadge status={product.status} type="product" />
-                  </div>
-
-                  {product.prices?.length > 0 ? (
-                    (() => {
-                      const base = product.prices.find((p) => p.isBaseUnit) ?? product.prices[0];
-                      const others = product.prices.length - 1;
-                      const margin = base.currency === 'NGN' ? marginOf(base.price, costPriceOf(product)) : null;
-                      return (
-                        <div className="space-y-1">
-                        <div className="flex items-end justify-between gap-2">
-                          <p className="text-sm text-[#64748b]">
-                            <span className="font-bold text-[#091426] font-heading">
-                              {base.currency === 'NGN' ? '₦' : `${base.currency} `}
-                              {base.price.toLocaleString()}
-                            </span>
-                            {' / '}{base.unitName}
-                            {others > 0 && (
-                              <span className="text-xs text-[#94a3b8]"> · +{others} more {others === 1 ? 'unit' : 'units'}</span>
-                            )}
-                          </p>
-                          {typeof product.stock === 'number' && (
-                            <p className={`text-xs shrink-0 ${product.stock <= 0 ? 'text-red-600 font-medium' : 'text-[#64748b]'}`}>
-                              {product.stock <= 0 ? 'None left' : `${product.stock.toLocaleString()} in stock`}
-                            </p>
-                          )}
-                        </div>
-                        {margin && (
-                          <p className={`text-xs ${margin.amount < 0 ? 'font-medium text-red-600' : 'text-[#64748b]'}`}>
-                            {margin.amount < 0 ? `Selling below cost: ${formatNaira(margin.amount)} each` : `Margin ${margin.pct}% · ${formatNaira(margin.amount)} each`}
-                          </p>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium text-[#091426]">{product.name}</span>
+                        {product.hidden && (
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-medium text-[#64748b]">
+                            <EyeOff className="h-3 w-3" /> Hidden
+                          </span>
                         )}
-                        </div>
-                      );
-                    })()
-                  ) : (
-                    <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
-                      <p className="flex items-center gap-1.5 text-xs text-amber-800">
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                        Customers can&apos;t buy this yet
-                      </p>
-                      {canEdit && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPricingProduct(product);
-                            resetPrice();
-                          }}
-                          className="text-xs font-semibold text-[#0058be] hover:underline shrink-0"
-                        >
-                          Set price
-                        </button>
+                      </span>
+                      {base ? (
+                        <span className="block truncate text-xs text-[#64748b]">
+                          <span className="font-semibold text-[#091426]">
+                            {base.currency === 'NGN' ? '₦' : `${base.currency} `}{base.price.toLocaleString()}
+                          </span>
+                          {' / '}{base.unitName}
+                          {others > 0 && ` · +${others} more`}
+                          {margin && (margin.amount < 0
+                            ? <span className="text-red-600"> · below cost</span>
+                            : <span> · {margin.pct}% margin</span>)}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 text-xs text-amber-700"><AlertCircle className="h-3 w-3" /> No price yet: customers can&apos;t buy it</span>
                       )}
-                    </div>
+                    </span>
+                  </button>
+                  {typeof product.stock === 'number' && (
+                    <span className={cn('hidden w-24 shrink-0 text-right text-xs tabular-nums sm:block', product.stock <= 0 ? 'font-medium text-red-600' : 'text-[#64748b]')}>
+                      {product.stock <= 0 ? 'None left' : `${product.stock.toLocaleString()} in stock`}
+                    </span>
                   )}
-
-                  {(canStock || canEdit) && (
-                  <div className={canStock && canEdit ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
-                    {canStock && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs border-[rgba(9,20,38,0.12)] hover:bg-[#eff4ff]"
-                      onClick={() => {
-                        setInventoryProduct(product);
-                        setInventoryQty('');
-                      }}
-                    >
-                      <Boxes className="h-3 w-3 mr-1.5" />
-                      Stock
-                    </Button>
-                    )}
-                    {canEdit && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs border-[rgba(9,20,38,0.12)] hover:bg-[#eff4ff]"
-                      onClick={() => {
-                        setPricingProduct(product);
-                        resetPrice();
-                      }}
-                    >
-                      <Tag className="h-3 w-3 mr-1.5" />
-                      Prices
-                    </Button>
-                    )}
-                  </div>
+                  <span className="hidden shrink-0 md:block"><StatusBadge status={product.status} type="product" /></span>
+                  {(canEdit || canStock) && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Options for ${product.name}`} />}>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {canEdit && (
+                          <DropdownMenuItem onClick={() => openEditDialog(product)}>
+                            <Pencil className="mr-2 h-4 w-4" /> Edit
+                          </DropdownMenuItem>
+                        )}
+                        {canEdit && (
+                          <DropdownMenuItem onClick={() => { setPricingProduct(product); resetPrice(); }}>
+                            <Tag className="mr-2 h-4 w-4" /> Prices
+                          </DropdownMenuItem>
+                        )}
+                        {canStock && (
+                          <DropdownMenuItem onClick={() => { setInventoryProduct(product); setInventoryQty(''); }}>
+                            <Boxes className="mr-2 h-4 w-4" /> Update stock
+                          </DropdownMenuItem>
+                        )}
+                        {canEdit && (
+                          <DropdownMenuItem onClick={() => visibilityMutation.mutate({ id: product.id, hidden: !product.hidden, name: product.name })}>
+                            {product.hidden ? <Eye className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />}
+                            {product.hidden ? 'Show in store' : 'Hide from store'}
+                          </DropdownMenuItem>
+                        )}
+                        {canEdit && (
+                          <DropdownMenuItem onClick={() => setDeleteProduct(product)} className="text-rose-700">
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
-                </div>
-              </div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ul>
 
           <PaginationControls
             page={page}

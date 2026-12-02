@@ -16,7 +16,7 @@ export default function PickupStationPicker({
 }) {
   return (
     <div className="space-y-2.5" role="radiogroup" aria-label="Pickup station">
-      <p className="text-sm text-muted-foreground">Choose your pickup station:</p>
+      <p className="text-sm text-muted-foreground">Where would you like to collect it?</p>
       {stations.map((s) => {
         const selected = value === s.id;
         return (

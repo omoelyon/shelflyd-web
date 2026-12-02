@@ -248,7 +248,8 @@
 /* ── Aeon elevation scale ────────────────────────────────────────────────── */
 /* "shadow-card"  is defined above (--shadow-card CSS var, very subtle).     */
 /* These named shadows match the pattern used across dashboard pages.        */
-.shadow-card-md   { box-shadow: 0 2px 12px rgba(9, 20, 38, 0.06); }
+/* Cards are flat with a hairline edge: calm and simple, no floating shadows. */
+.shadow-card-md   { box-shadow: 0 0 0 1px #eef2f6; }
 .shadow-card-lg   { box-shadow: 0 4px 24px rgba(9, 20, 38, 0.08); }
 .shadow-card-hover{ box-shadow: 0 4px 20px rgba(9, 20, 38, 0.10); }
 

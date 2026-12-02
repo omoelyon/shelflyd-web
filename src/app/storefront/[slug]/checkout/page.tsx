@@ -10,12 +10,11 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { checkoutSchema, type CheckoutFormValues } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CartLinesSummary } from '@/components/features/orders/set-summary';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
-import { Truck, Store, MapPin, ArrowLeft } from 'lucide-react';
+import { Truck, Store, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import DeliveryMethodPicker, { type DeliveryMethodValue } from '@/components/features/checkout/delivery-method-picker';
 import PickupStationPicker from '@/components/features/checkout/pickup-station-picker';
@@ -100,138 +99,137 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
     onError: (error) => toast.error(getApiError(error, 'Checkout failed. Please try again.')),
   });
 
+  const deliveryFee =
+    orderType === 'DELIVERY' && delivery.mode === 'flat'
+      ? (locations?.find((l) => l.id === delivery.locationId)?.amount ?? 0)
+      : orderType === 'DELIVERY' && delivery.mode === 'courier' && delivery.courierId
+        ? (delivery.amount ?? 0)
+        : 0;
+
   if (cartLoading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-10 space-y-4">
-        {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-64 rounded-2xl" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
-      <Link
-        href="/cart"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" />
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+      <Link href="/cart" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to cart
       </Link>
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Checkout</h1>
 
-      <h1 className="text-2xl font-bold">Checkout</h1>
-
-      {/* Order summary */}
-      {cart && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Order Summary</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <CartLinesSummary cart={cart} />
-            <div className="border-t pt-2 flex justify-between font-bold">
-              <span>Total</span>
-              <span className="text-primary">₦{cart.totalCost.toLocaleString()}</span>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <form onSubmit={handleSubmit((d) => checkoutMutation.mutate(d))} className="space-y-6">
-        {/* Order type */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Fulfilment Method</CardTitle>
-          </CardHeader>
-          <CardContent>
+      <form onSubmit={handleSubmit((d) => checkoutMutation.mutate(d))} className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+        <div className="space-y-5">
+          <Panel title="Pickup or delivery">
             <Controller
               name="orderType"
               control={control}
               render={({ field }) => (
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { value: 'PICKUP', label: 'Pickup', icon: Store, desc: 'Collect from store' },
-                    { value: 'DELIVERY', label: 'Delivery', icon: Truck, desc: 'Delivered to you' },
-                  ].map(({ value, label, icon: Icon, desc }) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => field.onChange(value)}
-                      className={`p-4 rounded-xl border-2 text-left transition-colors ${
-                        field.value === value
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:border-muted-foreground'
-                      }`}
-                    >
-                      <Icon className={`h-5 w-5 mb-2 ${field.value === value ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <p className="font-medium text-sm">{label}</p>
-                      <p className="text-xs text-muted-foreground">{desc}</p>
-                    </button>
-                  ))}
+                    { value: 'PICKUP', label: 'Pickup', icon: Store, desc: stations.length > 0 ? 'Collect from a pickup point' : 'Collect from the store' },
+                    { value: 'DELIVERY', label: 'Delivery', icon: Truck, desc: 'Brought to you' },
+                  ].map(({ value, label, icon: Icon, desc }) => {
+                    const on = field.value === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => field.onChange(value)}
+                        aria-pressed={on}
+                        className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-colors ${
+                          on ? 'border-[color:var(--sf-accent,var(--primary))] bg-[color:var(--sf-accent-soft,#f1f5f9)]' : 'border-border hover:border-muted-foreground'
+                        }`}
+                      >
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${on ? 'bg-[color:var(--sf-accent,var(--primary))] text-[color:var(--sf-accent-fg,var(--primary-foreground))]' : 'bg-muted text-muted-foreground'}`}>
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span>
+                          <span className="block text-sm font-semibold">{label}</span>
+                          <span className="block text-xs text-muted-foreground">{desc}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             />
-          </CardContent>
-        </Card>
+            {needsStation && (
+              <div className="mt-5">
+                <PickupStationPicker stations={stations} value={stationId} onChange={setStationId} />
+              </div>
+            )}
+            {orderType === 'DELIVERY' && (
+              <div className="mt-5">
+                <DeliveryMethodPicker cartId={cartId} locations={locations} value={delivery} onChange={setDelivery} />
+              </div>
+            )}
+          </Panel>
 
-        {/* Delivery method */}
-        {orderType === 'DELIVERY' && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <MapPin className="h-4 w-4" />
-                Delivery
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <DeliveryMethodPicker
-                cartId={cartId}
-                locations={locations}
-                value={delivery}
-                onChange={setDelivery}
-              />
-            </CardContent>
-          </Card>
-        )}
-
-        {needsStation && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2"><MapPin className="h-4 w-4" /> Pickup station</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <PickupStationPicker stations={stations} value={stationId} onChange={setStationId} />
-            </CardContent>
-          </Card>
-        )}
-
-        {(transferAvailable || cardAvailable) && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Payment method</CardTitle>
-            </CardHeader>
-            <CardContent>
+          {(transferAvailable || cardAvailable) && (
+            <Panel title="Payment">
               <PaymentMethodPicker value={effectiveMethod} onChange={setMethod} cardAvailable={cardAvailable}
                 transferAvailable={transferAvailable} transferBlockedReason={transferBlocked} />
-            </CardContent>
-          </Card>
-        )}
+            </Panel>
+          )}
+        </div>
 
-        {!cardAvailable && !transferAvailable && (
-          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
-            This store isn&apos;t taking payments yet. You can still look around and check back soon.
-          </p>
-        )}
+        <aside className="space-y-4 rounded-2xl border border-border/70 bg-card p-5 sm:p-6 lg:sticky lg:top-24">
+          <h2 className="text-xl font-semibold">Your order</h2>
+          {cart && (
+            <div className="space-y-2 text-sm">
+              <CartLinesSummary cart={cart} />
+              <div className="flex justify-between border-t border-border/70 pt-3 text-muted-foreground">
+                <span>Items</span>
+                <span className="tabular-nums">₦{cart.totalCost.toLocaleString()}</span>
+              </div>
+              {deliveryFee > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Delivery</span>
+                  <span className="tabular-nums">₦{deliveryFee.toLocaleString()}</span>
+                </div>
+              )}
+              <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
+                <span className="text-base font-semibold">To pay</span>
+                <span className="text-2xl font-bold tabular-nums">₦{(cart.totalCost + deliveryFee).toLocaleString()}</span>
+              </div>
+              {effectiveMethod === 'PAYSTACK' && <p className="text-xs text-muted-foreground">Service and payment fees are added on the next page.</p>}
+            </div>
+          )}
 
-        <Button
-          type="submit"
-          className="w-full bg-primary text-primary-foreground hover:opacity-90"
-          size="lg"
-          disabled={!canPay || checkoutMutation.isPending || (needsStation && !stationId) || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
-        >
-          {checkoutMutation.isPending ? 'Processing...' : effectiveMethod === 'TRANSFER' ? 'Continue to bank transfer' : 'Pay Now'}
-        </Button>
+          {!cardAvailable && !transferAvailable && (
+            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+              This store isn&apos;t taking payments yet. You can still look around and check back soon.
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            size="lg"
+            className="h-12 w-full rounded-xl bg-[color:var(--sf-accent,var(--primary))] text-[color:var(--sf-accent-fg,var(--primary-foreground))] hover:opacity-90"
+            disabled={!canPay || checkoutMutation.isPending || (needsStation && !stationId) || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
+          >
+            {checkoutMutation.isPending ? 'Processing…' : effectiveMethod === 'TRANSFER' ? 'Continue to bank transfer' : 'Pay now'}
+          </Button>
+          {needsStation && !stationId && <p className="text-center text-xs text-muted-foreground">Choose a pickup point to continue.</p>}
+        </aside>
       </form>
     </div>
+  );
+}
+
+/** One step of the checkout, as a simple card with a heading. */
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-border/70 bg-card p-5 sm:p-6">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
   );
 }
 

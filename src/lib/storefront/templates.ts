@@ -135,6 +135,32 @@ export const TEMPLATES: StorefrontTemplate[] = [
     }),
   },
   {
+    id: 'pantry',
+    name: 'Pantry',
+    tagline: 'Simple and quick to shop: category chips, search and a "+" on every product, in your colours.',
+    bestFor: 'Groceries, food, drinks and everyday essentials',
+    build: (primary): StorefrontDesign => ({
+      version: DESIGN_VERSION,
+      template: 'pantry',
+      theme: { primary, radius: 'round', headingFont: 'serif', bodyFont: 'manrope', tone: 'warm' },
+      header: { variant: 'classic', sticky: true },
+      footer: { variant: 'dark' },
+      seo: classicDesign().seo,
+      promo: defaultPromo(),
+      pages: {
+        ...classicDesign().pages,
+        home: {
+          sections: [
+            { id: 'categories', type: 'categories', variant: 'chips', props: { title: '', showAll: true } },
+            { id: 'products', type: 'products', variant: 'shelf', props: { title: '', columns: 4, showSearch: true, showSets: true } },
+            info('Your street address, city', 'Mon–Sat 8am–6pm', '0800 000 0000'),
+            about('Tell shoppers who you are and what you stock.'),
+          ],
+        },
+      },
+    }),
+  },
+  {
     id: 'showcase',
     name: 'Showcase',
     tagline: 'A story first, then your best pieces, with reviews to build trust.',

@@ -18,13 +18,15 @@ import { cn, getApiError } from '@/lib/utils';
 const GROUPS: { key: AdminFeature['group']; title: string; hint: string }[] = [
   { key: 'ai', title: 'AI', hint: 'Needs AI switched on with a key on the backend.' },
   { key: 'domains', title: 'Domains', hint: 'Sellers’ own web addresses.' },
+  { key: 'payments', title: 'Payments', hint: 'How shoppers pay stores and how sellers pay Shelflyd. A gateway only works once its keys are set on the backend.' },
   { key: 'commerce', title: 'Shopping', hint: 'What shoppers can do in stores.' },
   { key: 'rules', title: 'Business rules', hint: 'How Shelflyd charges and pays sellers. Changes affect every store.' },
   { key: 'platform', title: 'Platform', hint: '' },
 ];
 
 /** Switches whose change affects money or who can join: confirm first. */
-const CAREFUL = new Set(['SUBSCRIPTION_BILLING', 'SUBSCRIPTION_ENFORCEMENT', 'REQUIRE_PAYOUT_ACCOUNT', 'SELLER_SIGNUPS']);
+const CAREFUL = new Set(['SUBSCRIPTION_BILLING', 'SUBSCRIPTION_ENFORCEMENT', 'REQUIRE_PAYOUT_ACCOUNT', 'SELLER_SIGNUPS',
+  'ONLINE_PAYMENTS', 'PAYSTACK', 'FLUTTERWAVE', 'STRIPE', 'BANK_TRANSFER', 'PLATFORM_TRANSFER']);
 
 const when = (iso: string | null) => (iso ? format(new Date(iso), 'd MMM, HH:mm') : '');
 
@@ -66,7 +68,8 @@ export default function AdminFeaturesPage() {
                   <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-[#64748b]">{g.title}</h2>
                   {g.hint && <p className="text-xs text-[#94a3b8]">{g.hint}</p>}
                 </div>
-                <div className="divide-y divide-[#f1f5f9] overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(9,20,38,0.06)]">
+                {g.key === 'payments' && <PaymentsLive items={items} />}
+                <div className="divide-y divide-[#f1f5f9] overflow-hidden rounded-2xl bg-white shadow-card-md">
                   {items.map((f) => (
                     <FeatureRow key={f.key} feature={f} busy={toggle.isPending && toggle.variables?.feature.key === f.key} onToggle={(on) => ask(f, on)} onSaved={onSaved} />
                   ))}
@@ -105,6 +108,30 @@ export default function AdminFeaturesPage() {
   );
 }
 
+/** One line on what shoppers and sellers can actually use right now (switched on and set up). */
+function PaymentsLive({ items }: { items: AdminFeature[] }) {
+  const live = (k: string) => items.some((f) => f.key === k && f.enabled && !f.setupProblem);
+  const online = live('ONLINE_PAYMENTS') && live('PAYSTACK');
+  const shopper = [
+    online && 'Paystack',
+    online && live('FLUTTERWAVE') && 'Flutterwave (buyers elsewhere in Africa)',
+    online && live('STRIPE') && 'Stripe (buyers outside Africa)',
+    live('BANK_TRANSFER') && 'bank transfer to the seller',
+  ].filter(Boolean) as string[];
+  const seller = live('PLATFORM_TRANSFER') || !online ? 'bank transfer to the company account' : 'Paystack';
+  return (
+    <div className="rounded-xl border border-[#eef2f6] bg-white px-4 py-3 text-sm">
+      <p className="text-[#091426]">
+        <span className="font-semibold">Shoppers can pay by:</span>{' '}
+        {shopper.length ? shopper.join(', ') : <span className="text-red-700">nothing. Stores can’t take orders.</span>}
+      </p>
+      <p className="mt-0.5 text-[#091426]">
+        <span className="font-semibold">Sellers pay Shelflyd by:</span> {seller}
+      </p>
+    </div>
+  );
+}
+
 function consequence(key: string, on: boolean): string {
   switch (key) {
     case 'SUBSCRIPTION_BILLING':
@@ -115,6 +142,22 @@ function consequence(key: string, on: boolean): string {
       return on
         ? 'Stores without a payout account will stop taking payments until they add one.'
         : 'Stores without a payout account can take payments, and that money lands in Shelflyd’s own Paystack account to pay out by hand.';
+    case 'ONLINE_PAYMENTS':
+      return on
+        ? 'Checkout offers online payment through Paystack (and courier delivery, where set up). Make sure Paystack has approved the account.'
+        : 'Checkout stops offering online payment. Shoppers pay sellers by bank transfer, and courier delivery is hidden.';
+    case 'PAYSTACK':
+      return on ? 'Paystack is used for online payments (when Online payments is on).' : 'Online payments stop working: Paystack is how stores take them.';
+    case 'FLUTTERWAVE':
+      return on ? 'Shoppers elsewhere in Africa are sent to Flutterwave. Their payments land in Shelflyd’s account (not split to sellers).' : 'Those shoppers use Paystack instead.';
+    case 'STRIPE':
+      return on ? 'Shoppers outside Africa are sent to Stripe. Their payments land in Shelflyd’s Stripe account (not split to sellers).' : 'Those shoppers use Paystack instead.';
+    case 'BANK_TRANSFER':
+      return on ? 'Stores that added their bank details offer “Bank transfer” at checkout.' : 'Shoppers can’t pay stores by transfer any more. With online payments off too, stores can’t take orders.';
+    case 'PLATFORM_TRANSFER':
+      return on
+        ? 'Sellers pay for the AI website build, domains and AI credit by transfer to the company account; you confirm each under Platform payments.'
+        : 'Sellers pay for those online through Paystack (only works while Online payments is on).';
     case 'SELLER_SIGNUPS':
       return on ? 'People can open new shops again.' : 'Nobody can open a new shop until you switch this back on. Existing stores aren’t affected.';
     default:
@@ -287,7 +330,7 @@ function NoticeCard({ notice, onSaved }: { notice: SiteNotice; onSaved: (o: Admi
     onError: (e) => toast.error(getApiError(e, 'Could not save the notice.')),
   });
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(9,20,38,0.06)]">
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-card-md">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-semibold text-[#091426]">Site notice</p>
@@ -320,7 +363,7 @@ function History({ data }: { data: AdminFeaturesOverview }) {
   return (
     <section className="space-y-2">
       <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-[#64748b]">Recent changes</h2>
-      <ul className="divide-y divide-[#f1f5f9] overflow-hidden rounded-2xl bg-white text-sm shadow-[0_2px_12px_rgba(9,20,38,0.06)]">
+      <ul className="divide-y divide-[#f1f5f9] overflow-hidden rounded-2xl bg-white text-sm shadow-card-md">
         {data.history.map((c, i) => (
           <li key={i} className="flex flex-wrap items-baseline gap-x-2 px-5 py-2.5">
             <span className="font-medium text-[#091426]">{c.label}</span>

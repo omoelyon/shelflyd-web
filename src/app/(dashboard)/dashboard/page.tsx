@@ -1,253 +1,229 @@
 'use client';
 
-import TransfersBanner from '@/components/features/transfers/transfers-banner';
-import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { businessesApi } from '@/lib/api/businesses';
-import { payoutApi } from '@/lib/api/payout';
-import { subscriptionApi } from '@/lib/api/subscription';
-import { useThemeStore } from '@/stores/theme.store';
-import { Skeleton } from '@/components/ui/skeleton';
-import StatusBadge from '@/components/ui/status-badge';
-import { TrendingUp, Settings, ArrowUpRight, Store, Share2 } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
-import { cn, formatStatus } from '@/lib/utils';
-import { businessStatusColors } from '@/lib/constants/status-colors';
 import Link from 'next/link';
-import SetupChecklist, { SetupChecklistSkeleton } from '@/components/features/dashboard/setup-checklist';
-import StoreLinkCard, { StoreLinkCardSkeleton } from '@/components/features/dashboard/store-link-card';
-import AttentionCard from '@/components/features/dashboard/attention-card';
-import OrdersAtAGlance from '@/components/features/dashboard/orders-at-a-glance';
-import { SubscriptionBanner, PayoutReminder } from '@/components/features/dashboard/dashboard-banners';
-import BriefCard from '@/components/features/analytics/brief-card';
+import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ArrowRight, Check, Copy, ExternalLink, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { businessesApi } from '@/lib/api/businesses';
+import { subscriptionApi } from '@/lib/api/subscription';
+import { transfersApi } from '@/lib/api/transfers';
+import { useThemeStore } from '@/stores/theme.store';
+import { useAuthStore } from '@/stores/auth.store';
 import { useMyAccess } from '@/hooks/use-my-access';
+import { useMyFeatures } from '@/lib/features';
+import { storefrontUrl } from '@/lib/storefront/url';
+import { formatMoney } from '@/lib/money';
+import { cn, formatStatus } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
+import { buttonVariants } from '@/components/ui/button';
+import StatusBadge from '@/components/ui/status-badge';
+import { SubscriptionBanner } from '@/components/features/dashboard/dashboard-banners';
+import { STEP_COPY, STEP_ORDER } from '@/components/features/dashboard/setup-checklist';
+import BriefCard from '@/components/features/analytics/brief-card';
+import type { SetupStepKey } from '@/types';
 
+interface Task {
+  key: string;
+  text: string;
+  hint?: string;
+  href: string;
+}
+
+/**
+ * The seller's home: who and where (store name, link), what needs them now (one list), the numbers that matter,
+ * and their latest orders. Everything else lives one click away in the sidebar.
+ */
 export default function DashboardPage() {
   const loadFromBusiness = useThemeStore((s) => s.loadFromBusiness);
-  // Team members only see what their role allows. Until their access is known, keep the owner's layout (skeletons).
-  const { access, can } = useMyAccess();
+  const user = useAuthStore((s) => s.user);
+  const { access, can, isOwner } = useMyAccess();
+  const { features } = useMyFeatures();
   const money = can('FINANCE_VIEW');
   const seeOrders = can('ORDERS_VIEW');
-  const showMoney = !access || money;
+  const transferOnly = features.ONLINE_PAYMENTS === false && features.BANK_TRANSFER !== false;
 
-  const { data: business, isLoading: bizLoading } = useQuery({
-    queryKey: ['business-profile'],
-    queryFn: businessesApi.getProfile,
-  });
-
-  // Team members may not be allowed to read this — an error simply hides the banner.
-  const { data: payoutAccount } = useQuery({
-    queryKey: ['payout-account'],
-    queryFn: payoutApi.getAccount,
-    retry: false,
-    enabled: !!access?.owner,
-  });
-
-  // Owner-only; an error (team member, no business yet) simply hides the banner.
-  const { data: subscription } = useQuery({
-    queryKey: ['subscription'],
-    queryFn: subscriptionApi.get,
-    retry: false,
-    enabled: !!access?.owner,
-  });
-
-  // Which setup steps are done. An error (team member, older backend) just hides the checklist.
-  const { data: setupStatus, isLoading: setupLoading } = useQuery({
-    queryKey: ['setup-status'],
-    queryFn: businessesApi.getSetupStatus,
-    retry: false,
-  });
-
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ['business-stats'],
-    queryFn: businessesApi.getStats,
-    enabled: money,
-  });
-
+  const { data: business, isLoading: bizLoading } = useQuery({ queryKey: ['business-profile'], queryFn: businessesApi.getProfile });
+  const { data: subscription } = useQuery({ queryKey: ['subscription'], queryFn: subscriptionApi.get, retry: false, enabled: !!access?.owner });
+  const { data: setupStatus } = useQuery({ queryKey: ['setup-status'], queryFn: businessesApi.getSetupStatus, retry: false });
+  const { data: stats, isLoading: statsLoading } = useQuery({ queryKey: ['business-stats'], queryFn: businessesApi.getStats, enabled: money });
   const { data: ordersPage, isLoading: ordersLoading } = useQuery({
     queryKey: ['business-orders', 0],
     queryFn: () => businessesApi.getOrders(0, 5),
     enabled: seeOrders,
   });
+  const { data: awaitingTransfers = 0 } = useQuery({
+    queryKey: ['transfers-count'],
+    queryFn: transfersApi.count,
+    enabled: money && features.BANK_TRANSFER !== false,
+  });
+  const { data: bankTransfer } = useQuery({ queryKey: ['bank-transfer'], queryFn: transfersApi.settings, enabled: isOwner && transferOnly, retry: false });
 
   useEffect(() => {
     if (business) loadFromBusiness(business);
   }, [business, loadFromBusiness]);
 
+  // One list of what needs the seller, most urgent first.
+  const tasks: Task[] = [];
+  if (stats && stats.processingOrders > 0) {
+    tasks.push({ key: 'orders', text: `${stats.processingOrders} order${stats.processingOrders === 1 ? '' : 's'} to prepare`, href: '/dashboard/orders' });
+  }
+  if (awaitingTransfers > 0) {
+    tasks.push({ key: 'transfers', text: `${awaitingTransfers} bank transfer${awaitingTransfers === 1 ? '' : 's'} to confirm`, hint: 'Check your bank first', href: '/dashboard/transfers' });
+  }
+  if (isOwner && setupStatus) {
+    for (const key of STEP_ORDER) {
+      const step = setupStatus.steps.find((s) => s.key === key);
+      if (!step || key === 'store') continue;
+      // While online payments are off, customers pay sellers by transfer: bank details matter, not a payout account.
+      if (key === 'payout' && transferOnly) {
+        if (bankTransfer && !bankTransfer.enabled) {
+          tasks.push({ key, text: 'Add your bank details', hint: 'So customers can pay you', href: '/dashboard/settings/bank-transfer' });
+        }
+        continue;
+      }
+      if (!step.done) {
+        const copy = STEP_COPY[key as SetupStepKey];
+        tasks.push({ key, text: copy.title, hint: step.required ? undefined : 'Optional', href: copy.href });
+      }
+    }
+  }
+
+  const greeting = (() => {
+    const h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  })();
+
+  const copyLink = async () => {
+    if (!business) return;
+    try {
+      await navigator.clipboard.writeText(storefrontUrl(business.slug));
+      toast.success('Store link copied');
+    } catch {
+      toast.error("Couldn't copy the link.");
+    }
+  };
+
   return (
-    <div className="space-y-5">
-      {/* ── Most urgent first: trial ending, grace period, or lapsed ── */}
+    <div className="mx-auto max-w-5xl space-y-8">
       <SubscriptionBanner subscription={subscription} />
-      <TransfersBanner />
 
-      {/* ── Yesterday at a glance: numbers vs the same weekday last week, what needs doing, what is running out ── */}
-      {money && <BriefCard />}
-
-      {/* ── Business profile banner ── */}
-      {/* The dashboard layout only renders this page once it's confirmed the
-          user has a business, so `business` is always present once loaded. */}
+      {/* Who and where */}
       {bizLoading || !business ? (
-        <Skeleton className="h-20 rounded-2xl" />
+        <Skeleton className="h-16 w-80 rounded-xl" />
       ) : (
-        <div className="flex items-center gap-4 p-5 bg-white rounded-2xl shadow-card-md">
-          <div
-            className="h-12 w-12 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0"
-            style={{
-              backgroundColor: business.themeColor ?? '#091426',
-              boxShadow: `0 4px 12px ${business.themeColor ?? '#091426'}40`,
-            }}
-          >
-            {business.name.charAt(0).toUpperCase()}
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm text-[#64748b]">{greeting}{user?.firstName ? `, ${user.firstName}` : ''}</p>
+            <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight text-[#091426] font-heading">{business.name}</h1>
+            <p className="mt-1 flex items-center gap-2 text-sm text-[#64748b]">
+              <span className={cn('h-2 w-2 rounded-full', business.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-amber-500')} aria-hidden="true" />
+              {business.status === 'ACTIVE' ? 'Open' : formatStatus(business.status)}
+              <span aria-hidden="true">·</span>
+              <span className="truncate">{storefrontUrl(business.slug).replace(/^https?:\/\//, '')}</span>
+            </p>
           </div>
-
-          <div className="flex-1 min-w-0">
-            <h2 className="font-bold text-base truncate text-[#091426] font-heading">
-              {business.name}
-            </h2>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span
-                className={cn(
-                  'inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full',
-                  businessStatusColors[business.status] ?? 'bg-slate-100 text-slate-600',
-                )}
-              >
-                {formatStatus(business.status)}
-              </span>
-              {business.status === 'PENDING' && (
-                <span className="text-xs text-[#64748b]">Awaiting admin approval</span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href={`/storefront/${business.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0058be] hover:text-[#091426] transition-colors"
-            >
-              <Store className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">View store</span>
-            </Link>
-            {(!access || can('SETTINGS_MANAGE', 'STOREFRONT_MANAGE', 'INVOICING_MANAGE', 'DOMAIN_MANAGE')) && (
-              <Link
-                href="/dashboard/settings"
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0 text-xs h-8')}
-              >
-                <Settings className="h-3.5 w-3.5 mr-1.5" />
-                Settings
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={copyLink} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'h-9 text-[#475569]')}>
+              <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Copy link
+            </button>
+            <a href={storefrontUrl(business.slug)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-9')}>
+              <ExternalLink className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> View store
+            </a>
+            {can('PRODUCTS_MANAGE') && (
+              <Link href="/dashboard/products/new" className={cn(buttonVariants({ size: 'sm' }), 'h-9 bg-[#091426] text-white hover:bg-[#091426]/90')}>
+                <Plus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Add product
               </Link>
             )}
           </div>
-        </div>
+        </header>
       )}
 
-      {/* ── Setup checklist (hides itself when everything is done) ── */}
-      {/* The checklist is the owner's to-do list (payouts, for one, only they can add). */}
-      {access?.owner && (setupLoading ? <SetupChecklistSkeleton /> : setupStatus && <SetupChecklist status={setupStatus} />)}
-
-      {/* Edge case only: checklist hidden (or unavailable) but payouts still aren't set up */}
-      {(!setupStatus || setupStatus.completed >= setupStatus.total) && <PayoutReminder payoutAccount={payoutAccount} />}
-
-      {/* ── Orders that need the seller ── */}
-      {stats && <AttentionCard stats={stats} />}
-
-      {/* ── Revenue + store link ── */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-5">
-        {showMoney && (
-        <div className="min-w-0 md:col-span-3">
-          {statsLoading || !stats ? (
-            <Skeleton className="h-full min-h-32 rounded-2xl" />
-          ) : (
-            <div className="h-full rounded-2xl p-6 text-white relative overflow-hidden shadow-lg gradient-primary">
-              <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-white/[0.06]" />
-              <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/[0.06]" />
-              <div className="relative flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-white/60 text-xs font-medium uppercase tracking-wider mb-1.5">Total earned</p>
-                  <p className="text-4xl font-bold font-heading tabular-nums">₦{stats.totalRevenue.toLocaleString()}</p>
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <div className="h-12 w-12 rounded-xl bg-white/15 flex items-center justify-center" aria-hidden="true">
-                    <TrendingUp className="h-6 w-6 text-white" />
-                  </div>
-                  <Link
-                    href="/dashboard/earnings"
-                    className="inline-flex items-center gap-1 text-xs text-white/70 hover:text-white transition-colors"
-                  >
-                    View earnings <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-        )}
-        <div className={cn('min-w-0', showMoney ? 'md:col-span-2' : 'md:col-span-5')}>
-          {bizLoading || !business ? <StoreLinkCardSkeleton /> : <StoreLinkCard slug={business.slug} />}
-        </div>
-      </div>
-
-      {/* ── Orders at a glance, or an invitation when there are none yet ── */}
-      {statsLoading ? (
-        <Skeleton className="h-24 rounded-2xl" />
-      ) : stats && stats.totalOrders > 0 ? (
-        <OrdersAtAGlance stats={stats} />
-      ) : stats && setupStatus && setupStatus.completed >= setupStatus.total ? (
-        <div className="flex flex-col items-center text-center gap-2 bg-white rounded-2xl shadow-card-md px-6 py-8">
-          <div className="h-12 w-12 rounded-2xl bg-[#eff4ff] flex items-center justify-center" aria-hidden="true">
-            <Share2 className="h-6 w-6 text-[#0058be]" />
+      {/* What needs you */}
+      <section aria-labelledby="needs-you">
+        <h2 id="needs-you" className="mb-3 text-sm font-semibold text-[#091426]">Needs you</h2>
+        {tasks.length === 0 ? (
+          <div className="flex items-center gap-3 rounded-2xl border border-[#eef2f6] bg-white px-5 py-4 text-sm text-[#64748b]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><Check className="h-4 w-4" aria-hidden="true" /></span>
+            You&apos;re all caught up.
           </div>
-          <p className="font-semibold text-[#091426]">Share your store link to get your first order</p>
-          <p className="text-sm text-[#64748b] max-w-sm leading-relaxed">
-            Send it to friends and customers, or post it on WhatsApp and social media. New orders show up here.
-          </p>
-        </div>
-      ) : null}
+        ) : (
+          <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+            {tasks.map((t) => (
+              <li key={t.key}>
+                <Link href={t.href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[#f8fafc]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0058be]" aria-hidden="true" />
+                  <span className="flex-1 text-sm font-medium text-[#091426]">{t.text}</span>
+                  {t.hint && <span className="hidden text-xs text-[#94a3b8] sm:inline">{t.hint}</span>}
+                  <ArrowRight className="h-4 w-4 text-[#94a3b8] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-      {/* ── Recent orders (only once there are some) ── */}
-      {(ordersLoading || !!ordersPage?.content?.length) && (
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#f1f5f9]">
-          <h3 className="font-bold text-sm text-[#091426] font-heading">Recent orders</h3>
-          <Link
-            href="/dashboard/orders"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#0058be] hover:text-[#091426] transition-colors"
-          >
-            View all <ArrowUpRight className="h-3 w-3" />
-          </Link>
-        </div>
-
-        <div className="p-3">
-          {ordersLoading ? (
-            <div className="space-y-2.5 p-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-11" />
-              ))}
-            </div>
-          ) : !ordersPage?.content?.length ? (
-            <p className="text-[#64748b] text-sm text-center py-8">Orders appear here as soon as customers check out.</p>
+      {/* The numbers that matter */}
+      {money && (
+        <section aria-label="Your numbers" className="grid grid-cols-3 divide-x divide-[#eef2f6] rounded-2xl border border-[#eef2f6] bg-white">
+          {statsLoading || !stats ? (
+            Array.from({ length: 3 }).map((_, i) => <div key={i} className="p-5"><Skeleton className="h-12" /></div>)
           ) : (
-            <div className="space-y-1">
-              {ordersPage.content.map((order) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#f8f9ff] transition-colors"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-[#0b1c30]">Order #{order.id}</p>
-                    <p className="text-xs text-[#64748b]">
-                      {order.orderType} · {order.createdAt}
-                    </p>
-                  </div>
-                  <StatusBadge status={order.status} type="order" />
-                </div>
-              ))}
-            </div>
+            [
+              { label: 'Total earned', value: formatMoney(stats.totalRevenue), href: '/dashboard/earnings' },
+              { label: 'Orders', value: stats.totalOrders.toLocaleString(), href: '/dashboard/orders' },
+              { label: 'Completed', value: stats.completedOrders.toLocaleString(), href: '/dashboard/orders' },
+            ].map((n) => (
+              <Link key={n.label} href={n.href} className="p-4 transition-colors hover:bg-[#f8fafc] sm:p-5">
+                <p className="text-xs text-[#64748b]">{n.label}</p>
+                <p className="mt-1 truncate text-xl font-bold tabular-nums text-[#091426] sm:text-2xl">{n.value}</p>
+              </Link>
+            ))
           )}
-        </div>
-      </div>
+        </section>
       )}
+
+      {/* Latest orders */}
+      {seeOrders && (
+        <section aria-labelledby="recent-orders">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="recent-orders" className="text-sm font-semibold text-[#091426]">Recent orders</h2>
+            <Link href="/dashboard/orders" className="text-xs font-medium text-[#0058be] hover:underline">View all</Link>
+          </div>
+          {ordersLoading ? (
+            <Skeleton className="h-40 rounded-2xl" />
+          ) : !ordersPage?.content?.length ? (
+            <div className="rounded-2xl border border-dashed border-[#e2e8f0] bg-white px-6 py-10 text-center">
+              <p className="text-sm font-medium text-[#091426]">No orders yet</p>
+              <p className="mt-1 text-sm text-[#64748b]">Share your store link on WhatsApp and social media. New orders show up here.</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+              {ordersPage.content.map((order) => (
+                <li key={order.id}>
+                  <Link href={`/dashboard/orders/${order.id}`} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-[#f8fafc]">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-[#091426]">
+                        Order #{order.id}
+                        {order.buyerName && <span className="font-normal text-[#64748b]"> · {order.buyerName}</span>}
+                      </p>
+                      <p className="text-xs text-[#94a3b8]">
+                        {order.orderType === 'PICKUP' ? 'Pickup' : 'Delivery'} · {format(new Date(String(order.createdAt).replace(' ', 'T')), 'd MMM, h:mm a')}
+                      </p>
+                    </div>
+                    {order.itemsTotal != null && <span className="hidden text-sm tabular-nums text-[#091426] sm:inline">{formatMoney(order.itemsTotal)}</span>}
+                    <StatusBadge status={order.status} type="order" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* Yesterday's numbers and the morning email, for those who like a daily summary */}
+      {money && <BriefCard />}
     </div>
   );
 }

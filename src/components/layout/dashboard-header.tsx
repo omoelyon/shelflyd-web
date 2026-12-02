@@ -17,6 +17,7 @@ const pageTitles: Record<string, string> = {
   '/dashboard/shop-builder': 'Build with AI',
   '/dashboard/payments': 'Payments',
   '/dashboard/transfers': 'Bank Transfers',
+  '/dashboard/pay/': 'Pay Shelflyd',
   '/dashboard/settings/bank-transfer': 'Bank Transfer',
   '/dashboard/settings/pickup': 'Pickup Stations',
   '/dashboard/earnings': 'Earnings',
@@ -74,10 +75,10 @@ export default function DashboardHeader() {
   const roleLabel = access ? access.roleName : business?.ownerId === user?.id ? 'Owner' : 'Team member';
 
   return (
-    <header className="sticky top-0 z-40 h-14 glass shadow-[0_1px_0_rgba(9,20,38,0.06)] flex items-center justify-between px-4 md:px-6 shrink-0">
+    <header className="sticky top-0 z-40 h-14 bg-white border-b border-[#eef2f6] flex items-center justify-between px-4 md:px-6 shrink-0">
       {/* Left — page title */}
       <h1
-        className="font-bold text-[#091426] text-[15px] tracking-tight"
+        className="font-medium text-[#64748b] text-sm"
         style={{ fontFamily: 'var(--font-manrope)' }}
       >
         {pageTitle}

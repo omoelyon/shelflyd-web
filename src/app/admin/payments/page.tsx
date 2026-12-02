@@ -33,7 +33,7 @@ export default function AdminPaymentsPage() {
         }
       />
 
-      <div className="bg-white rounded-2xl shadow-[0_2px_12px_rgba(9,20,38,0.06)] overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
         {/* Table header */}
         <div className="hidden sm:grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-5 py-3 border-b border-[#f1f5f9]">
           <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">#</p>

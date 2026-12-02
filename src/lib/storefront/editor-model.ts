@@ -279,7 +279,7 @@ export function sectionSummary(s: StorefrontSection): string {
     case 'hero':
       return `${{ tinted: 'Card', banner: 'Banner', overlay: 'Photo with panel', split: 'Split' }[s.variant]}${s.props.heading.trim() ? ` · ${s.props.heading.trim()}` : ''}`;
     case 'products': {
-      const look = { grid: 'Cards', portrait: 'Portrait photos', compact: 'Compact' }[s.variant];
+      const look = { grid: 'Cards', portrait: 'Portrait photos', compact: 'Compact', shelf: 'Shelf' }[s.variant];
       return `${look} · ${s.props.columns} columns`;
     }
     case 'about':

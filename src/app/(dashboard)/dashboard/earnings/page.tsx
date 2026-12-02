@@ -1,5 +1,6 @@
 'use client';
 
+import { useMyFeatures } from '@/lib/features';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -46,6 +47,7 @@ export default function EarningsPage() {
     queryFn: () => businessesApi.getRevenueHistory(30),
   });
 
+  const { features } = useMyFeatures();
   // Owner only — a team member's request is rejected, in which case the card is simply not shown.
   const { data: payoutAccount } = useQuery({
     queryKey: ['payout-account'],
@@ -166,8 +168,8 @@ export default function EarningsPage() {
         )}
       </div>
 
-      {/* ── Payouts go to ── */}
-      {payoutAccount && (
+      {/* ── Payouts go to (online payments only: transfers already land in the seller's own account) ── */}
+      {payoutAccount && features.ONLINE_PAYMENTS !== false && (
         payoutAccount.configured ? (
           <div className="bg-white rounded-2xl shadow-card-md p-5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
@@ -222,14 +224,14 @@ export default function EarningsPage() {
               subtitle="What you earn from each paid order will appear here."
             />
           ) : (
-            <div className="space-y-2">
+            <div>
               {transactions.content.map((row) => {
                 // Set once the order was cancelled and the buyer refunded; the server leaves such payments out of the totals.
                 const refunded = !!row.refundStatus;
                 return (
                 <div
                   key={row.paymentId}
-                  className="flex items-center justify-between p-4 rounded-xl bg-[#f8f9ff] hover:bg-[#eff4ff] transition-colors"
+                  className="flex items-center justify-between px-1 py-3.5 border-b border-[#eef2f6] last:border-0"
                 >
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

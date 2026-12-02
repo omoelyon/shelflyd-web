@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { businessesApi } from '@/lib/api/businesses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import BusinessAvatar from '@/components/layout/business-avatar';
 import { toast } from 'sonner';
@@ -21,7 +20,7 @@ const statusColors: Record<BusinessStatus, string> = {
 const MISSING: Record<SetupStepKey, string> = {
   store: 'No store',
   product: 'No products',
-  payout: 'No payout account',
+  payout: 'Customers can’t pay yet',
   pickup: 'No pickup address',
   logo: 'No logo',
 };
@@ -57,26 +56,22 @@ export default function AdminBusinessesPage() {
         <p className="text-muted-foreground text-sm">
           {businesses?.length ?? 0} total businesses
           {setup && notReady > 0 && (
-            <span className="text-amber-700"> · {notReady} can&apos;t sell yet (missing a payout account or products)</span>
+            <span className="text-amber-700"> · {notReady} can&apos;t sell yet (no way to pay them, or no products)</span>
           )}
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">All Businesses</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div>
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16" />)}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
               {businesses?.map((business) => (
                 <div
                   key={business.id}
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border bg-white"
+                  className="flex items-center gap-4 px-5 py-4"
                 >
                   <BusinessAvatar business={business} size={40} className="rounded-lg shrink-0" />
                   <div className="flex-1 min-w-0">
@@ -128,8 +123,7 @@ export default function AdminBusinessesPage() {
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }

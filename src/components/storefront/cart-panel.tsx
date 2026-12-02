@@ -182,17 +182,53 @@ export function CartTotalBar({
   state,
   slug,
   onNavigate,
+  stacked = false,
 }: {
   state: StorefrontCartState;
   slug: string;
   /** Called when a link is followed (the drawer closes itself). */
   onNavigate?: () => void;
+  /** The cart page's summary: subtotal and total, then one wide checkout button. */
+  stacked?: boolean;
 }) {
   const { cart } = state;
   // The total gives a small bump each time it changes (never on first render), so a quantity change is felt.
   const totalPulses = useChangePulse(cart?.totalCost);
   if (!cart) return null;
   const primary = 'bg-primary text-primary-foreground hover:opacity-90';
+  if (stacked) {
+    const wide = 'h-12 w-full rounded-xl text-base bg-[color:var(--sf-accent,var(--primary))] text-[color:var(--sf-accent-fg,var(--primary-foreground))] hover:opacity-90';
+    const count = cart.products?.reduce((n, p) => n + Number(p.quantity || 0), 0) ?? 0;
+    return (
+      <div className="space-y-4">
+        <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-5 sm:p-6">
+          <div className="flex justify-between text-sm text-muted-foreground">
+            <span>Subtotal ({count} item{count === 1 ? '' : 's'})</span>
+            <span className="tabular-nums">₦{cart.totalCost.toLocaleString()}</span>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
+            <span className="font-semibold">Total</span>
+            <span key={totalPulses} className={cn('text-2xl font-bold tabular-nums', totalPulses > 0 && 'sf-bump')}>
+              ₦{cart.totalCost.toLocaleString()}
+            </span>
+          </div>
+        </div>
+        {state.isAuthenticated ? (
+          state.stockIssue ? (
+            <Button disabled className={wide}>Checkout</Button>
+          ) : (
+            <Link href={`/storefront/${slug}/checkout?cartId=${cart.cartId}`} onClick={onNavigate} className={cn(buttonVariants(), wide)}>
+              Checkout
+            </Link>
+          )
+        ) : (
+          <Button onClick={() => { onNavigate?.(); state.onSignInToCheckout(); }} className={wide}>
+            Sign in to check out
+          </Button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex items-center justify-between gap-4">
       <div>
