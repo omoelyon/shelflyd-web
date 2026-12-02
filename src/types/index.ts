@@ -433,7 +433,8 @@ export interface PatronizedBusiness {
 
 // ─── Payments ─────────────────────────────────────────────────────────────────
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed';
+/** review: paid, but the cart changed after checkout started, so the order is held for a person to sort out. */
+export type PaymentStatus = 'pending' | 'completing' | 'paid' | 'failed' | 'review';
 
 export interface Payment extends BaseEntity {
   reference: string;
@@ -523,6 +524,13 @@ export interface TeamMember extends BaseEntity {
   businessId: number;
   userId: number;
   role: TeamRole;
+}
+
+/** A pending invite as its invitee sees it (no token: accepting needs the emailed link). */
+export interface MyPendingInvite {
+  uuid: string;
+  businessName: string;
+  expiresAt: string | null;
 }
 
 export interface TeamInvite extends BaseEntity {

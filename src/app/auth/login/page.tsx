@@ -11,6 +11,7 @@ import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/stores/auth.store';
 import { mergeGuestCartIntoServer } from '@/lib/guest-cart-merge';
 import { afterAuthPath } from '@/lib/auth-redirect';
+import { handOffToStore, storeHostParam } from '@/lib/store-handoff';
 import { loginSchema, type LoginFormValues } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,7 +37,20 @@ export default function LoginPage() {
 function LoginForm() {
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
-  const { setUser } = useAuthStore();
+  // Sent here from a store's own domain to sign in: after signing in, go back there.
+  const store = storeHostParam(searchParams.get('store'));
+  const { setUser, isAuthenticated, user } = useAuthStore();
+  const [handingOff, setHandingOff] = useState(false);
+  const continueToStore = async () => {
+    if (!store) return;
+    setHandingOff(true);
+    try {
+      await handOffToStore(store, from);
+    } catch (error) {
+      setHandingOff(false);
+      toast.error(getApiError(error, 'We couldn’t sign you in to that store. Please try again from the store.'));
+    }
+  };
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -62,6 +76,10 @@ function LoginForm() {
       });
       const profile = await usersApi.me();
       setUser(profile);
+      if (store) {
+        await continueToStore();
+        return;
+      }
       await mergeGuestCartIntoServer();
       toast.success('Welcome back!');
       // A full page load, not a client-side navigation: it guarantees nothing from the previous account
@@ -128,8 +146,22 @@ function LoginForm() {
 
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
-            <p className="text-muted-foreground text-sm mt-1">Sign in to your account to continue.</p>
+            <p className="text-muted-foreground text-sm mt-1">
+              {store ? <>Sign in with Shelflyd to continue shopping at <span className="font-medium text-foreground">{store}</span>.</> : 'Sign in to your account to continue.'}
+            </p>
           </div>
+
+          {store && isAuthenticated && (
+            <div className="mb-6 rounded-xl border p-4">
+              <p className="text-sm">
+                You&apos;re signed in{user?.email ? <> as <span className="font-medium">{user.email}</span></> : null}.
+              </p>
+              <Button type="button" className="mt-3 h-10 w-full" disabled={handingOff} onClick={continueToStore}>
+                {handingOff ? 'Taking you back…' : `Continue to ${store}`}
+              </Button>
+              <p className="mt-3 text-xs text-muted-foreground">Or sign in with a different account below.</p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit((d) => mutate(d))} className="space-y-4">
             <div className="space-y-1.5">
@@ -187,7 +219,7 @@ function LoginForm() {
           <p className="text-center text-sm text-muted-foreground mt-6">
             Don&apos;t have an account?{' '}
             <Link
-              href={`/auth/register${from ? `?from=${encodeURIComponent(from)}` : ''}`}
+              href={`/auth/register${registerQuery(from, store)}`}
               className="text-primary font-medium hover:underline"
             >
               Create one
@@ -203,4 +235,12 @@ function LoginForm() {
       </div>
     </div>
   );
+}
+
+/** Keeps where to go back to (and which store's domain asked) when switching to sign-up. */
+function registerQuery(from: string | null, store: string | null): string {
+  const q = new URLSearchParams();
+  if (from) q.set('from', from);
+  if (store) q.set('store', store);
+  return q.size ? `?${q.toString()}` : '';
 }

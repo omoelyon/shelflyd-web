@@ -16,6 +16,9 @@ export const paymentStatusColors: Record<string, string> = {
   paid:    'bg-emerald-50 text-emerald-700',
   pending: 'bg-amber-50 text-amber-700',
   failed:  'bg-red-50 text-red-700',
+  completing: 'bg-amber-50 text-amber-700',
+  // Paid for a different cart than the one now checked out: held for a person to refund or fulfil.
+  review:  'bg-orange-50 text-orange-700',
 };
 
 export const gatewayColors: Record<string, string> = {

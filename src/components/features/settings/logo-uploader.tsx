@@ -77,7 +77,7 @@ export default function LogoUploader({ business }: Props) {
     setUploadProgress(0);
 
     try {
-      const { uploadUrl, publicUrl } = await uploadsApi.getPresignedUrl(file.type);
+      const { uploadUrl, publicUrl } = await uploadsApi.getPresignedUrl(file.type, file.size);
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('PUT', uploadUrl);

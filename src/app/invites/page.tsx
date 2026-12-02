@@ -232,15 +232,17 @@ function MyInvites() {
       ) : !data?.length ? (
         <p className="mt-2 text-sm text-[#64748b]">No invites waiting for you.</p>
       ) : (
+        <>
         <ul className="mt-4 space-y-2">
           {data.map((i) => (
-            <li key={i.uuid}>
-              <Link href={`/invites?token=${encodeURIComponent(i.token)}`} className="block rounded-xl border border-[#eef2f7] px-4 py-3 text-sm font-semibold text-[#091426] hover:bg-[#f8f9ff]">
-                Open invite →
-              </Link>
+            <li key={i.uuid} className="rounded-xl border border-[#eef2f7] px-4 py-3 text-sm">
+              <span className="font-semibold text-[#091426]">{i.businessName}</span>
+              <span className="text-[#64748b]"> invited you to their team.</span>
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-[#64748b]">To accept, open the link in the invite email we sent you.</p>
+        </>
       )}
     </Panel>
   );

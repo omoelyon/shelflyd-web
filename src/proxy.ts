@@ -120,6 +120,23 @@ function storefrontResponse(request: NextRequest, slug: string): NextResponse | 
   return NextResponse.rewrite(url);
 }
 
+/** On a seller's own domain: sign-in and account pages move to shelflyd.com (the hand-back page stays). */
+function customDomainSignIn(request: NextRequest, host: string): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === '/auth/handoff') return null;
+  if (pathname.startsWith('/auth')) {
+    const target = new URL(`https://${APP_DOMAIN}${pathname.startsWith('/auth/register') ? '/auth/register' : '/auth/login'}`);
+    target.searchParams.set('store', host);
+    const from = searchParams.get('from');
+    if (from) target.searchParams.set('from', from);
+    return NextResponse.redirect(target, 302);
+  }
+  if (pathname === '/account' || pathname.startsWith('/account/')) {
+    return NextResponse.redirect(`https://${APP_DOMAIN}${pathname}`, 302);
+  }
+  return null;
+}
+
 /** Paths every address serves: Next's API routes (and the /api/v1 proxy to the backend), the offline page, and files such as /manifest.json. */
 function servedEverywhere(pathname: string): boolean {
   return pathname.startsWith('/api') || pathname === '/offline' || /\.[a-z0-9]+$/i.test(pathname);
@@ -214,6 +231,10 @@ export async function proxy(request: NextRequest) {
       url.port = '';
       return NextResponse.redirect(url, 308);
     }
+    // The seller controls this domain, so shoppers never type their Shelflyd password here or get a full
+    // Shelflyd sign-in: they sign in on shelflyd.com, which hands this domain a store-only sign-in (/auth/handoff).
+    const signIn = customDomainSignIn(request, resolved.hostname);
+    if (signIn) return signIn;
     const response = storefrontResponse(request, resolved.slug);
     if (response) return response;
   }

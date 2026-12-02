@@ -77,6 +77,33 @@ function SuccessContent() {
     );
   }
 
+  if (status === 'review') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardContent className="pt-10 pb-8 space-y-5">
+            <div className="flex justify-center">
+              <div className="h-20 w-20 rounded-full bg-amber-100 flex items-center justify-center">
+                <Clock className="h-10 w-10 text-amber-600" />
+              </div>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold">We received your payment</h1>
+              <p className="text-muted-foreground mt-1">
+                Your cart changed after you started paying, so we&apos;ve held this order instead of guessing what to send. We&apos;ll
+                contact you to either complete it or refund you. Keep this reference.
+              </p>
+            </div>
+            {referenceBox}
+            <Link href="/" className={cn(buttonVariants({ variant: 'outline' }))}>
+              Back to Home
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   if (status !== 'paid') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">

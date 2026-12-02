@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { canOptimizeImage } from '@/lib/image';
 import type { NextRequest } from 'next/server';
 import { normalizeDesign, readableTextOn } from '@/lib/storefront/design';
 import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
@@ -27,9 +28,10 @@ function darken(hex: string, amount: number): string {
 
 /** The logo as an embeddable picture, or null. Only small PNG/JPEG/GIF files over https are used (the renderer can't draw WebP), and a slow or broken logo never stops the card. */
 async function loadLogo(url: string | null): Promise<string | null> {
-  if (!url || !url.startsWith('https://')) return null;
+  // Only our own photo hosts, and no redirects: a seller-supplied URL must not make our server fetch arbitrary addresses.
+  if (!url || !canOptimizeImage(url)) return null;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(3000), next: { revalidate: 3600 } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000), redirect: 'error', next: { revalidate: 3600 } });
     const type = res.headers.get('content-type')?.split(';')[0].trim() ?? '';
     if (!res.ok || !['image/png', 'image/jpeg', 'image/gif'].includes(type)) return null;
     const bytes = await res.arrayBuffer();

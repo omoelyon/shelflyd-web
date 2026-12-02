@@ -27,7 +27,7 @@ export const registerSchema = z.object({
 });
 
 export const registerBusinessSchema = z.object({
-  name: z.string().min(1, 'Business name is required'),
+  name: z.string().min(1, 'Business name is required').max(60, 'Keep the business name to 60 characters or fewer'),
   description: z.string().optional(),
   slug: z
     .string()

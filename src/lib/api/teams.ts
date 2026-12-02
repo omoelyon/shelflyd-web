@@ -1,5 +1,5 @@
 import apiClient from './client';
-import type { TeamInvite } from '@/types';
+import type { MyPendingInvite } from '@/types';
 import type { InvitePreview, MyAccess, PermissionInfo, RoleRequest, TeamInviteView, TeamMemberView, TeamRoleView, TeamView } from '@/types/team';
 
 export const teamsApi = {
@@ -40,5 +40,5 @@ export const teamsApi = {
 
   acceptInvite: async (token: string): Promise<MyAccess> => (await apiClient.post('/invites/accept', { token })).data,
 
-  myPendingInvites: async (): Promise<TeamInvite[]> => (await apiClient.get('/invites')).data,
+  myPendingInvites: async (): Promise<MyPendingInvite[]> => (await apiClient.get('/invites')).data,
 };

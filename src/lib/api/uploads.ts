@@ -6,8 +6,9 @@ interface PresignedUpload {
 }
 
 export const uploadsApi = {
-  getPresignedUrl: async (contentType: string): Promise<PresignedUpload> => {
-    const res = await apiClient.post('/uploads/presign', { contentType });
+  /** `size` is the file's exact size in bytes: the link only accepts that file (up to 10 MB). */
+  getPresignedUrl: async (contentType: string, size: number): Promise<PresignedUpload> => {
+    const res = await apiClient.post('/uploads/presign', { contentType, size });
     return res.data;
   },
 
@@ -17,7 +18,10 @@ export const uploadsApi = {
    * and must not carry our Authorization header.
    */
   uploadFile: async (file: File): Promise<string> => {
-    const { uploadUrl, publicUrl } = await uploadsApi.getPresignedUrl(file.type);
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error('Images can be up to 10 MB');
+    }
+    const { uploadUrl, publicUrl } = await uploadsApi.getPresignedUrl(file.type, file.size);
     const res = await fetch(uploadUrl, {
       method: 'PUT',
       body: file,

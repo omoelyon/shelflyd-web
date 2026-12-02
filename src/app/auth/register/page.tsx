@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { authApi } from '@/lib/api/auth';
 import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/stores/auth.store';
+import { handOffToStore, storeHostParam } from '@/lib/store-handoff';
 import { mergeGuestCartIntoServer } from '@/lib/guest-cart-merge';
 import { afterAuthPath } from '@/lib/auth-redirect';
 import { registerSchema, type RegisterFormValues } from '@/lib/validations';
@@ -78,7 +79,10 @@ function RegisterForm() {
     defaultValues: { email: searchParams.get('email') ?? '' },
   });
 
-  const suffix = from ? `?from=${encodeURIComponent(from)}` : '';
+  const suffixParams = new URLSearchParams();
+  if (from) suffixParams.set('from', from);
+  if (searchParams.get('store')) suffixParams.set('store', searchParams.get('store') as string);
+  const suffix = suffixParams.size ? `?${suffixParams.toString()}` : '';
 
   // Sign them straight in after registering — no detour through a login screen. If that sign-in
   // step fails for any reason the account still exists, so fall back to the login page.
@@ -104,6 +108,16 @@ function RegisterForm() {
         body: JSON.stringify({ token }),
       });
       setUser(await usersApi.me());
+      const store = storeHostParam(searchParams.get('store'));
+      if (store && !seller) {
+        // Signed up from a store's own domain: go back there, signed in for that store.
+        try {
+          await handOffToStore(store, from);
+          return;
+        } catch {
+          // fall through to the marketplace if the store can't be reached
+        }
+      }
       await mergeGuestCartIntoServer();
       toast.success(`Welcome to Shelflyd, ${firstName}!`);
       // Full page load, as on login: nothing from a previous session can carry over.
