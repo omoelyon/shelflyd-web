@@ -13,12 +13,19 @@ const links = {
     { href: '/dashboard', label: 'Dashboard' },
     { href: '/invites', label: 'Team Invites' },
   ],
+  legal: [
+    { href: '/legal/terms', label: 'Terms of Service' },
+    { href: '/legal/privacy', label: 'Privacy Policy' },
+    { href: '/legal/returns', label: 'Returns & Refunds' },
+    { href: '/legal/shipping', label: 'Shipping & Delivery' },
+    { href: '/legal/acceptable-use', label: 'Acceptable Use' },
+  ],
 };
 
 export default function Footer() {
   return (
     <footer className="bg-[#091426] mt-auto">
-      <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-5 gap-8">
         {/* Brand */}
         <div className="md:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2.5 font-bold text-lg text-white mb-4">
@@ -50,6 +57,19 @@ export default function Footer() {
           <h4 className="font-semibold text-sm mb-4 text-white/60 uppercase tracking-wider text-xs">Account</h4>
           <ul className="space-y-2.5">
             {links.account.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className="text-sm text-slate-400 hover:text-white transition-colors">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-semibold text-sm mb-4 text-white/60 uppercase tracking-wider text-xs">Legal</h4>
+          <ul className="space-y-2.5">
+            {links.legal.map(({ href, label }) => (
               <li key={href}>
                 <Link href={href} className="text-sm text-slate-400 hover:text-white transition-colors">
                   {label}

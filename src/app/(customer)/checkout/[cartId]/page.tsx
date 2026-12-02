@@ -15,6 +15,10 @@ import { CartLinesSummary } from '@/components/features/orders/set-summary';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
 import { Truck, Store, MapPin } from 'lucide-react';
+import PickupStationPicker from '@/components/features/checkout/pickup-station-picker';
+import PaymentMethodPicker, { type PaymentMethod } from '@/components/features/checkout/payment-method-picker';
+import { pickupApi } from '@/lib/api/pickup';
+import { useRouter } from 'next/navigation';
 import DeliveryMethodPicker, { type DeliveryMethodValue } from '@/components/features/checkout/delivery-method-picker';
 
 interface Props {
@@ -49,6 +53,23 @@ export default function CheckoutPage({ params }: Props) {
 
   const orderType = watch('orderType');
   const [delivery, setDelivery] = useState<DeliveryMethodValue>({ mode: 'flat' });
+  const router = useRouter();
+
+  const { data: stations = [] } = useQuery({
+    queryKey: ['pickup-locations', cart?.businessId],
+    queryFn: () => pickupApi.forBusiness(cart!.businessId),
+    enabled: !!cart?.businessId,
+  });
+  const [stationId, setStationId] = useState<number | null>(null);
+  const cardAvailable = cart?.acceptsPayments !== false;
+  const transferAvailable = cart?.acceptsTransfers === true;
+  const transferBlocked = orderType === 'DELIVERY' && delivery.mode === 'courier' ? 'Not for courier delivery: choose pickup or a delivery area' : null;
+  const [chosenMethod, setMethod] = useState<PaymentMethod | null>(null);
+  const method: PaymentMethod = chosenMethod ?? (cardAvailable || !transferAvailable ? 'PAYSTACK' : 'TRANSFER');
+  const effectiveMethod: PaymentMethod = method === 'TRANSFER' && (!transferAvailable || transferBlocked) ? 'PAYSTACK' : method;
+  const byTransfer = effectiveMethod === 'TRANSFER';
+  const canPay = byTransfer ? transferAvailable && !transferBlocked : cardAvailable;
+  const needsStation = orderType === 'PICKUP' && stations.length > 0;
 
   // Delivery fee for the option the buyer has actually picked so far: a flat-rate zone's
   // price comes from the seller's locations, a courier rate travels on the picker's value.
@@ -86,8 +107,14 @@ export default function CheckoutPage({ params }: Props) {
         courierRequestToken: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierRequestToken : undefined,
         courierServiceCode: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierServiceCode : undefined,
         courierId: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierId : undefined,
+        pickupLocationId: data.orderType === 'PICKUP' && stations.length > 0 ? stationId ?? undefined : undefined,
+        paymentMethod: effectiveMethod,
       }),
     onSuccess: (result) => {
+      if (result.payment_type === 'transfer') {
+        router.push(`/payment/transfer?reference=${encodeURIComponent(result.reference)}`);
+        return;
+      }
       toast.success('Redirecting to payment...');
       window.location.href = result.url;
     },
@@ -120,7 +147,7 @@ export default function CheckoutPage({ params }: Props) {
                 <span className="font-medium">₦{deliveryFee.toLocaleString()}</span>
               </div>
             )}
-            {feeBase > 0 && (feeLoading || !feeQuote || feeQuote.serviceFee > 0) && (
+            {!byTransfer && feeBase > 0 && (feeLoading || !feeQuote || feeQuote.serviceFee > 0) && (
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>
                   Service fee
@@ -133,7 +160,7 @@ export default function CheckoutPage({ params }: Props) {
                 )}
               </div>
             )}
-            {feeBase > 0 && (
+            {!byTransfer && feeBase > 0 && (
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>
                   Payment processing fee
@@ -149,7 +176,7 @@ export default function CheckoutPage({ params }: Props) {
             <div className="border-t pt-2 flex justify-between font-bold">
               <span>Total</span>
               <span className="text-primary">
-                ₦{(feeQuote && feeBase > 0 ? feeQuote.total : (feeBase > 0 ? feeBase : cart.totalCost)).toLocaleString()}
+                ₦{(!byTransfer && feeQuote && feeBase > 0 ? feeQuote.total : (feeBase > 0 ? feeBase : cart.totalCost)).toLocaleString()}
               </span>
             </div>
           </CardContent>
@@ -214,7 +241,30 @@ export default function CheckoutPage({ params }: Props) {
           </Card>
         )}
 
-        {cart?.acceptsPayments === false && (
+        {needsStation && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2"><MapPin className="h-4 w-4" /> Pickup station</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PickupStationPicker stations={stations} value={stationId} onChange={setStationId} />
+            </CardContent>
+          </Card>
+        )}
+
+        {(transferAvailable || cardAvailable) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Payment method</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PaymentMethodPicker value={effectiveMethod} onChange={setMethod} cardAvailable={cardAvailable}
+                transferAvailable={transferAvailable} transferBlockedReason={transferBlocked} />
+            </CardContent>
+          </Card>
+        )}
+
+        {!cardAvailable && !transferAvailable && (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
             This store isn&apos;t taking payments yet. You can still look around and check back soon.
           </p>
@@ -224,9 +274,9 @@ export default function CheckoutPage({ params }: Props) {
           type="submit"
           className="w-full bg-primary text-primary-foreground hover:opacity-90"
           size="lg"
-          disabled={cart?.acceptsPayments === false || checkoutMutation.isPending || feeLoading || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
+          disabled={!canPay || checkoutMutation.isPending || (!byTransfer && feeLoading) || (needsStation && !stationId) || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
         >
-          {checkoutMutation.isPending ? 'Processing...' : 'Pay Now'}
+          {checkoutMutation.isPending ? 'Processing...' : byTransfer ? 'Continue to bank transfer' : 'Pay Now'}
         </Button>
       </form>
     </div>

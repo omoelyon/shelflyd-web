@@ -1,5 +1,6 @@
 'use client';
 
+import TransfersBanner from '@/components/features/transfers/transfers-banner';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { businessesApi } from '@/lib/api/businesses';
@@ -77,6 +78,7 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {/* ── Most urgent first: trial ending, grace period, or lapsed ── */}
       <SubscriptionBanner subscription={subscription} />
+      <TransfersBanner />
 
       {/* ── Yesterday at a glance: numbers vs the same weekday last week, what needs doing, what is running out ── */}
       {money && <BriefCard />}

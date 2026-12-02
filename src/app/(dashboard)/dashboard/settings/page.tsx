@@ -212,6 +212,58 @@ export default function SettingsPage() {
         </>
       )}
 
+      {can('SETTINGS_MANAGE') && (
+        <>
+          <Separator />
+
+      {/* Pickup stations */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Pickup Stations</CardTitle>
+          <CardDescription>
+            Places shoppers can collect their orders from. Shoppers choose one at checkout.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href="/dashboard/settings/pickup"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
+          >
+            <MapPin className="h-4 w-4" />
+            Manage Pickup Stations
+            <ArrowRight className="h-4 w-4 ml-1" />
+          </Link>
+        </CardContent>
+      </Card>
+        </>
+      )}
+
+      {isOwner && (
+        <>
+          <Separator />
+
+      {/* Bank transfer */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Bank Transfer</CardTitle>
+          <CardDescription>
+            Let shoppers pay straight into your account and upload the receipt. You confirm each one.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link
+            href="/dashboard/settings/bank-transfer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#091426] text-white text-sm font-medium hover:bg-[#091426]/90 transition-colors"
+          >
+            <Landmark className="h-4 w-4" />
+            Set Up Bank Transfer
+            <ArrowRight className="h-4 w-4 ml-1" />
+          </Link>
+        </CardContent>
+      </Card>
+        </>
+      )}
+
       {isOwner && (
         <>
           <Separator />

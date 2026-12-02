@@ -88,7 +88,8 @@ function RegisterForm() {
   // step fails for any reason the account still exists, so fall back to the login page.
   const { mutate, isPending } = useMutation({
     mutationFn: async (values: RegisterFormValues) => {
-      await authApi.register(values);
+      // Creating the account is agreeing to the Terms and Privacy Policy (linked under the button).
+      await authApi.register({ ...values, privacyPolicy: true });
       try {
         const { token } = await authApi.login({ email: values.email, password: values.password });
         return { token, firstName: values.firstName };
@@ -252,6 +253,12 @@ function RegisterForm() {
             >
               {isPending ? copy.submitting : copy.submit}
             </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              By creating an account you agree to our{' '}
+              <Link href="/legal/terms" className="underline hover:text-foreground">Terms</Link>,{' '}
+              <Link href="/legal/acceptable-use" className="underline hover:text-foreground">Acceptable Use Policy</Link> and{' '}
+              <Link href="/legal/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+            </p>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">

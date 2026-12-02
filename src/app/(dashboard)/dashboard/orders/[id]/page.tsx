@@ -114,6 +114,18 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
+      {(order.pickupLocationName || order.paymentMethod === 'transfer') && (
+        <div className="bg-white rounded-2xl shadow-card-md p-5 space-y-1 text-sm">
+          {order.orderType === 'PICKUP' && order.pickupLocationName && (
+            <p className="text-[#091426]"><span className="font-semibold">Pickup station:</span> {order.pickupLocationName}
+              {order.pickupLocationAddress ? <span className="text-[#64748b]"> · {order.pickupLocationAddress}</span> : null}</p>
+          )}
+          {order.paymentMethod === 'transfer' && (
+            <p className="text-[#64748b]">Paid by bank transfer straight to your account (you confirmed it). Refunds for this order are made by you.</p>
+          )}
+        </div>
+      )}
+
       {order.orderType === 'PICKUP' && order.status === 'PROCESSING' && (
         <Suspense>
           <PickupConfirmSlot orderId={orderId} ready={!!order.readyForPickupAt} />

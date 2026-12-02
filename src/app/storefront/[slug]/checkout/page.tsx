@@ -18,6 +18,10 @@ import { getApiError } from '@/lib/utils';
 import { Truck, Store, MapPin, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import DeliveryMethodPicker, { type DeliveryMethodValue } from '@/components/features/checkout/delivery-method-picker';
+import PickupStationPicker from '@/components/features/checkout/pickup-station-picker';
+import PaymentMethodPicker, { type PaymentMethod } from '@/components/features/checkout/payment-method-picker';
+import { pickupApi } from '@/lib/api/pickup';
+import { useRouter } from 'next/navigation';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -51,6 +55,22 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
 
   const orderType = watch('orderType');
   const [delivery, setDelivery] = useState<DeliveryMethodValue>({ mode: 'flat' });
+  const router = useRouter();
+
+  const { data: stations = [] } = useQuery({
+    queryKey: ['storefront', slug, 'pickup-locations'],
+    queryFn: () => pickupApi.forStore(slug),
+    enabled: !!slug,
+  });
+  const [stationId, setStationId] = useState<number | null>(null);
+  const cardAvailable = cart?.acceptsPayments !== false;
+  const transferAvailable = cart?.acceptsTransfers === true;
+  const transferBlocked = orderType === 'DELIVERY' && delivery.mode === 'courier' ? 'Not for courier delivery: choose pickup or a delivery area' : null;
+  const [chosenMethod, setMethod] = useState<PaymentMethod | null>(null);
+  const method: PaymentMethod = chosenMethod ?? (cardAvailable || !transferAvailable ? 'PAYSTACK' : 'TRANSFER');
+  const effectiveMethod: PaymentMethod = method === 'TRANSFER' && (!transferAvailable || transferBlocked) ? 'PAYSTACK' : method;
+  const canPay = effectiveMethod === 'TRANSFER' ? transferAvailable && !transferBlocked : cardAvailable;
+  const needsStation = orderType === 'PICKUP' && stations.length > 0;
 
   const checkoutMutation = useMutation({
     mutationFn: (data: CheckoutFormValues) =>
@@ -66,8 +86,14 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
         courierRequestToken: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierRequestToken : undefined,
         courierServiceCode: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierServiceCode : undefined,
         courierId: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierId : undefined,
+        pickupLocationId: data.orderType === 'PICKUP' && stations.length > 0 ? stationId ?? undefined : undefined,
+        paymentMethod: effectiveMethod,
       }),
     onSuccess: (result) => {
+      if (result.payment_type === 'transfer') {
+        router.push(`/storefront/${slug}/payment/transfer?reference=${encodeURIComponent(result.reference)}`);
+        return;
+      }
       toast.success('Redirecting to payment...');
       window.location.href = result.url;
     },
@@ -167,7 +193,30 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
           </Card>
         )}
 
-        {cart?.acceptsPayments === false && (
+        {needsStation && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2"><MapPin className="h-4 w-4" /> Pickup station</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PickupStationPicker stations={stations} value={stationId} onChange={setStationId} />
+            </CardContent>
+          </Card>
+        )}
+
+        {(transferAvailable || cardAvailable) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Payment method</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PaymentMethodPicker value={effectiveMethod} onChange={setMethod} cardAvailable={cardAvailable}
+                transferAvailable={transferAvailable} transferBlockedReason={transferBlocked} />
+            </CardContent>
+          </Card>
+        )}
+
+        {!cardAvailable && !transferAvailable && (
           <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
             This store isn&apos;t taking payments yet. You can still look around and check back soon.
           </p>
@@ -177,9 +226,9 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
           type="submit"
           className="w-full bg-primary text-primary-foreground hover:opacity-90"
           size="lg"
-          disabled={cart?.acceptsPayments === false || checkoutMutation.isPending || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
+          disabled={!canPay || checkoutMutation.isPending || (needsStation && !stationId) || (orderType === 'DELIVERY' && delivery.mode === 'flat' && !delivery.locationId)}
         >
-          {checkoutMutation.isPending ? 'Processing...' : 'Pay Now'}
+          {checkoutMutation.isPending ? 'Processing...' : effectiveMethod === 'TRANSFER' ? 'Continue to bank transfer' : 'Pay Now'}
         </Button>
       </form>
     </div>

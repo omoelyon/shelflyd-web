@@ -16,7 +16,9 @@ import {
   Wallet,
   Paintbrush,
   Boxes,
-  Landmark, Sparkles } from 'lucide-react';
+  Landmark, Sparkles, ArrowDownToLine } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { transfersApi } from '@/lib/api/transfers';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -33,6 +35,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exa
   { href: '/dashboard/shop-builder', label: 'Build with AI', icon: Sparkles, ownerOnly: true },
   { href: '/dashboard/orders',    label: 'Orders',    icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
   { href: '/dashboard/payments',  label: 'Payments',  icon: CreditCard, needs: ['FINANCE_VIEW'] as Permission[] },
+  { href: '/dashboard/transfers', label: 'Transfers', icon: ArrowDownToLine, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/earnings',  label: 'Earnings',  icon: Wallet, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/finance',   label: 'Finance',   icon: Landmark, needs: ['FINANCE_VIEW', 'EXPENSES_MANAGE'] as Permission[] },
@@ -53,8 +56,17 @@ export default function DashboardSidebar() {
       (!item.ownerOnly || !access || isOwner) &&
       (!item.needs || !access || can(...item.needs)) &&
       // Build with AI only when Shelflyd has the shop builder on for this store.
-      !(item.href === '/dashboard/shop-builder' && features.SHOP_BUILDER === false),
+      !(item.href === '/dashboard/shop-builder' && features.SHOP_BUILDER === false) &&
+      !(item.href === '/dashboard/transfers' && features.BANK_TRANSFER === false),
   );
+  // Transfers waiting for the seller to check their bank: shown as a count on the menu item.
+  const showTransfers = items.some((i) => i.href === '/dashboard/transfers');
+  const { data: awaitingTransfers = 0 } = useQuery({
+    queryKey: ['transfers-count'],
+    queryFn: transfersApi.count,
+    enabled: showTransfers,
+    refetchInterval: 60_000,
+  });
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
@@ -139,7 +151,13 @@ export default function DashboardSidebar() {
               >
                 <Icon className="h-4 w-4 shrink-0 transition-transform duration-200 ease-(--ease-spring) group-hover/nav:scale-110" />
                 {!collapsed && <span>{label}</span>}
-                {active && !collapsed && (
+                {href === '/dashboard/transfers' && awaitingTransfers > 0 && (
+                  <span className={cn('rounded-full bg-amber-400 px-1.5 text-[10px] font-bold leading-4 text-[#091426]',
+                    collapsed ? 'absolute -right-1 -top-1' : 'ml-auto')} aria-label={`${awaitingTransfers} to confirm`}>
+                    {awaitingTransfers}
+                  </span>
+                )}
+                {active && !collapsed && !(href === '/dashboard/transfers' && awaitingTransfers > 0) && (
                   <span className="sf-pop ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white/60" />
                 )}
               </Link>

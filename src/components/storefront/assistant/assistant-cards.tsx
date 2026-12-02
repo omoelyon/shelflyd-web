@@ -12,6 +12,7 @@ import { cartApi } from '@/lib/api/cart';
 import { authApi } from '@/lib/api/auth';
 import { usersApi } from '@/lib/api/users';
 import { assistantApi } from '@/lib/api/assistant';
+import { pickupApi } from '@/lib/api/pickup';
 import { mergeGuestCartIntoServer } from '@/lib/guest-cart-merge';
 import { useAuthStore } from '@/stores/auth.store';
 import { useCartStore } from '@/stores/cart.store';
@@ -223,7 +224,7 @@ export function CartCard({ lines, total, onCheckout }: { lines: ProposedLine[]; 
 const field = 'h-9 w-full rounded-lg border border-input bg-background px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-primary/40';
 
 export function CheckoutCard({ initial, cart }: { initial: CheckoutQuote; cart: () => AssistantCartLine[] }) {
-  const { slug } = useStorefront();
+  const { slug, info } = useStorefront();
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [quote, setQuote] = useState<CheckoutQuote>(initial);
@@ -277,7 +278,10 @@ export function CheckoutCard({ initial, cart }: { initial: CheckoutQuote; cart: 
         toast.message(`Your total changed to ${formatMoney(fresh.total)}. Check it and tap Pay again.`);
         return;
       }
-      if (fresh.courierOnly && delivering) {
+      // The full checkout handles choices this card doesn't: courier rates, choosing a pickup station,
+      // and paying by bank transfer.
+      const stations = delivering ? [] : await pickupApi.forStore(slug).catch(() => []);
+      if ((fresh.courierOnly && delivering) || stations.length > 0 || info?.bankTransfer) {
         window.location.assign(`/storefront/${slug}/checkout?cartId=${fresh.cartId}`);
         return;
       }

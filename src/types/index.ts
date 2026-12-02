@@ -139,6 +139,8 @@ export interface StorefrontInfo {
   assistant?: boolean;
   /** False when the store can't take payments yet (no payout account). */
   acceptsPayments?: boolean;
+  /** True when shoppers can pay this store by bank transfer (pay the seller, upload the receipt). */
+  bankTransfer?: boolean;
   /** Which features are on for this store (Shelflyd's switches and this store's overrides), by name. */
   features?: Partial<Record<string, boolean>>;
 }
@@ -269,8 +271,10 @@ export interface CartResponse {
   products: CartProduct[];
   totalCost: number;
   groups?: CartGroup[];
-  /** False when the store can't take payments yet (no payout account); checkout says so before Pay. */
+  /** False when the store can't take card payments yet (no payout account); checkout says so before Pay. */
   acceptsPayments?: boolean;
+  /** True when the store takes bank transfers. */
+  acceptsTransfers?: boolean;
 }
 
 export interface CartGroupItemRequest {
@@ -314,6 +318,10 @@ export interface CheckoutRequest {
   courierRequestToken?: string;
   courierServiceCode?: string;
   courierId?: number;
+  /** Pickup at a store with several pickup stations: which one. */
+  pickupLocationId?: number;
+  /** 'PAYSTACK' (default) or 'TRANSFER' (pay the seller's account, upload the receipt). */
+  paymentMethod?: 'PAYSTACK' | 'TRANSFER';
 }
 
 // ─── Courier delivery (Shipbubble) ────────────────────────────────────────────
@@ -355,7 +363,7 @@ export interface Shipment extends BaseEntity {
   status: ShipmentStatus;
 }
 
-export type PaymentType = 'paystack' | 'flutterwave' | 'stripe';
+export type PaymentType = 'paystack' | 'flutterwave' | 'stripe' | 'transfer';
 
 export interface CheckoutResponse {
   message: string;
@@ -413,6 +421,11 @@ export interface Order extends BaseEntity {
   buyerName?: string | null;
   itemCount?: number | null;
   itemsTotal?: number | null;
+  /** Pickup at a store with several pickup stations: the one the shopper chose. */
+  pickupLocationName?: string | null;
+  pickupLocationAddress?: string | null;
+  /** 'paystack' or 'transfer' (paid straight to the seller's account). */
+  paymentMethod?: string | null;
 }
 
 /** The buyer's proof of purchase for an in-person pickup — the code (or its QR image) is what the seller checks. */
@@ -434,7 +447,7 @@ export interface PatronizedBusiness {
 // ─── Payments ─────────────────────────────────────────────────────────────────
 
 /** review: paid, but the cart changed after checkout started, so the order is held for a person to sort out. */
-export type PaymentStatus = 'pending' | 'completing' | 'paid' | 'failed' | 'review';
+export type PaymentStatus = 'pending' | 'completing' | 'paid' | 'failed' | 'review' | 'awaiting_confirmation' | 'rejected';
 
 export interface Payment extends BaseEntity {
   reference: string;

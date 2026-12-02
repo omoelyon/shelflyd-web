@@ -171,6 +171,18 @@ export default function OrderDetailPage({ params }: Props) {
         </CardContent>
       </Card>
 
+      {order.orderType === 'PICKUP' && order.pickupLocationName && (
+        <Card>
+          <CardContent className="flex items-start gap-3 py-4">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <div className="text-sm">
+              <p className="font-medium">Pick up at {order.pickupLocationName}</p>
+              {order.pickupLocationAddress && <p className="text-muted-foreground">{order.pickupLocationAddress}</p>}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {order.orderType === 'PICKUP' && order.status !== 'CANCELLED' && (
         <PickupPassCard orderId={orderId} collected={order.status === 'COMPLETED'} ready={!!order.readyForPickupAt} />
       )}
