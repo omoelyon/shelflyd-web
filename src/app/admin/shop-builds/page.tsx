@@ -30,7 +30,7 @@ export default function AdminShopBuildsPage() {
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader title="AI shop builds" subtitle={data ? `${paid.length} paid build${paid.length === 1 ? '' : 's'} · ${naira(revenue)} in fees` : 'Shops built by AI for sellers'} />
-      <div className="overflow-hidden rounded-2xl bg-white shadow-card-md">
+      <div className="overflow-hidden rounded-2xl bg-(--d-surface) shadow-card-md">
         {isLoading ? (
           <div className="space-y-2 p-5">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -38,14 +38,14 @@ export default function AdminShopBuildsPage() {
             ))}
           </div>
         ) : !data?.length ? (
-          <div className="flex flex-col items-center gap-2 p-10 text-center text-sm text-[#64748b]">
+          <div className="flex flex-col items-center gap-2 p-10 text-center text-sm text-(--d-muted)">
             <Wand2 className="h-6 w-6" /> No shop builds yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#f1f5f9] text-left text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748b]">
+                <tr className="border-b border-(--d-line) text-left text-[10px] font-bold uppercase tracking-[0.1em] text-(--d-muted)">
                   <th className="px-5 py-3">Business</th>
                   <th className="px-3 py-3">Package</th>
                   <th className="px-3 py-3">Status</th>
@@ -56,9 +56,9 @@ export default function AdminShopBuildsPage() {
               </thead>
               <tbody>
                 {data.map((b) => (
-                  <tr key={b.uuid} className="border-b border-[#f8fafc] align-top">
+                  <tr key={b.uuid} className="border-b border-(--d-line) align-top">
                     <td className="px-5 py-3">
-                      <p className="font-semibold text-[#091426]">{b.businessName}</p>
+                      <p className="font-semibold text-(--d-ink)">{b.businessName}</p>
                       {b.error && <p className="mt-0.5 max-w-xs truncate text-xs text-rose-600" title={b.error}>{b.error}</p>}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap">
@@ -71,7 +71,7 @@ export default function AdminShopBuildsPage() {
                     <td className="px-3 py-3 text-right tabular-nums">
                       {b.revisionsUsed}/{b.revisionsAllowed}
                     </td>
-                    <td className="px-5 py-3 whitespace-nowrap text-[#64748b]">
+                    <td className="px-5 py-3 whitespace-nowrap text-(--d-muted)">
                       {when(b.createdAt)}
                       {b.publishedAt && <p className="text-xs text-emerald-700">Published {when(b.publishedAt)}</p>}
                     </td>

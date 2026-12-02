@@ -16,12 +16,12 @@ import { naira, pct } from './insights-format';
 function Change({ figure }: { figure: BriefFigure }) {
   if (figure.changePct == null) {
     return figure.value > 0 ? (
-      <span className="rounded-full bg-[#eff4ff] px-2 py-0.5 text-xs font-semibold text-[#0058be]">New</span>
+      <span className="rounded-full bg-(--d-accent-soft) px-2 py-0.5 text-xs font-semibold text-(--d-accent)">New</span>
     ) : null;
   }
   if (Math.round(Math.abs(figure.changePct) * 10) === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-xs font-semibold text-[#64748b]">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-xs font-semibold text-(--d-muted)">
         <Minus className="h-3 w-3" aria-hidden="true" />
         Same
       </span>
@@ -46,12 +46,12 @@ function Change({ figure }: { figure: BriefFigure }) {
 function Tile({ label, figure, money }: { label: string; figure: BriefFigure; money?: boolean }) {
   const fmt = (n: number) => (money ? naira(n) : n.toLocaleString('en-NG'));
   return (
-    <div className="rounded-xl bg-[#f8f9ff] p-3.5">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">{label}</p>
-      <p className="mt-0.5 font-heading text-xl font-bold tabular-nums text-[#091426]">{fmt(figure.value)}</p>
+    <div className="rounded-xl bg-(--d-surface-2) p-3.5">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-(--d-muted)">{label}</p>
+      <p className="mt-0.5 font-heading text-xl font-bold tabular-nums text-(--d-ink)">{fmt(figure.value)}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         <Change figure={figure} />
-        <span className="text-xs text-[#64748b]">vs {fmt(figure.sameWeekdayLastWeek)} same day last week</span>
+        <span className="text-xs text-(--d-muted)">vs {fmt(figure.sameWeekdayLastWeek)} same day last week</span>
       </div>
     </div>
   );
@@ -112,7 +112,7 @@ function EmailSwitch() {
   if (!data) return null;
   const checked = mutation.isPending ? (mutation.variables ?? data.enabled) : data.enabled;
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#64748b]">
+    <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-(--d-muted)">
       <Mail className="h-3.5 w-3.5" aria-hidden="true" />
       <span>Email me this every morning</span>
       <Switch size="sm" checked={checked} disabled={mutation.isPending} onCheckedChange={(next) => mutation.mutate(next)} aria-label="Email me this every morning" />
@@ -143,23 +143,23 @@ export default function BriefCard() {
   }
 
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-card-md" aria-labelledby="daily-brief-title">
+    <section className="rounded-2xl bg-(--d-surface) p-5 shadow-card-md" aria-labelledby="daily-brief-title">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eff4ff]" aria-hidden="true">
-            <Newspaper className="h-[18px] w-[18px] text-[#0058be]" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-(--d-accent-soft)" aria-hidden="true">
+            <Newspaper className="h-[18px] w-[18px] text-(--d-accent)" />
           </span>
           <div>
-            <h2 id="daily-brief-title" className="font-heading text-sm font-bold text-[#091426]">
+            <h2 id="daily-brief-title" className="font-heading text-sm font-bold text-(--d-ink)">
               Your daily brief
             </h2>
-            <p className="text-xs text-[#64748b]">{dateLabel}</p>
+            <p className="text-xs text-(--d-muted)">{dateLabel}</p>
           </div>
         </div>
         <EmailSwitch />
       </div>
 
-      {brief.headline && <p className="mt-4 text-[15px] font-semibold leading-snug text-[#091426]">{brief.headline}</p>}
+      {brief.headline && <p className="mt-4 text-[15px] font-semibold leading-snug text-(--d-ink)">{brief.headline}</p>}
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Tile label="Revenue" figure={brief.revenue} money />
@@ -196,20 +196,20 @@ export default function BriefCard() {
       )}
 
       {(brief.runningOut.length > 0 || highlights.length > 0 || brief.topProduct) && (
-        <div className="mt-4 grid gap-5 border-t border-[#f1f5f9] pt-4 md:grid-cols-2">
+        <div className="mt-4 grid gap-5 border-t border-(--d-line) pt-4 md:grid-cols-2">
           {brief.runningOut.length > 0 && (
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">Running out</h3>
-                <Link href="/dashboard/inventory" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0058be] hover:underline">
+                <h3 className="text-[10px] font-semibold uppercase tracking-[0.1em] text-(--d-muted)">Running out</h3>
+                <Link href="/dashboard/inventory" className="inline-flex items-center gap-1 text-xs font-semibold text-(--d-accent) hover:underline">
                   See stock <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </Link>
               </div>
               <ul className="space-y-1.5">
                 {brief.runningOut.map((item) => (
                   <li key={item.productId} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-medium text-[#091426]">{item.name}</span>
-                    <span className="shrink-0 text-xs text-[#64748b]">
+                    <span className="min-w-0 truncate font-medium text-(--d-ink)">{item.name}</span>
+                    <span className="shrink-0 text-xs text-(--d-muted)">
                       {leftText(item)} · {item.onHand.toLocaleString('en-NG', { maximumFractionDigits: 1 })} {item.baseUnit}
                     </span>
                   </li>
@@ -219,12 +219,12 @@ export default function BriefCard() {
           )}
           {(highlights.length > 0 || brief.topProduct) && (
             <div>
-              <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">Worth knowing</h3>
+              <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-(--d-muted)">Worth knowing</h3>
               <ul className="space-y-1.5">
                 {/* The highlights usually say this already; only add the line when they don't. */}
                 {brief.topProduct && !highlights.some((h) => h.includes(brief.topProduct!.name)) && (
-                  <li className="flex gap-2 text-sm leading-relaxed text-[#091426]">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0058be]" aria-hidden="true" />
+                  <li className="flex gap-2 text-sm leading-relaxed text-(--d-ink)">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--d-accent-strong)" aria-hidden="true" />
                     <span>
                       Best seller: <span className="font-semibold">{brief.topProduct.name}</span>
                       {brief.topProduct.revenue != null && ` (${naira(brief.topProduct.revenue)})`}
@@ -232,8 +232,8 @@ export default function BriefCard() {
                   </li>
                 )}
                 {highlights.map((h) => (
-                  <li key={h} className="flex gap-2 text-sm leading-relaxed text-[#091426]">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0058be]" aria-hidden="true" />
+                  <li key={h} className="flex gap-2 text-sm leading-relaxed text-(--d-ink)">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--d-accent-strong)" aria-hidden="true" />
                     {h}
                   </li>
                 ))}

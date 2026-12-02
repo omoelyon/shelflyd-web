@@ -31,20 +31,20 @@ function Delta({ metric, kind, goodWhen }: { metric: InsightMetric; kind: Kind; 
       <span
         className={cn(
           'rounded-full px-2 py-0.5 text-xs font-semibold',
-          goodWhen === 'down' ? 'bg-[#fef2f2] text-[#dc2626]' : 'bg-[#eff4ff] text-[#0058be]',
+          goodWhen === 'down' ? 'bg-[#fef2f2] text-[#dc2626]' : 'bg-(--d-accent-soft) text-(--d-accent)',
         )}
       >
         New
       </span>
     ) : (
-      <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-xs font-semibold text-[#64748b]">No change</span>
+      <span className="rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-xs font-semibold text-(--d-muted)">No change</span>
     );
   }
   const value = kind === 'percent' ? metric.change : (metric.changePct ?? 0);
   const rounded = Math.round(Math.abs(value) * 10) / 10;
   if (rounded === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-xs font-semibold text-[#64748b]">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-xs font-semibold text-(--d-muted)">
         <Minus className="h-3 w-3" aria-hidden="true" />
         No change
       </span>
@@ -71,12 +71,12 @@ function KpiCard({ spec, against }: { spec: KpiSpec; against: string }) {
   const metric = usable(spec.metric);
   if (!metric) return null;
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-card-md">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">{spec.label}</p>
-      <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-[#091426]">{show(spec.kind, metric.current)}</p>
+    <div className="rounded-2xl bg-(--d-surface) p-4 shadow-card-md">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-(--d-muted)">{spec.label}</p>
+      <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-(--d-ink)">{show(spec.kind, metric.current)}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
         <Delta metric={metric} kind={spec.kind} goodWhen={spec.goodWhen} />
-        <span className="text-xs text-[#64748b]">
+        <span className="text-xs text-(--d-muted)">
           vs {show(spec.kind, metric.previous)} {against}
         </span>
       </div>

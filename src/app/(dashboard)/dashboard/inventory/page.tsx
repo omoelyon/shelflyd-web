@@ -64,7 +64,7 @@ function InventoryView() {
         subtitle="What is in stock, how long it will last, and every change to it."
         action={
           !access || can('PRODUCTS_MANAGE') ? (
-            <Link href="/dashboard/products/new" className={cn(buttonVariants(), 'bg-[#091426] text-white hover:bg-[#091426]/90')}>
+            <Link href="/dashboard/products/new" className={cn(buttonVariants(), 'bg-(--d-strong) text-white hover:bg-(--d-strong)/90')}>
               <Plus className="mr-1.5 h-4 w-4" />
               Add product
             </Link>
@@ -82,9 +82,9 @@ function InventoryView() {
           <Skeleton className="h-72 rounded-2xl" />
         </div>
       ) : isError || !cover ? (
-        <div className="rounded-2xl bg-white p-12 text-center shadow-card-md">
-          <p className="text-sm text-[#64748b]">We couldn’t load your inventory.</p>
-          <button type="button" onClick={() => refetch()} className="mt-2 text-sm font-semibold text-[#0058be] hover:underline">
+        <div className="rounded-2xl bg-(--d-surface) p-12 text-center shadow-card-md">
+          <p className="text-sm text-(--d-muted)">We couldn’t load your inventory.</p>
+          <button type="button" onClick={() => refetch()} className="mt-2 text-sm font-semibold text-(--d-accent) hover:underline">
             Try again
           </button>
         </div>

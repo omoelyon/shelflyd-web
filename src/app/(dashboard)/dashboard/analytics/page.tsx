@@ -75,7 +75,7 @@ export default function AnalyticsPage() {
         action={
           <Link
             href="/dashboard/finance"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#eff4ff] px-3 py-2 text-xs font-semibold text-[#0058be] transition-colors hover:bg-[#dbe7ff]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-(--d-accent-soft) px-3 py-2 text-xs font-semibold text-(--d-accent) transition-colors hover:bg-[#dbe7ff]"
           >
             Profit &amp; reports
             <ArrowRight className="h-3.5 w-3.5" />
@@ -87,22 +87,22 @@ export default function AnalyticsPage() {
       <InsightsSection />
 
       {/* ── Revenue chart ── */}
-      <div className="bg-white rounded-2xl shadow-card-md p-5">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
         {/* Header row */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em]">
+            <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em]">
               Revenue
             </p>
             {stats && (
-              <p className="text-3xl font-bold text-[#091426] font-heading mt-0.5">
+              <p className="text-3xl font-bold text-(--d-ink) font-heading mt-0.5">
                 ₦{stats.totalRevenue.toLocaleString()}
               </p>
             )}
           </div>
 
           {/* Period toggle */}
-          <div className="flex items-center gap-1 bg-[#f8f9ff] rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-(--d-surface-2) rounded-xl p-1">
             {PERIODS.map(({ label, days }) => (
               <button
                 key={days}
@@ -110,8 +110,8 @@ export default function AnalyticsPage() {
                 className={cn(
                   'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
                   period === days
-                    ? 'bg-[#091426] text-white shadow-sm'
-                    : 'text-[#64748b] hover:text-[#091426]',
+                    ? 'bg-(--d-strong) text-white shadow-sm'
+                    : 'text-(--d-muted) hover:text-(--d-ink)',
                 )}
               >
                 {label}
@@ -124,8 +124,8 @@ export default function AnalyticsPage() {
         {revenueLoading ? (
           <Skeleton className="h-52 rounded-xl" />
         ) : chartData.length === 0 ? (
-          <div className="h-52 flex flex-col items-center justify-center text-[#64748b] gap-2">
-            <TrendingUp className="h-8 w-8 text-[#cbd5e1]" />
+          <div className="h-52 flex flex-col items-center justify-center text-(--d-muted) gap-2">
+            <TrendingUp className="h-8 w-8 text-(--d-faint)" />
             <p className="text-sm">No revenue data for this period</p>
           </div>
         ) : (

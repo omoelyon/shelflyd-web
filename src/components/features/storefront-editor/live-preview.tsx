@@ -127,7 +127,7 @@ export default function LivePreview({ slug, design, page = 'home', className, pr
             setLoaded(true);
           }}
           className={cn(
-            'h-full min-h-[480px] rounded-lg border bg-white shadow-sm transition-[width,opacity] duration-500 ease-(--ease-in-out)',
+            'h-full min-h-[480px] rounded-lg border bg-(--d-surface) shadow-sm transition-[width,opacity] duration-500 ease-(--ease-in-out)',
             device === 'phone' ? 'w-[390px] max-w-full' : 'w-full',
             loaded ? 'opacity-100' : 'opacity-0',
           )}

@@ -115,12 +115,56 @@
   --shadow-card:    0 1px 3px rgba(9, 20, 38, 0.06), 0 1px 2px rgba(9, 20, 38, 0.04);
 }
 
+/*
+ * Dashboard and admin colours. Pages use these (text-(--d-ink), bg-(--d-surface)…) instead of fixed hex values so
+ * the same page works in light and dark. Dark is switched on with the .dark class on <html> (dashboard and admin
+ * only; storefronts keep their own colours).
+ */
+:root {
+  --d-bg: #f7f8fa;
+  --d-surface: #ffffff;
+  --d-surface-2: #f8fafc;
+  --d-muted-bg: #f1f5f9;
+  --d-line: #eef2f6;
+  --d-line-strong: #e2e8f0;
+  --d-ink: #091426;
+  --d-ink-2: #334155;
+  --d-ink-3: #475569;
+  --d-muted: #64748b;
+  --d-faint: #94a3b8;
+  --d-accent: #0058be;
+  --d-accent-strong: #0058be;
+  --d-accent-soft: #eff4ff;
+  --d-accent-soft-2: #e3ecfd;
+  --d-strong: #091426;
+  --d-hero: #091426;
+}
+
 .dark {
-  --background:  #0b1c30;
+  --d-bg: #070f1c;
+  --d-surface: #0e1a2c;
+  --d-surface-2: #13213a;
+  --d-muted-bg: #172640;
+  --d-line: rgba(255, 255, 255, 0.08);
+  --d-line-strong: rgba(255, 255, 255, 0.14);
+  --d-ink: #e8eef8;
+  --d-ink-2: #cbd5e1;
+  --d-ink-3: #b6c2d4;
+  --d-muted: #94a3b8;
+  --d-faint: #6b7a90;
+  --d-accent: #7cb0ff;
+  --d-accent-strong: #2f6fdc;
+  --d-accent-soft: rgba(80, 140, 255, 0.14);
+  --d-accent-soft-2: rgba(80, 140, 255, 0.22);
+  --d-strong: #22406f;
+  --d-hero: #0c1a33;
+  color-scheme: dark;
+
+  --background:  #070f1c;
   --foreground:  #e2e8f0;
-  --card:        #0f2540;
+  --card:        #0e1a2c;
   --card-foreground: #e2e8f0;
-  --popover:     #0f2540;
+  --popover:     #0e1a2c;
   --popover-foreground: #e2e8f0;
 
   --surface:                  #0b1c30;
@@ -249,7 +293,7 @@
 /* "shadow-card"  is defined above (--shadow-card CSS var, very subtle).     */
 /* These named shadows match the pattern used across dashboard pages.        */
 /* Cards are flat with a hairline edge: calm and simple, no floating shadows. */
-.shadow-card-md   { box-shadow: 0 0 0 1px #eef2f6; }
+.shadow-card-md   { box-shadow: 0 0 0 1px var(--d-line); }
 .shadow-card-lg   { box-shadow: 0 4px 24px rgba(9, 20, 38, 0.08); }
 .shadow-card-hover{ box-shadow: 0 4px 20px rgba(9, 20, 38, 0.10); }
 
@@ -406,3 +450,31 @@
 @media (prefers-reduced-motion: reduce) {
   .sf-marquee { animation: none; }
 }
+
+
+/*
+ * Dark versions of the pale status colours used for chips, alerts and badges (bg-amber-50, text-emerald-700…), so
+ * every page gets them without each one adding dark: classes.
+ */
+.dark :is(.bg-amber-50, .bg-yellow-50, .bg-orange-50) { background-color: rgba(245, 158, 11, 0.12); }
+.dark :is(.bg-emerald-50, .bg-green-50) { background-color: rgba(16, 185, 129, 0.12); }
+.dark :is(.bg-red-50, .bg-rose-50) { background-color: rgba(244, 63, 94, 0.12); }
+.dark :is(.bg-sky-50, .bg-blue-50, .bg-indigo-50) { background-color: rgba(59, 130, 246, 0.14); }
+.dark :is(.bg-slate-50, .bg-slate-100, .bg-gray-100) { background-color: rgba(255, 255, 255, 0.06); }
+.dark :is(.bg-amber-100, .bg-emerald-100, .bg-red-100, .bg-rose-100, .bg-sky-100, .bg-blue-100, .bg-orange-100, .bg-purple-100) { background-color: rgba(255, 255, 255, 0.08); }
+.dark :is(.border-amber-200, .border-yellow-200, .border-orange-200) { border-color: rgba(245, 158, 11, 0.3); }
+.dark :is(.border-emerald-200, .border-green-200) { border-color: rgba(16, 185, 129, 0.3); }
+.dark :is(.border-red-200, .border-rose-200) { border-color: rgba(244, 63, 94, 0.3); }
+.dark :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-yellow-700, .text-orange-700, .text-orange-800) { color: #fcd34d; }
+.dark :is(.text-emerald-600, .text-emerald-700, .text-green-700) { color: #6ee7b7; }
+.dark :is(.text-red-600, .text-red-700, .text-rose-700) { color: #fda4af; }
+.dark :is(.text-sky-700, .text-blue-700, .text-indigo-700) { color: #93c5fd; }
+.dark :is(.text-slate-600, .text-gray-500, .text-gray-600) { color: #94a3b8; }
+.dark .text-\[\#dc2626\], .dark .text-\[\#b91c1c\] { color: #fda4af; }
+.dark .text-\[\#059669\], .dark .text-\[\#047857\] { color: #6ee7b7; }
+.dark .text-\[\#d97706\], .dark .text-\[\#92400e\], .dark .text-\[\#b45309\] { color: #fcd34d; }
+.dark .bg-\[\#fef2f2\] { background-color: rgba(244, 63, 94, 0.12); }
+.dark .bg-\[\#ecfdf5\] { background-color: rgba(16, 185, 129, 0.12); }
+.dark .bg-\[\#fffbeb\] { background-color: rgba(245, 158, 11, 0.12); }
+/* Printed documents (receipts, invoices) stay paper-white whatever the dashboard theme. */
+.dark [data-paper] { color-scheme: light; }

@@ -14,10 +14,10 @@ function SeriesTooltip({ active, payload }: { active?: boolean; payload?: { payl
   const row = active ? payload?.[0]?.payload : undefined;
   if (!row) return null;
   return (
-    <div className="rounded-xl bg-white px-3 py-2 text-xs shadow-[0_4px_20px_rgba(9,20,38,0.12)]">
-      <p className="font-semibold text-[#091426]">{row.label}</p>
-      <p className="text-[#0058be]">This period: {naira(row.current ?? 0)}</p>
-      <p className="text-[#64748b]">Before: {naira(row.previous ?? 0)}</p>
+    <div className="rounded-xl bg-(--d-surface) px-3 py-2 text-xs shadow-[0_4px_20px_rgba(9,20,38,0.12)]">
+      <p className="font-semibold text-(--d-ink)">{row.label}</p>
+      <p className="text-(--d-accent)">This period: {naira(row.current ?? 0)}</p>
+      <p className="text-(--d-muted)">Before: {naira(row.previous ?? 0)}</p>
     </div>
   );
 }
@@ -51,18 +51,18 @@ export default function InsightsChart({ overview }: { overview: InsightOverview 
   const rows: Row[] = (overview.series ?? []).map((p) => ({ label: p.label, current: p.current ?? 0, previous: p.previous ?? 0 }));
   const against = comparisonLabel(overview);
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-card-md" aria-labelledby="insights-chart-title">
+    <section className="rounded-2xl bg-(--d-surface) p-5 shadow-card-md" aria-labelledby="insights-chart-title">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 id="insights-chart-title" className="font-heading text-sm font-bold text-[#091426]">
+        <h3 id="insights-chart-title" className="font-heading text-sm font-bold text-(--d-ink)">
           Revenue, {overview.current.label}
         </h3>
-        <div className="flex items-center gap-4 text-xs text-[#64748b]">
+        <div className="flex items-center gap-4 text-xs text-(--d-muted)">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-4 rounded-full bg-[#0058be]" aria-hidden="true" />
+            <span className="h-2 w-4 rounded-full bg-(--d-accent-strong)" aria-hidden="true" />
             This period
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-0 w-4 border-t-2 border-dashed border-[#94a3b8]" aria-hidden="true" />
+            <span className="h-0 w-4 border-t-2 border-dashed border-(--d-faint)" aria-hidden="true" />
             {against}
           </span>
         </div>

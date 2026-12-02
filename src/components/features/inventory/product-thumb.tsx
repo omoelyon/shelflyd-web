@@ -10,11 +10,11 @@ export default function ProductThumb({ src, name, className }: { src: string | n
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
   return (
-    <span className={cn('relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f1f5f9]', className)}>
+    <span className={cn('relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-(--d-muted-bg)', className)}>
       {showImage ? (
         <Image src={src} alt="" fill sizes="40px" className="object-cover" unoptimized onError={() => setFailedSrc(src)} />
       ) : (
-        <Package className="h-4 w-4 text-[#94a3b8]" aria-label={name} />
+        <Package className="h-4 w-4 text-(--d-faint)" aria-label={name} />
       )}
     </span>
   );

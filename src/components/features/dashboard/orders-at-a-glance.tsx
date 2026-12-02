@@ -16,12 +16,12 @@ export default function OrdersAtAGlance({ stats }: { stats: BusinessStats }) {
   ].filter((i) => i.value > 0);
 
   return (
-    <section aria-labelledby="glance-heading" className="bg-white rounded-2xl shadow-card-md p-5">
+    <section aria-labelledby="glance-heading" className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="glance-heading" className="font-bold text-sm text-[#091426] font-heading">
+        <h2 id="glance-heading" className="font-bold text-sm text-(--d-ink) font-heading">
           Orders at a glance
         </h2>
-        <p className="text-xs text-[#64748b]">
+        <p className="text-xs text-(--d-muted)">
           {stats.totalOrders} {stats.totalOrders === 1 ? 'order' : 'orders'} in total
         </p>
       </div>
@@ -30,9 +30,9 @@ export default function OrdersAtAGlance({ stats }: { stats: BusinessStats }) {
           <li key={item.label}>
             <Link
               href="/dashboard/orders"
-              className="inline-flex items-center gap-2 rounded-full bg-[#f1f5f9] hover:bg-[#e2e8f0] transition-colors px-3 py-1.5 text-xs text-[#334155] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0058be]"
+              className="inline-flex items-center gap-2 rounded-full bg-(--d-muted-bg) hover:bg-(--d-line-strong) transition-colors px-3 py-1.5 text-xs text-(--d-ink-2) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--d-accent)"
             >
-              <span className="font-bold text-[#091426] tabular-nums">{item.value}</span>
+              <span className="font-bold text-(--d-ink) tabular-nums">{item.value}</span>
               {item.label}
             </Link>
           </li>

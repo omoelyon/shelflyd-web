@@ -270,19 +270,19 @@ export default function DashboardProductsPage() {
   }) => (
     <>
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-[#091426]">Product Name *</Label>
+        <Label className="text-sm font-medium text-(--d-ink)">Product Name *</Label>
         <Input placeholder="e.g. Fresh Tomatoes" {...reg('name')} />
         {errs.name && <p className="text-xs text-destructive">{errs.name.message}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-sm font-medium text-[#091426]">Type</Label>
+          <Label className="text-sm font-medium text-(--d-ink)">Type</Label>
           <Input placeholder="Vegetable" {...reg('type')} />
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-sm font-medium text-[#091426]">Category</Label>
+            <Label className="text-sm font-medium text-(--d-ink)">Category</Label>
             <button
               type="button"
               onClick={onNewCategory}
@@ -324,13 +324,13 @@ export default function DashboardProductsPage() {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-[#091426]">Description</Label>
+        <Label className="text-sm font-medium text-(--d-ink)">Description</Label>
         <Textarea placeholder="Describe the product…" {...reg('description')} rows={2} />
       </div>
 
       {/* Photos */}
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-[#091426]">Product photos</Label>
+        <Label className="text-sm font-medium text-(--d-ink)">Product photos</Label>
         <ProductImagesField
           value={editImages}
           onChange={(urls) => {
@@ -342,7 +342,7 @@ export default function DashboardProductsPage() {
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium text-[#091426]">Status</Label>
+        <Label className="text-sm font-medium text-(--d-ink)">Status</Label>
         <Controller
           name="status"
           control={ctrl}
@@ -368,11 +368,11 @@ export default function DashboardProductsPage() {
         const margin = base?.currency === 'NGN' ? marginOf(base.price, parseAmount(editCostText)) : null;
         return (
           <div className="space-y-1.5">
-            <Label htmlFor="product-cost" className="text-sm font-medium text-[#091426]">
-              What it costs you per {unit} <span className="font-normal text-[#64748b]">(optional)</span>
+            <Label htmlFor="product-cost" className="text-sm font-medium text-(--d-ink)">
+              What it costs you per {unit} <span className="font-normal text-(--d-muted)">(optional)</span>
             </Label>
             <div className="relative sm:max-w-xs">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#64748b]" aria-hidden="true">₦</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-(--d-muted)" aria-hidden="true">₦</span>
               <Input
                 id="product-cost"
                 inputMode="decimal"
@@ -393,18 +393,18 @@ export default function DashboardProductsPage() {
                   : `You make ${formatNaira(margin.amount)} on each ${unit} (${margin.pct}% margin).`}
               </p>
             ) : (
-              <p className="text-xs text-[#64748b]">Only you see this. It is used to work out your profit and the value of your stock.</p>
+              <p className="text-xs text-(--d-muted)">Only you see this. It is used to work out your profit and the value of your stock.</p>
             )}
           </div>
         );
       })()}
 
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-[rgba(9,20,38,0.1)] bg-[#f8f9ff] px-3.5 py-3">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-(--d-line-strong) bg-(--d-surface-2) px-3.5 py-3">
         <div className="min-w-0">
-          <Label htmlFor="product-visible" className="text-sm font-medium text-[#091426]">
+          <Label htmlFor="product-visible" className="text-sm font-medium text-(--d-ink)">
             Show in your store
           </Label>
-          <p className="mt-0.5 text-xs text-[#64748b]">
+          <p className="mt-0.5 text-xs text-(--d-muted)">
             {editHidden
               ? 'Hidden: shoppers can’t see or buy this product. It stays here and you can show it again any time.'
               : 'Shoppers can see and buy this product. Turn off to hide it without deleting it.'}
@@ -424,7 +424,7 @@ export default function DashboardProductsPage() {
           canEdit ? (
             <Button
               onClick={() => router.push('/dashboard/products/new')}
-              className="bg-[#091426] text-white hover:bg-[#091426]/90"
+              className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add product
@@ -441,7 +441,7 @@ export default function DashboardProductsPage() {
           ))}
         </div>
       ) : !data?.content?.length ? (
-        <div className="bg-white rounded-2xl shadow-card-md">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md">
           <EmptyState
             icon={Package}
             title={canEdit ? 'Add your first product' : 'No products yet'}
@@ -451,7 +451,7 @@ export default function DashboardProductsPage() {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+          <ul className="divide-y divide-(--d-line) overflow-hidden rounded-2xl border border-(--d-line) bg-(--d-surface)">
             {data.content.map((product) => {
               const cover = productImages(product)[0];
               const base = product.prices?.find((p) => p.isBaseUnit) ?? product.prices?.[0];
@@ -465,25 +465,25 @@ export default function DashboardProductsPage() {
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     aria-label={canEdit ? `Edit ${product.name}` : product.name}
                   >
-                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#f1f5f9]">
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-(--d-muted-bg)">
                       {cover ? (
                         <Image src={cover} alt="" fill unoptimized className={cn('object-cover', product.hidden && 'opacity-45 grayscale')} />
                       ) : (
-                        <Package className="absolute inset-0 m-auto h-5 w-5 text-[#cbd5e1]" />
+                        <Package className="absolute inset-0 m-auto h-5 w-5 text-(--d-faint)" />
                       )}
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-[#091426]">{product.name}</span>
+                        <span className="truncate text-sm font-medium text-(--d-ink)">{product.name}</span>
                         {product.hidden && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-medium text-[#64748b]">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-[10px] font-medium text-(--d-muted)">
                             <EyeOff className="h-3 w-3" /> Hidden
                           </span>
                         )}
                       </span>
                       {base ? (
-                        <span className="block truncate text-xs text-[#64748b]">
-                          <span className="font-semibold text-[#091426]">
+                        <span className="block truncate text-xs text-(--d-muted)">
+                          <span className="font-semibold text-(--d-ink)">
                             {base.currency === 'NGN' ? '₦' : `${base.currency} `}{base.price.toLocaleString()}
                           </span>
                           {' / '}{base.unitName}
@@ -498,7 +498,7 @@ export default function DashboardProductsPage() {
                     </span>
                   </button>
                   {typeof product.stock === 'number' && (
-                    <span className={cn('hidden w-24 shrink-0 text-right text-xs tabular-nums sm:block', product.stock <= 0 ? 'font-medium text-red-600' : 'text-[#64748b]')}>
+                    <span className={cn('hidden w-24 shrink-0 text-right text-xs tabular-nums sm:block', product.stock <= 0 ? 'font-medium text-red-600' : 'text-(--d-muted)')}>
                       {product.stock <= 0 ? 'None left' : `${product.stock.toLocaleString()} in stock`}
                     </span>
                   )}
@@ -594,7 +594,7 @@ export default function DashboardProductsPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={updateMutation.isPending || editImageUploading}
               >
                 {updateMutation.isPending ? 'Saving…' : 'Save Changes'}
@@ -613,7 +613,7 @@ export default function DashboardProductsPage() {
           <DialogHeader>
             <DialogTitle>Delete &quot;{deleteProduct?.name}&quot;?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-[#64748b] mt-1">
+          <p className="text-sm text-(--d-muted) mt-1">
             This will permanently remove the product from your store. Existing orders are not
             affected.
           </p>
@@ -643,8 +643,8 @@ export default function DashboardProductsPage() {
           </DialogHeader>
           <div className="space-y-4 mt-2">
             {inventoryBaseUnit ? (
-              <p className="text-xs text-[#64748b]">
-                Stock is tracked in <span className="font-medium text-[#091426]">{inventoryBaseUnit.unitName}</span>
+              <p className="text-xs text-(--d-muted)">
+                Stock is tracked in <span className="font-medium text-(--d-ink)">{inventoryBaseUnit.unitName}</span>
                 {inventoryProduct && inventoryProduct.prices.length > 1 ? ' — other units convert automatically' : ''}.
               </p>
             ) : (
@@ -653,13 +653,13 @@ export default function DashboardProductsPage() {
               </p>
             )}
             {inventory && (
-              <div className="flex items-center justify-between p-3 rounded-xl bg-[#f8f9ff]">
-                <span className="text-sm text-[#64748b]">Current stock</span>
-                <span className="font-bold text-[#091426]">{inventory.quantity}</span>
+              <div className="flex items-center justify-between p-3 rounded-xl bg-(--d-surface-2)">
+                <span className="text-sm text-(--d-muted)">Current stock</span>
+                <span className="font-bold text-(--d-ink)">{inventory.quantity}</span>
               </div>
             )}
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">New Quantity</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">New Quantity</Label>
               <Input
                 type="number"
                 min="0"
@@ -674,7 +674,7 @@ export default function DashboardProductsPage() {
                 Cancel
               </Button>
               <Button
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={!inventoryQty || !inventoryBaseUnit || saveInventoryMutation.isPending}
                 onClick={() => {
                   if (!inventoryProduct) return;
@@ -703,24 +703,24 @@ export default function DashboardProductsPage() {
           <div className="space-y-5 mt-2">
             {pricingProduct?.prices?.length ? (
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">
+                <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">
                   Current Prices
                 </p>
                 {pricingProduct.prices.map((p) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#f8f9ff]"
+                    className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-(--d-surface-2)"
                   >
                     <div>
-                      <span className="font-semibold text-sm text-[#091426]">
+                      <span className="font-semibold text-sm text-(--d-ink)">
                         {p.currency} {p.price.toLocaleString()}
                       </span>
-                      <span className="text-xs text-[#64748b] ml-2">per {p.unitName}</span>
+                      <span className="text-xs text-(--d-muted) ml-2">per {p.unitName}</span>
                     </div>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 p-0 text-[#94a3b8] hover:text-red-500 hover:bg-red-50"
+                      className="h-7 w-7 p-0 text-(--d-faint) hover:text-red-500 hover:bg-red-50"
                       disabled={deletePriceMutation.isPending}
                       onClick={() => deletePriceMutation.mutate(p.id)}
                     >
@@ -730,11 +730,11 @@ export default function DashboardProductsPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-[#64748b] text-center py-2">No prices set yet.</p>
+              <p className="text-sm text-(--d-muted) text-center py-2">No prices set yet.</p>
             )}
 
             <div className="border-t border-[rgba(9,20,38,0.06)] pt-4 space-y-3">
-              <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">
+              <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">
                 Add New Price
               </p>
               <form
@@ -749,7 +749,7 @@ export default function DashboardProductsPage() {
                 className="space-y-3"
               >
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-medium text-[#091426]">Unit Name</Label>
+                  <Label className="text-sm font-medium text-(--d-ink)">Unit Name</Label>
                   <Input placeholder="e.g. Bag, Carton, Piece" {...registerPrice('unitName')} />
                   {priceErrors.unitName && (
                     <p className="text-xs text-destructive">{priceErrors.unitName.message}</p>
@@ -758,7 +758,7 @@ export default function DashboardProductsPage() {
                 {isNewNonBaseUnit && (
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <Label className="text-sm font-medium text-[#091426]">
+                      <Label className="text-sm font-medium text-(--d-ink)">
                         How many {conversionDirection === 'new-per-base' ? newPriceUnitName : pricingBaseUnit?.unitName} equal 1 {conversionDirection === 'new-per-base' ? pricingBaseUnit?.unitName : newPriceUnitName}?
                       </Label>
                       <button
@@ -766,7 +766,7 @@ export default function DashboardProductsPage() {
                         onClick={() =>
                           setConversionDirection((d) => (d === 'new-per-base' ? 'base-per-new' : 'new-per-base'))
                         }
-                        className="shrink-0 text-xs text-[#0058be] hover:underline flex items-center gap-1"
+                        className="shrink-0 text-xs text-(--d-accent) hover:underline flex items-center gap-1"
                       >
                         <ArrowLeftRight className="h-3 w-3" />
                         Switch
@@ -782,14 +782,14 @@ export default function DashboardProductsPage() {
                     {priceErrors.conversionFactor && (
                       <p className="text-xs text-destructive">{priceErrors.conversionFactor.message}</p>
                     )}
-                    <p className="text-xs text-[#64748b]">
+                    <p className="text-xs text-(--d-muted)">
                       Stock is tracked in {pricingBaseUnit?.unitName} — we need this to convert.
                     </p>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-sm font-medium text-[#091426]">Price</Label>
+                    <Label className="text-sm font-medium text-(--d-ink)">Price</Label>
                     <Input
                       type="number"
                       min="0"
@@ -802,7 +802,7 @@ export default function DashboardProductsPage() {
                     )}
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-sm font-medium text-[#091426]">Currency</Label>
+                    <Label className="text-sm font-medium text-(--d-ink)">Currency</Label>
                     <Controller
                       name="currency"
                       control={controlPrice}
@@ -824,7 +824,7 @@ export default function DashboardProductsPage() {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-[#091426] text-white hover:bg-[#091426]/90"
+                  className="w-full bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                   disabled={
                     addPriceMutation.isPending ||
                     (isNewNonBaseUnit && !watchPrice('conversionFactor'))
@@ -855,7 +855,7 @@ export default function DashboardProductsPage() {
             className="space-y-4 mt-2"
           >
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Name *</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Name *</Label>
               <Input
                 placeholder="e.g. Fresh Produce"
                 value={newCategoryName}
@@ -872,7 +872,7 @@ export default function DashboardProductsPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={!newCategoryName.trim() || createCategoryMutation.isPending}
               >
                 {createCategoryMutation.isPending ? 'Adding…' : 'Add Category'}

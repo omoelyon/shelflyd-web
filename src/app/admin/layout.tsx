@@ -1,5 +1,7 @@
 'use client';
 
+import ColorModeToggle from '@/components/layout/color-mode-toggle';
+import { useApplyColorMode } from '@/lib/color-mode';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -25,16 +27,16 @@ const adminNav = [
 
 function AdminSidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
-    <div className="h-full bg-white border-r border-[#eef2f6] flex flex-col">
-      <div className="h-14 flex items-center px-5 border-b border-[#eef2f6] gap-3 shrink-0">
-        <div className="h-7 w-7 rounded-lg bg-[#091426] flex items-center justify-center">
+    <div className="h-full bg-(--d-surface) border-r border-(--d-line) flex flex-col">
+      <div className="h-14 flex items-center px-5 border-b border-(--d-line) gap-3 shrink-0">
+        <div className="h-7 w-7 rounded-lg bg-(--d-strong) flex items-center justify-center">
           <Store className="h-4.5 w-4.5 text-white" />
         </div>
         <div>
-          <span className="font-bold text-[#091426] text-[15px] leading-none" style={{ fontFamily: 'var(--font-manrope)' }}>
+          <span className="font-bold text-(--d-ink) text-[15px] leading-none" style={{ fontFamily: 'var(--font-manrope)' }}>
             Shelflyd
           </span>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#94a3b8] mt-0.5">Admin</p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-(--d-faint) mt-0.5">Admin</p>
         </div>
       </div>
 
@@ -48,8 +50,8 @@ function AdminSidebarContent({ pathname, onNavigate }: { pathname: string; onNav
               onClick={onNavigate}
               className={`flex items-center gap-3 px-3 h-9 rounded-lg text-sm transition-colors ${
                 active
-                  ? 'bg-[#eff4ff] text-[#0058be] font-semibold'
-                  : 'text-[#475569] font-medium hover:bg-[#f6f8fb] hover:text-[#091426]'
+                  ? 'bg-(--d-accent-soft) text-(--d-accent) font-semibold'
+                  : 'text-(--d-ink-3) font-medium hover:bg-(--d-muted-bg) hover:text-(--d-ink)'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -59,11 +61,11 @@ function AdminSidebarContent({ pathname, onNavigate }: { pathname: string; onNav
         })}
       </nav>
 
-      <div className="px-4 py-4 border-t border-[#eef2f6] shrink-0">
+      <div className="px-4 py-4 border-t border-(--d-line) shrink-0">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2 text-xs text-[#64748b] hover:text-[#091426] transition-colors"
+          className="flex items-center gap-2 text-xs text-(--d-muted) hover:text-(--d-ink) transition-colors"
         >
           ← Back to Marketplace
         </Link>
@@ -77,6 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { logout, isAuthenticated, authChecked, user } = useAuthStore();
   const [navOpen, setNavOpen] = useState(false);
+  useApplyColorMode();
 
   // Close the mobile nav sheet whenever the route changes
   useEffect(() => {
@@ -106,7 +109,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (isChecking || !isAuthenticated || !isAdmin) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#f8f9ff]">
+      <div className="flex h-screen items-center justify-center bg-(--d-surface-2)">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
@@ -119,7 +122,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="min-h-screen flex bg-[#f7f8fa]">
+    <div className="min-h-screen flex bg-(--d-bg)">
       {/* Dark navy sidebar — desktop only */}
       <aside className="hidden md:flex md:w-60 shrink-0">
         <AdminSidebarContent pathname={pathname} />
@@ -135,30 +138,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Content */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        <header className="h-14 bg-white border-b border-[#eef2f6] flex items-center justify-between px-4 md:px-6 shrink-0">
+        <header className="h-14 bg-(--d-surface) border-b border-(--d-line) flex items-center justify-between px-4 md:px-6 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <Button
               variant="ghost"
               size="icon-sm"
-              className="md:hidden text-[#0b1c30] shrink-0"
+              className="md:hidden text-(--d-ink) shrink-0"
               onClick={() => setNavOpen(true)}
             >
               <Menu className="h-4.5 w-4.5" />
               <span className="sr-only">Open menu</span>
             </Button>
-            <h1 className={cn('text-sm font-medium text-[#64748b] truncate')} style={{ fontFamily: 'var(--font-manrope)' }}>
+            <h1 className={cn('text-sm font-medium text-(--d-muted) truncate')} style={{ fontFamily: 'var(--font-manrope)' }}>
               Admin Dashboard
             </h1>
           </div>
+          <div className="flex items-center gap-1">
+          <ColorModeToggle />
           <Button
             variant="ghost"
             size="sm"
             onClick={handleLogout}
-            className="text-[#64748b] hover:text-red-600 hover:bg-red-50 shrink-0"
+            className="text-(--d-muted) hover:text-red-600 hover:bg-red-500/10 shrink-0"
           >
             <LogOut className="h-3.5 w-3.5 md:mr-1.5" />
             <span className="hidden md:inline">Sign out</span>
           </Button>
+          </div>
         </header>
         <main className="flex-1 p-4 md:p-6 overflow-auto">{children}</main>
       </div>

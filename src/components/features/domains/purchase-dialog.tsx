@@ -127,7 +127,7 @@ function PurchaseForm({ result, onClose, defaults }: { result: DomainSearchResul
         </DialogDescription>
       </DialogHeader>
 
-      <p className="rounded-lg bg-[#f8f9ff] px-3 py-2 text-xs text-[#64748b]">
+      <p className="rounded-lg bg-(--d-surface-2) px-3 py-2 text-xs text-(--d-muted)">
         These details are registered as the domain owner’s contact, as the rules for every domain require. Use the real details of the person or business that owns it.
       </p>
 
@@ -167,7 +167,7 @@ function PurchaseForm({ result, onClose, defaults }: { result: DomainSearchResul
         <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
           Cancel
         </Button>
-        <Button type="submit" disabled={busy} className="bg-[#0058be] text-white hover:bg-[#0058be]/90">
+        <Button type="submit" disabled={busy} className="bg-(--d-accent-strong) text-white hover:bg-(--d-accent-strong)/90">
           {busy ? <Loader2 className="animate-spin" /> : <Lock />}
           {redirecting ? 'Taking you to payment…' : purchase.isPending ? 'Starting…' : `Pay ${formatNaira(result.priceNgn)}`}
         </Button>

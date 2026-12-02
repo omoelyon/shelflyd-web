@@ -87,7 +87,7 @@ export default function AdminCategoriesPage() {
         action={
           <Button
             onClick={openCreate}
-            className="bg-[#091426] text-white hover:bg-[#091426]/90"
+            className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
           >
             <Plus className="h-4 w-4 mr-2" />
             New Category
@@ -95,7 +95,7 @@ export default function AdminCategoriesPage() {
         }
       />
 
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         {isLoading ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -110,19 +110,19 @@ export default function AdminCategoriesPage() {
             action={{ label: 'Create Category', onClick: openCreate }}
           />
         ) : (
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-(--d-line)">
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="flex items-center justify-between px-5 py-3.5 hover:bg-[#f8f9ff] transition-colors"
+                className="flex items-center justify-between px-5 py-3.5 hover:bg-(--d-surface-2) transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-[#eff4ff] flex items-center justify-center shrink-0 text-xl">
-                    {cat.icon || <Tag className="h-4 w-4 text-[#0058be]" />}
+                  <div className="h-9 w-9 rounded-xl bg-(--d-accent-soft) flex items-center justify-center shrink-0 text-xl">
+                    {cat.icon || <Tag className="h-4 w-4 text-(--d-accent)" />}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-[#091426]">{cat.name}</p>
-                    <p className="text-xs text-[#64748b]">
+                    <p className="text-sm font-semibold text-(--d-ink)">{cat.name}</p>
+                    <p className="text-xs text-(--d-muted)">
                       {cat.productCount} product{cat.productCount !== 1 ? 's' : ''}
                       {cat.description && ` · ${cat.description}`}
                     </p>
@@ -132,7 +132,7 @@ export default function AdminCategoriesPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-[#64748b] hover:text-[#091426] hover:bg-[#eff4ff]"
+                    className="h-8 w-8 p-0 text-(--d-muted) hover:text-(--d-ink) hover:bg-(--d-accent-soft)"
                     onClick={() => openEdit(cat)}
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -140,7 +140,7 @@ export default function AdminCategoriesPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-[#94a3b8] hover:text-red-500 hover:bg-red-50"
+                    className="h-8 w-8 p-0 text-(--d-faint) hover:text-red-500 hover:bg-red-50"
                     disabled={deleteMutation.isPending}
                     onClick={() => deleteMutation.mutate(cat.id)}
                   >
@@ -167,16 +167,16 @@ export default function AdminCategoriesPage() {
             className="space-y-4 mt-2"
           >
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Name *</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Name *</Label>
               <Input placeholder="e.g. Fresh Produce" {...register('name')} />
               {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Description</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Description</Label>
               <Input placeholder="Short description" {...register('description')} />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Icon (emoji)</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Icon (emoji)</Label>
               <Input placeholder="🥦" {...register('icon')} />
             </div>
             <div className="flex justify-end gap-3 pt-1">
@@ -185,7 +185,7 @@ export default function AdminCategoriesPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={saveMutation.isPending}
               >
                 {saveMutation.isPending ? 'Saving…' : editing ? 'Update' : 'Create'}

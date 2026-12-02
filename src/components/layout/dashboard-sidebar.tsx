@@ -79,7 +79,7 @@ export default function DashboardSidebar() {
   return (
     <aside
       className={cn(
-        'hidden md:flex flex-col bg-white border-r border-[#eef2f6] transition-[width] duration-300 ease-(--ease-in-out) shrink-0 relative',
+        'hidden md:flex flex-col bg-(--d-surface) border-r border-(--d-line) transition-[width] duration-300 ease-(--ease-in-out) shrink-0 relative',
         collapsed ? 'w-[60px]' : 'w-[220px]'
       )}
     >
@@ -88,20 +88,20 @@ export default function DashboardSidebar() {
       <div className={cn(
         'h-16 flex items-center gap-2.5 shrink-0 overflow-hidden relative z-10',
         collapsed ? 'justify-center px-0' : 'px-4',
-        'border-b border-[#eef2f6]'
+        'border-b border-(--d-line)'
       )}>
-        <div className="h-7 w-7 rounded-lg bg-[#091426] flex items-center justify-center shrink-0">
+        <div className="h-7 w-7 rounded-lg bg-(--d-strong) flex items-center justify-center shrink-0">
           <Store className="h-4 w-4 text-white" />
         </div>
         {!collapsed && (
           <div>
             <span
-              className="font-extrabold text-[#091426] text-[15px] tracking-tight block leading-none"
+              className="font-extrabold text-(--d-ink) text-[15px] tracking-tight block leading-none"
               style={{ fontFamily: 'var(--font-manrope)' }}
             >
               Shelflyd
             </span>
-            <span className="text-[9px] font-semibold text-[#94a3b8] uppercase tracking-widest leading-none">
+            <span className="text-[9px] font-semibold text-(--d-faint) uppercase tracking-widest leading-none">
               Dashboard
             </span>
           </div>
@@ -124,7 +124,7 @@ export default function DashboardSidebar() {
                 className={cn(
                   'group/nav relative z-10 flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-[color,background-color,transform] duration-200 ease-(--ease-out) active:scale-[0.98]',
                   collapsed ? 'mx-auto w-9 justify-center' : 'px-3',
-                  active ? 'bg-[#eff4ff] text-[#0058be] font-semibold' : 'text-[#475569] hover:bg-[#f6f8fb] hover:text-[#091426]'
+                  active ? 'bg-(--d-accent-soft) text-(--d-accent) font-semibold' : 'text-(--d-ink-3) hover:bg-(--d-muted-bg) hover:text-(--d-ink)'
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -143,16 +143,16 @@ export default function DashboardSidebar() {
 
       {/* User footer */}
       {!collapsed && (
-        <div className="px-3 pb-3 relative z-10 border-t border-[#eef2f6] pt-3">
+        <div className="px-3 pb-3 relative z-10 border-t border-(--d-line) pt-3">
           <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg cursor-default">
-            <div className="h-7 w-7 rounded-full bg-[#eff4ff] text-[#0058be] text-[11px] font-bold flex items-center justify-center shrink-0">
+            <div className="h-7 w-7 rounded-full bg-(--d-accent-soft) text-(--d-accent) text-[11px] font-bold flex items-center justify-center shrink-0">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#091426] truncate leading-none">
+              <p className="text-xs font-semibold text-(--d-ink) truncate leading-none">
                 {user ? `${user.firstName} ${user.lastName}` : 'Loading…'}
               </p>
-              <p className="text-[10px] text-[#94a3b8] leading-none mt-0.5 truncate">
+              <p className="text-[10px] text-(--d-faint) leading-none mt-0.5 truncate">
                 {user?.email ?? ''}
               </p>
             </div>
@@ -162,13 +162,13 @@ export default function DashboardSidebar() {
 
       {/* Collapse toggle */}
       <div className={cn(
-        'p-2 border-t border-[#eef2f6] shrink-0 relative z-10',
+        'p-2 border-t border-(--d-line) shrink-0 relative z-10',
         collapsed && 'flex justify-center'
       )}>
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-[#94a3b8] hover:text-[#091426] hover:bg-[#f6f8fb] rounded-lg"
+          className="h-8 w-8 text-(--d-faint) hover:text-(--d-ink) hover:bg-(--d-muted-bg) rounded-lg"
           onClick={() => setCollapsed((v) => !v)}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >

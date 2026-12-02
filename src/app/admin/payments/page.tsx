@@ -33,14 +33,14 @@ export default function AdminPaymentsPage() {
         }
       />
 
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         {/* Table header */}
-        <div className="hidden sm:grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-5 py-3 border-b border-[#f1f5f9]">
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">#</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Reference</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Gateway</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Amount</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Status</p>
+        <div className="hidden sm:grid grid-cols-[auto_1fr_auto_auto_auto] gap-4 px-5 py-3 border-b border-(--d-line)">
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">#</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Reference</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Gateway</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Amount</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Status</p>
         </div>
 
         {isLoading ? (
@@ -50,33 +50,33 @@ export default function AdminPaymentsPage() {
             ))}
           </div>
         ) : !data?.content?.length ? (
-          <div className="flex flex-col items-center justify-center py-16 text-[#64748b]">
+          <div className="flex flex-col items-center justify-center py-16 text-(--d-muted)">
             <CreditCard className="h-10 w-10 mb-3 opacity-30" />
             <p className="font-medium text-sm">No transactions yet</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#f8fafc]">
+          <div className="divide-y divide-(--d-line)">
             {data.content.map((payment) => (
               <div
                 key={payment.id}
-                className="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_auto_auto] gap-4 items-center px-5 py-3.5 hover:bg-[#f8fafc] transition-colors"
+                className="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_auto_auto] gap-4 items-center px-5 py-3.5 hover:bg-(--d-surface-2) transition-colors"
               >
-                <p className="text-[13px] font-semibold text-[#64748b] tabular-nums w-8">
+                <p className="text-[13px] font-semibold text-(--d-muted) tabular-nums w-8">
                   {payment.id}
                 </p>
                 <div>
-                  <p className="text-[13px] font-medium text-[#091426] font-mono">
+                  <p className="text-[13px] font-medium text-(--d-ink) font-mono">
                     {payment.reference}
                   </p>
-                  <p className="text-[11px] text-[#94a3b8] mt-0.5">
+                  <p className="text-[11px] text-(--d-faint) mt-0.5">
                     {payment.createdAt ? format(new Date(payment.createdAt), 'dd MMM yyyy, HH:mm') : '—'}
-                    {payment.orderId && <span className="ml-2 text-[#64748b]">· Order #{payment.orderId}</span>}
+                    {payment.orderId && <span className="ml-2 text-(--d-muted)">· Order #{payment.orderId}</span>}
                   </p>
                 </div>
-                <p className="hidden sm:block text-[12px] text-[#64748b] bg-[#f1f5f9] rounded-md px-2 py-0.5 font-medium uppercase">
+                <p className="hidden sm:block text-[12px] text-(--d-muted) bg-(--d-muted-bg) rounded-md px-2 py-0.5 font-medium uppercase">
                   {payment.paymentGateway ?? '—'}
                 </p>
-                <p className="hidden sm:block text-[13px] font-semibold text-[#091426] tabular-nums">
+                <p className="hidden sm:block text-[13px] font-semibold text-(--d-ink) tabular-nums">
                   ₦{Number(payment.amount ?? 0).toLocaleString()}
                 </p>
                 <span

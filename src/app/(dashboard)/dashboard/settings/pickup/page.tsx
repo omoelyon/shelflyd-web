@@ -63,13 +63,13 @@ export default function PickupStationsPage() {
       ) : (
         <ul className="space-y-3">
           {data.map((l) => (
-            <li key={l.id} className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-card-md">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#091426] text-white"><MapPin className="h-4 w-4" /></span>
+            <li key={l.id} className="flex items-start gap-3 rounded-2xl bg-(--d-surface) p-4 shadow-card-md">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--d-strong) text-white"><MapPin className="h-4 w-4" /></span>
               <div className="min-w-0 flex-1 text-sm">
-                <p className="font-semibold text-[#091426]">{l.name}</p>
-                <p className="text-[#64748b]">{l.address}</p>
-                {l.hours && <p className="mt-1 flex items-center gap-1 text-xs text-[#64748b]"><Clock className="h-3.5 w-3.5" /> {l.hours}</p>}
-                {l.note && <p className="mt-1 text-xs text-[#64748b]">{l.note}</p>}
+                <p className="font-semibold text-(--d-ink)">{l.name}</p>
+                <p className="text-(--d-muted)">{l.address}</p>
+                {l.hours && <p className="mt-1 flex items-center gap-1 text-xs text-(--d-muted)"><Clock className="h-3.5 w-3.5" /> {l.hours}</p>}
+                {l.note && <p className="mt-1 text-xs text-(--d-muted)">{l.note}</p>}
               </div>
               <Button variant="ghost" size="icon" aria-label={`Edit ${l.name}`} onClick={() => open(l)}><Pencil className="h-4 w-4" /></Button>
               <Button variant="ghost" size="icon" aria-label={`Remove ${l.name}`} disabled={remove.isPending}

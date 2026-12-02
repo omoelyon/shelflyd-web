@@ -55,7 +55,7 @@ export default function CancelOrderDialog({
         </DialogHeader>
 
         <div className="space-y-1.5">
-          <label htmlFor="cancel-reason" className="text-sm font-medium text-[#091426]">
+          <label htmlFor="cancel-reason" className="text-sm font-medium text-(--d-ink)">
             Reason (the buyer will see it)
           </label>
           <Textarea
@@ -66,11 +66,11 @@ export default function CancelOrderDialog({
             placeholder="e.g. Sold out of an ingredient"
             rows={3}
           />
-          <p className="text-xs text-[#64748b] text-right tabular-nums">{reason.length}/{MAX_REASON}</p>
+          <p className="text-xs text-(--d-muted) text-right tabular-nums">{reason.length}/{MAX_REASON}</p>
         </div>
 
         {courierBooked && (
-          <p className="text-xs text-[#64748b]">
+          <p className="text-xs text-(--d-muted)">
             If a courier delivery is already booked, also cancel it in your Shipbubble account.
           </p>
         )}

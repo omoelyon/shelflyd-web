@@ -19,8 +19,8 @@ export default function BankDetailsBanner() {
   if (!needed || !data || data.enabled) return null;
   return (
     <Link href="/dashboard/settings/bank-transfer"
-      className="flex items-center gap-3 rounded-2xl border border-[#c7d7f5] bg-[#eff4ff] px-4 py-3 text-sm text-[#091426] hover:bg-[#e3ecfd]">
-      <Landmark className="h-4 w-4 shrink-0 text-[#0058be]" aria-hidden="true" />
+      className="flex items-center gap-3 rounded-2xl border border-[#c7d7f5] bg-(--d-accent-soft) px-4 py-3 text-sm text-(--d-ink) hover:bg-(--d-accent-soft-2)">
+      <Landmark className="h-4 w-4 shrink-0 text-(--d-accent)" aria-hidden="true" />
       <span className="flex-1">
         <span className="font-semibold">Add your bank details to start taking orders.</span> Customers pay you directly by transfer
         and upload the receipt; you confirm each one.

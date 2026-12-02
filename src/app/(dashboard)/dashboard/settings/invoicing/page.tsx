@@ -19,7 +19,7 @@ export default function InvoicingSettingsPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <Link href="/dashboard/settings" className="inline-flex items-center gap-1.5 text-sm text-[#64748b] transition-colors hover:text-[#091426]">
+      <Link href="/dashboard/settings" className="inline-flex items-center gap-1.5 text-sm text-(--d-muted) transition-colors hover:text-(--d-ink)">
         <ArrowLeft className="h-4 w-4" />
         Settings
       </Link>
@@ -34,8 +34,8 @@ export default function InvoicingSettingsPage() {
           <Skeleton className="h-[420px] rounded-2xl" />
         </div>
       ) : error || !data ? (
-        <div role="alert" className="rounded-2xl bg-white p-8 text-center shadow-card-md">
-          <p className="text-sm text-[#091426]">{getApiError(error, 'We could not load your invoicing details.')}</p>
+        <div role="alert" className="rounded-2xl bg-(--d-surface) p-8 text-center shadow-card-md">
+          <p className="text-sm text-(--d-ink)">{getApiError(error, 'We could not load your invoicing details.')}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
             Try again
           </Button>

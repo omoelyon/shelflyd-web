@@ -55,33 +55,33 @@ export default function DashboardPaymentsPage() {
           {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
         </div>
       ) : !data?.content?.length ? (
-        <div className="rounded-2xl border border-[#eef2f6] bg-white">
+        <div className="rounded-2xl border border-(--d-line) bg-(--d-surface)">
           <EmptyState icon={CreditCard} title="No payments yet" subtitle="Payments show here once customers check out." />
         </div>
       ) : (
-        <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+        <ul className="divide-y divide-(--d-line) overflow-hidden rounded-2xl border border-(--d-line) bg-(--d-surface)">
           {data.content.map((payment) => (
             <li key={payment.id} className="flex items-center gap-4 px-4 py-3 sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-[#091426]">
+                <p className="truncate text-sm font-medium text-(--d-ink)">
                   {payment.orderId ? (
                     <Link href={`/dashboard/orders/${payment.orderId}`} className="hover:underline">Order #{payment.orderId}</Link>
                   ) : (
-                    <span className="text-[#64748b]">No order</span>
+                    <span className="text-(--d-muted)">No order</span>
                   )}
-                  <span className="font-normal text-[#94a3b8]"> · {payment.paymentGateway === 'transfer' ? 'Bank transfer' : 'Online'}</span>
+                  <span className="font-normal text-(--d-faint)"> · {payment.paymentGateway === 'transfer' ? 'Bank transfer' : 'Online'}</span>
                 </p>
-                <p className="truncate text-xs text-[#94a3b8]">
+                <p className="truncate text-xs text-(--d-faint)">
                   {payment.createdAt ? format(new Date(payment.createdAt.replace(' ', 'T')), 'd MMM yyyy, HH:mm') : '—'}
                   {' · '}<span className="font-mono">{payment.reference}</span>
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-sm font-semibold tabular-nums text-[#091426]" title="Amount the customer paid">
+                <p className="text-sm font-semibold tabular-nums text-(--d-ink)" title="Amount the customer paid">
                   {payment.currency === 'NGN' ? '₦' : `${payment.currency} `}{payment.amount.toLocaleString()}
                 </p>
                 {payment.status === 'paid' && payment.sellerShare != null && payment.sellerShare !== payment.amount && (
-                  <p className="text-xs text-[#64748b]">You get ₦{payment.sellerShare.toLocaleString()}</p>
+                  <p className="text-xs text-(--d-muted)">You get ₦{payment.sellerShare.toLocaleString()}</p>
                 )}
               </div>
               <div className="flex w-28 shrink-0 items-center justify-end gap-1">

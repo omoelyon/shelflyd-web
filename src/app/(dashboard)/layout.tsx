@@ -8,6 +8,7 @@ import DashboardHeader from '@/components/layout/dashboard-header';
 import SiteNotice from '@/components/layout/site-notice';
 import { useMyBusiness } from '@/hooks/use-my-business';
 import { Loader2 } from 'lucide-react';
+import { useApplyColorMode } from '@/lib/color-mode';
 
 const BARE_PATHS = ['/dashboard/login', '/dashboard/register-business'];
 /** Long forms with their own sticky Cancel / Save bar: on phones the tab bar is hidden there so the two never stack. */
@@ -17,6 +18,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
   const { hasBusiness, isChecking } = useMyBusiness();
+  useApplyColorMode();
 
   const isBarePath = BARE_PATHS.includes(pathname);
   const isFocusPath = FOCUS_PATHS.includes(pathname);
@@ -35,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // never sees this chrome, only their own /account area.
   if (isChecking || !hasBusiness) {
     return (
-      <div className="flex h-screen items-center justify-center bg-surface-low">
+      <div className="flex h-screen items-center justify-center bg-(--d-bg)">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
@@ -47,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <SiteNotice />
         <DashboardHeader />
-        <main className={`flex-1 overflow-y-auto bg-[#f7f8fa] md:pb-0 ${isFocusPath ? 'pb-0' : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'}`}>
+        <main className={`flex-1 overflow-y-auto bg-(--d-bg) md:pb-0 ${isFocusPath ? 'pb-0' : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'}`}>
           <div className="dash-page max-w-7xl mx-auto p-4 md:p-6">{children}</div>
         </main>
       </div>

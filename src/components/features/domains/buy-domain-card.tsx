@@ -71,7 +71,7 @@ export default function BuyDomainCard({ canManage, purchasingEnabled }: { canMan
               disabled={!canManage}
               maxLength={63}
             />
-            <Button type="submit" disabled={!canManage || !query.trim() || search.isPending} className="shrink-0 bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button type="submit" disabled={!canManage || !query.trim() || search.isPending} className="shrink-0 bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               {search.isPending ? <Loader2 className="animate-spin" /> : <Search />}
               Search
             </Button>
@@ -81,26 +81,26 @@ export default function BuyDomainCard({ canManage, purchasingEnabled }: { canMan
         {results && (
           <div aria-live="polite">
             {results.length === 0 ? (
-              <p className="text-sm text-[#64748b]">No results for “{searched}”. Try a different name.</p>
+              <p className="text-sm text-(--d-muted)">No results for “{searched}”. Try a different name.</p>
             ) : (
               <>
               {!purchasingEnabled && results.some((r) => r.available) && (
-                <p role="note" className="mb-2 rounded-lg bg-[#f8f9ff] px-3 py-2 text-xs text-[#64748b]">
+                <p role="note" className="mb-2 rounded-lg bg-(--d-surface-2) px-3 py-2 text-xs text-(--d-muted)">
                   Buying domains isn’t available yet. You can still see which names are free and what they cost, or connect a domain you already own.
                 </p>
               )}
-              <ul className="divide-y divide-[rgba(9,20,38,0.08)] rounded-xl border border-[rgba(9,20,38,0.1)]">
+              <ul className="divide-y divide-[rgba(9,20,38,0.08)] rounded-xl border border-(--d-line-strong)">
                 {results.map((r, i) => (
                   <li key={r.domain} className="sf-rise flex items-center gap-3 px-3 py-2.5" style={{ ['--sf-i' as string]: i }}>
-                    <Globe className="h-4 w-4 shrink-0 text-[#94a3b8]" aria-hidden="true" />
+                    <Globe className="h-4 w-4 shrink-0 text-(--d-faint)" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
-                      <p className="break-all text-sm font-medium text-[#091426]">{r.domain}</p>
+                      <p className="break-all text-sm font-medium text-(--d-ink)">{r.domain}</p>
                       {r.available ? (
-                        <p className="text-xs text-[#64748b]">
+                        <p className="text-xs text-(--d-muted)">
                           {formatNaira(r.priceNgn)} {r.years === 1 ? 'a year' : `for ${r.years} years`}
                         </p>
                       ) : (
-                        <p className="text-xs text-[#94a3b8]">Already taken</p>
+                        <p className="text-xs text-(--d-faint)">Already taken</p>
                       )}
                     </div>
                     {r.available ? (
@@ -112,12 +112,12 @@ export default function BuyDomainCard({ canManage, purchasingEnabled }: { canMan
                         onClick={() => {
                           if (purchasingEnabled) setBuying(r);
                         }}
-                        className="shrink-0 bg-[#0058be] text-white hover:bg-[#0058be]/90"
+                        className="shrink-0 bg-(--d-accent-strong) text-white hover:bg-(--d-accent-strong)/90"
                       >
                         Buy
                       </Button>
                     ) : (
-                      <span className="shrink-0 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-xs font-medium text-[#64748b]">Taken</span>
+                      <span className="shrink-0 rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-xs font-medium text-(--d-muted)">Taken</span>
                     )}
                   </li>
                 ))}

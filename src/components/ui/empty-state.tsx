@@ -46,15 +46,15 @@ export default function EmptyState({
       )}
     >
       {Icon && (
-        <div className="h-14 w-14 rounded-2xl bg-[#eff4ff] flex items-center justify-center mx-auto">
-          <Icon className="h-7 w-7 text-[#0058be]" />
+        <div className="h-14 w-14 rounded-2xl bg-(--d-accent-soft) flex items-center justify-center mx-auto">
+          <Icon className="h-7 w-7 text-(--d-accent)" />
         </div>
       )}
 
       <div className="space-y-1">
-        <p className="font-semibold text-[#091426]">{title}</p>
+        <p className="font-semibold text-(--d-ink)">{title}</p>
         {subtitle && (
-          <p className="text-sm text-[#64748b] max-w-xs mx-auto leading-relaxed">
+          <p className="text-sm text-(--d-muted) max-w-xs mx-auto leading-relaxed">
             {subtitle}
           </p>
         )}

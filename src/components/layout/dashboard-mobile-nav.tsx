@@ -46,7 +46,7 @@ export default function DashboardMobileNav() {
         {activeIndex >= 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-2 left-1 rounded-xl bg-[#091426] shadow-sm transition-transform duration-300 ease-(--ease-out)"
+            className="pointer-events-none absolute inset-y-2 left-1 rounded-xl bg-(--d-strong) shadow-sm transition-transform duration-300 ease-(--ease-out)"
             style={{ width: `calc((100% - 0.5rem) / ${items.length})`, transform: `translateX(${activeIndex * 100}%)` }}
           />
         )}
@@ -59,7 +59,7 @@ export default function DashboardMobileNav() {
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl transition-colors duration-300 ease-(--ease-out) active:scale-95',
-                active ? 'text-white' : 'text-[#64748b] hover:text-[#091426]'
+                active ? 'text-white' : 'text-(--d-muted) hover:text-(--d-ink)'
               )}
             >
               <Icon className={cn('h-5 w-5 transition-transform duration-300 ease-(--ease-spring)', active && '-translate-y-0.5 scale-110')} />

@@ -67,7 +67,7 @@ export default function AdminBusinessesPage() {
               {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16" />)}
             </div>
           ) : (
-            <div className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+            <div className="divide-y divide-(--d-line) overflow-hidden rounded-2xl border border-(--d-line) bg-(--d-surface)">
               {businesses?.map((business) => (
                 <div
                   key={business.id}
@@ -136,7 +136,7 @@ function SetupProgress({ setup }: { setup: BusinessSetup | undefined }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
       <div
-        className="h-1.5 w-20 overflow-hidden rounded-full bg-[#eef2f7]"
+        className="h-1.5 w-20 overflow-hidden rounded-full bg-(--d-muted-bg)"
         role="progressbar"
         aria-valuenow={setup.completed}
         aria-valuemin={0}
@@ -145,7 +145,7 @@ function SetupProgress({ setup }: { setup: BusinessSetup | undefined }) {
       >
         <div className={setup.readyToSell ? 'h-full bg-emerald-500' : 'h-full bg-amber-500'} style={{ width: `${percent}%` }} />
       </div>
-      <span className="text-[11px] font-medium tabular-nums text-[#64748b]">
+      <span className="text-[11px] font-medium tabular-nums text-(--d-muted)">
         Setup {setup.completed}/{setup.total}
       </span>
       {missing.length === 0 ? (
@@ -157,7 +157,7 @@ function SetupProgress({ setup }: { setup: BusinessSetup | undefined }) {
             className={
               s.required
                 ? 'rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800'
-                : 'rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b]'
+                : 'rounded bg-(--d-muted-bg) px-1.5 py-0.5 text-[10px] font-medium text-(--d-muted)'
             }
           >
             {MISSING[s.key]}

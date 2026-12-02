@@ -24,7 +24,7 @@ export default function PeriodPicker({ value, onChange, idPrefix = 'period', cla
 
   return (
     <div className={cn('space-y-3', className)}>
-      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#f8f9ff] p-1 w-fit max-w-full" role="group" aria-label="Period">
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-(--d-surface-2) p-1 w-fit max-w-full" role="group" aria-label="Period">
         {PERIOD_OPTIONS.map(({ key, label }) => (
           <button
             key={key}
@@ -33,7 +33,7 @@ export default function PeriodPicker({ value, onChange, idPrefix = 'period', cla
             onClick={() => choose(key)}
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all',
-              value.key === key ? 'bg-[#091426] text-white shadow-sm' : 'text-[#64748b] hover:text-[#091426]',
+              value.key === key ? 'bg-(--d-strong) text-white shadow-sm' : 'text-(--d-muted) hover:text-(--d-ink)',
             )}
           >
             {label}
@@ -44,7 +44,7 @@ export default function PeriodPicker({ value, onChange, idPrefix = 'period', cla
       {value.key === 'custom' && (
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-from`} className="text-xs text-[#64748b]">
+            <Label htmlFor={`${idPrefix}-from`} className="text-xs text-(--d-muted)">
               From
             </Label>
             <Input
@@ -57,7 +57,7 @@ export default function PeriodPicker({ value, onChange, idPrefix = 'period', cla
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`${idPrefix}-to`} className="text-xs text-[#64748b]">
+            <Label htmlFor={`${idPrefix}-to`} className="text-xs text-(--d-muted)">
               To
             </Label>
             <Input

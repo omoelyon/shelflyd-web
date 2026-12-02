@@ -126,7 +126,7 @@ function ExpenseForm({ expense, defaultCategory, onClose }: FormProps) {
         <Button type="button" variant="outline" onClick={onClose} disabled={save.isPending}>
           Cancel
         </Button>
-        <Button type="submit" className="bg-[#091426] text-white hover:bg-[#091426]/90" disabled={save.isPending}>
+        <Button type="submit" className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90" disabled={save.isPending}>
           {save.isPending ? 'Saving…' : expense ? 'Save changes' : 'Add expense'}
         </Button>
       </DialogFooter>

@@ -22,29 +22,29 @@ interface SetSummaryCardProps {
 export function SetSummaryCard({ name, sets, contents, perSetPrice, total, tone = 'customer' }: SetSummaryCardProps) {
   const seller = tone === 'seller';
   return (
-    <div className={cn('rounded-lg border p-3 min-w-0', seller ? 'border-[#e2e8f0] bg-[#f8f9ff]' : 'bg-muted/30')}>
+    <div className={cn('rounded-lg border p-3 min-w-0', seller ? 'border-(--d-line-strong) bg-(--d-surface-2)' : 'bg-muted/30')}>
       <div className="flex items-center justify-between gap-2">
-        <p className={cn('flex items-center gap-1.5 min-w-0 text-sm font-medium', seller && 'text-[#091426]')}>
-          <Layers className={cn('h-4 w-4 shrink-0', seller ? 'text-[#0058be]' : 'text-primary')} aria-hidden="true" />
+        <p className={cn('flex items-center gap-1.5 min-w-0 text-sm font-medium', seller && 'text-(--d-ink)')}>
+          <Layers className={cn('h-4 w-4 shrink-0', seller ? 'text-(--d-accent)' : 'text-primary')} aria-hidden="true" />
           <span className="truncate">{name}</span>
         </p>
         <span
           className={cn(
             'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-            seller ? 'bg-[#eff4ff] text-[#0058be]' : 'bg-primary/10 text-primary',
+            seller ? 'bg-(--d-accent-soft) text-(--d-accent)' : 'bg-primary/10 text-primary',
           )}
         >
           {sets} {sets === 1 ? 'set' : 'sets'}
         </span>
       </div>
-      <p className={cn('mt-1 text-xs break-words', seller ? 'text-[#64748b]' : 'text-muted-foreground')}>
+      <p className={cn('mt-1 text-xs break-words', seller ? 'text-(--d-muted)' : 'text-muted-foreground')}>
         Each set: {contents.join(' + ')}
       </p>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className={cn('text-xs tabular-nums', seller ? 'text-[#64748b]' : 'text-muted-foreground')}>
+        <span className={cn('text-xs tabular-nums', seller ? 'text-(--d-muted)' : 'text-muted-foreground')}>
           {naira(perSetPrice)} per set × {sets}
         </span>
-        <span className={cn('text-sm font-semibold tabular-nums', seller ? 'text-[#091426]' : 'text-primary')}>
+        <span className={cn('text-sm font-semibold tabular-nums', seller ? 'text-(--d-ink)' : 'text-primary')}>
           {naira(total)}
         </span>
       </div>
@@ -124,18 +124,18 @@ export function PackingList({ items }: { items: OrderItem[] }) {
   if (!items.some((i) => i.groupId != null)) return null;
   const list = packingList(items);
   return (
-    <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-      <div className="flex items-center gap-2 px-5 py-4 border-b border-[#f1f5f9]">
-        <ClipboardList className="h-4 w-4 text-[#64748b]" aria-hidden="true" />
-        <h2 className="font-semibold text-sm text-[#091426] font-heading">To prepare</h2>
+    <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
+      <div className="flex items-center gap-2 px-5 py-4 border-b border-(--d-line)">
+        <ClipboardList className="h-4 w-4 text-(--d-muted)" aria-hidden="true" />
+        <h2 className="font-semibold text-sm text-(--d-ink) font-heading">To prepare</h2>
       </div>
-      <ul className="divide-y divide-[#f1f5f9]">
+      <ul className="divide-y divide-(--d-line)">
         {list.map((p) => (
           <li key={`${p.name}-${p.unit}`} className="flex items-center gap-3 px-5 py-2.5 text-sm">
-            <span className="h-4 w-4 shrink-0 rounded border border-[#cbd5e1]" aria-hidden="true" />
-            <span className="font-semibold tabular-nums text-[#091426]">{qty(p.quantity)}×</span>
-            <span className="min-w-0 flex-1 truncate text-[#091426]">{p.name}</span>
-            {p.unit && <span className="shrink-0 text-xs text-[#64748b]">{p.unit}</span>}
+            <span className="h-4 w-4 shrink-0 rounded border border-(--d-line-strong)" aria-hidden="true" />
+            <span className="font-semibold tabular-nums text-(--d-ink)">{qty(p.quantity)}×</span>
+            <span className="min-w-0 flex-1 truncate text-(--d-ink)">{p.name}</span>
+            {p.unit && <span className="shrink-0 text-xs text-(--d-muted)">{p.unit}</span>}
           </li>
         ))}
       </ul>

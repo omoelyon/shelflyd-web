@@ -172,7 +172,7 @@ export default function PayoutAccountPage() {
                   </Button>
                   <Button
                     type="button"
-                    className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                    className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                     disabled={!accountReady || !resolvedName || saveMutation.isPending}
                     onClick={() => saveMutation.mutate()}
                   >

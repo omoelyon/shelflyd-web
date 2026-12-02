@@ -39,13 +39,13 @@ export default function DomainLiveCard({ domain, canManage, automaticHttps }: { 
         <CardTitle className="break-all text-xl">
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:underline">
             {domain.hostname}
-            <ExternalLink className="h-4 w-4 shrink-0 text-[#64748b]" aria-hidden="true" />
+            <ExternalLink className="h-4 w-4 shrink-0 text-(--d-muted)" aria-hidden="true" />
           </a>
         </CardTitle>
         <CardDescription>Shoppers who open this address land on your store. Links you share will use it.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="space-y-2 text-sm text-[#091426]">
+        <ul className="space-y-2 text-sm text-(--d-ink)">
           {automaticHttps && (
             <li className="flex items-center gap-2">
               <Lock className="h-4 w-4 text-emerald-600" aria-hidden="true" />
@@ -53,10 +53,10 @@ export default function DomainLiveCard({ domain, canManage, automaticHttps }: { 
             </li>
           )}
           {domain.source === 'PURCHASED' && domain.expiresAt && (
-            <li className="text-[#64748b]">Registered through Shelflyd until {format(new Date(domain.expiresAt), 'd MMMM yyyy')}.</li>
+            <li className="text-(--d-muted)">Registered through Shelflyd until {format(new Date(domain.expiresAt), 'd MMMM yyyy')}.</li>
           )}
           {domain.source === 'CONNECTED' && (
-            <li className="text-[#64748b]">This domain stays with you. Keep your DNS records in place so the store keeps loading.</li>
+            <li className="text-(--d-muted)">This domain stays with you. Keep your DNS records in place so the store keeps loading.</li>
           )}
         </ul>
 
@@ -67,7 +67,7 @@ export default function DomainLiveCard({ domain, canManage, automaticHttps }: { 
           </Button>
         )}
         {domain.source === 'PURCHASED' && (
-          <p className="text-xs text-[#64748b]">This domain was bought through Shelflyd. To change or move it, contact support.</p>
+          <p className="text-xs text-(--d-muted)">This domain was bought through Shelflyd. To change or move it, contact support.</p>
         )}
       </CardContent>
 

@@ -35,7 +35,7 @@ export default function AssistantSettingsCard() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#0058be]" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 text-(--d-accent)" aria-hidden="true" />
             Shopping assistant
           </CardTitle>
           <CardDescription>
@@ -44,10 +44,10 @@ export default function AssistantSettingsCard() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-[rgba(9,20,38,0.1)] bg-[#f8f9ff] p-4">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-(--d-line-strong) bg-(--d-surface-2) p-4">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[#091426]">Show the assistant on my store</p>
-              <p className="text-xs text-[#64748b]">Shoppers see an “Ask” button in the corner of your store.</p>
+              <p className="text-sm font-medium text-(--d-ink)">Show the assistant on my store</p>
+              <p className="text-xs text-(--d-muted)">Shoppers see an “Ask” button in the corner of your store.</p>
             </div>
             <Switch
               checked={data.enabled}
@@ -57,14 +57,14 @@ export default function AssistantSettingsCard() {
             />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-[#64748b]">
-              AI credit <span className="ml-1 font-semibold tabular-nums text-[#091426]">{formatMoney(data.balance)}</span>
+            <span className="text-(--d-muted)">
+              AI credit <span className="ml-1 font-semibold tabular-nums text-(--d-ink)">{formatMoney(data.balance)}</span>
             </span>
-            <Link href="/dashboard/settings/ai" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0058be] hover:underline">
+            <Link href="/dashboard/settings/ai" className="inline-flex items-center gap-1 text-xs font-semibold text-(--d-accent) hover:underline">
               {outOfCredit ? 'Buy credit' : 'Usage and credit'} <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
-          <p className={outOfCredit ? 'text-xs font-medium text-amber-700' : 'text-xs text-[#64748b]'}>
+          <p className={outOfCredit ? 'text-xs font-medium text-amber-700' : 'text-xs text-(--d-muted)'}>
             {outOfCredit
               ? 'You have no AI credit, so the assistant is off for now. Buy credit to switch it on; your store works as usual meanwhile.'
               : 'AI is billed separately from your Shelflyd plan. Each reply uses a little credit; when it runs out, the assistant pauses and your store works as usual.'}

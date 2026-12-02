@@ -30,18 +30,18 @@ interface HistoryTabProps {
 function Cause({ movement }: { movement: StockMovement }) {
   return (
     <>
-      {movement.reason && <span className="text-[#475569]">{movement.reason}</span>}
+      {movement.reason && <span className="text-(--d-ink-3)">{movement.reason}</span>}
       {movement.orderId != null && (
-        <Link href={`/dashboard/orders/${movement.orderId}`} className="font-medium text-[#0058be] hover:underline">
+        <Link href={`/dashboard/orders/${movement.orderId}`} className="font-medium text-(--d-accent) hover:underline">
           {movement.reason ? ' · ' : ''}Order #{movement.orderId}
         </Link>
       )}
-      {!movement.reason && movement.orderId == null && <span className="text-[#94a3b8]">—</span>}
+      {!movement.reason && movement.orderId == null && <span className="text-(--d-faint)">—</span>}
     </>
   );
 }
 
-const changeColour = (n: number) => (n > 0 ? 'text-emerald-600' : n < 0 ? 'text-red-600' : 'text-[#475569]');
+const changeColour = (n: number) => (n > 0 ? 'text-emerald-600' : n < 0 ? 'text-red-600' : 'text-(--d-ink-3)');
 
 /** Every change to the stock, newest first: the stock card an accountant asks for. */
 export default function HistoryTab({ products, productId, onProductChange }: HistoryTabProps) {
@@ -62,9 +62,9 @@ export default function HistoryTab({ products, productId, onProductChange }: His
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-2xl bg-white p-4 shadow-card-md sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-2xl bg-(--d-surface) p-4 shadow-card-md sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold uppercase tracking-[0.08em] text-[#64748b]">Product</Label>
+          <Label className="text-xs font-semibold uppercase tracking-[0.08em] text-(--d-muted)">Product</Label>
           <Select
             value={productId != null ? String(productId) : ALL}
             onValueChange={(v) => {
@@ -86,7 +86,7 @@ export default function HistoryTab({ products, productId, onProductChange }: His
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold uppercase tracking-[0.08em] text-[#64748b]">What happened</Label>
+          <Label className="text-xs font-semibold uppercase tracking-[0.08em] text-(--d-muted)">What happened</Label>
           <Select
             value={type ?? ALL}
             onValueChange={(v) => {
@@ -108,11 +108,11 @@ export default function HistoryTab({ products, productId, onProductChange }: His
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="history-from" className="text-xs font-semibold uppercase tracking-[0.08em] text-[#64748b]">From</Label>
+          <Label htmlFor="history-from" className="text-xs font-semibold uppercase tracking-[0.08em] text-(--d-muted)">From</Label>
           <Input id="history-from" type="date" value={from} max={to || undefined} onChange={(e) => { setPage(0); setFrom(e.target.value); }} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="history-to" className="text-xs font-semibold uppercase tracking-[0.08em] text-[#64748b]">To</Label>
+          <Label htmlFor="history-to" className="text-xs font-semibold uppercase tracking-[0.08em] text-(--d-muted)">To</Label>
           <Input id="history-to" type="date" value={to} min={from || undefined} onChange={(e) => { setPage(0); setTo(e.target.value); }} />
         </div>
         {rangeInvalid && <p className="text-xs text-destructive sm:col-span-2 lg:col-span-4">The start date is after the end date.</p>}
@@ -125,14 +125,14 @@ export default function HistoryTab({ products, productId, onProductChange }: His
           ))}
         </div>
       ) : isError || !data ? (
-        <div className="rounded-2xl bg-white p-10 text-center shadow-card-md">
-          <p className="text-sm text-[#64748b]">We couldn’t load the stock history.</p>
-          <button type="button" onClick={() => refetch()} className="mt-2 text-sm font-semibold text-[#0058be] hover:underline">
+        <div className="rounded-2xl bg-(--d-surface) p-10 text-center shadow-card-md">
+          <p className="text-sm text-(--d-muted)">We couldn’t load the stock history.</p>
+          <button type="button" onClick={() => refetch()} className="mt-2 text-sm font-semibold text-(--d-accent) hover:underline">
             Try again
           </button>
         </div>
       ) : data.content.length === 0 ? (
-        <div className="rounded-2xl bg-white shadow-card-md">
+        <div className="rounded-2xl bg-(--d-surface) shadow-card-md">
           <EmptyState
             icon={History}
             title={filtered ? 'No changes match these filters' : 'No stock changes yet'}
@@ -141,12 +141,12 @@ export default function HistoryTab({ products, productId, onProductChange }: His
         </div>
       ) : (
         <div className={cn('space-y-3 transition-opacity', isFetching && 'opacity-70')}>
-          <p className="text-xs text-[#64748b]">
+          <p className="text-xs text-(--d-muted)">
             {data.totalElements.toLocaleString()} {data.totalElements === 1 ? 'change' : 'changes'}
-            {productId != null && <> for <span className="font-medium text-[#091426]">{productName}</span></>}
+            {productId != null && <> for <span className="font-medium text-(--d-ink)">{productName}</span></>}
           </p>
 
-          <div className="hidden overflow-hidden rounded-2xl bg-white shadow-card-md md:block">
+          <div className="hidden overflow-hidden rounded-2xl bg-(--d-surface) shadow-card-md md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -162,12 +162,12 @@ export default function HistoryTab({ products, productId, onProductChange }: His
               <TableBody>
                 {data.content.map((m) => (
                   <TableRow key={m.id}>
-                    <TableCell className="pl-4 text-xs text-[#475569] whitespace-nowrap">{formatWhen(m.createdAt)}</TableCell>
-                    <TableCell className="max-w-48 truncate text-sm font-medium text-[#091426]">{m.productName}</TableCell>
+                    <TableCell className="pl-4 text-xs text-(--d-ink-3) whitespace-nowrap">{formatWhen(m.createdAt)}</TableCell>
+                    <TableCell className="max-w-48 truncate text-sm font-medium text-(--d-ink)">{m.productName}</TableCell>
                     <TableCell><MovementTypeChip type={m.type} /></TableCell>
                     <TableCell className={cn('text-right text-sm font-semibold tabular-nums', changeColour(m.quantity))}>{formatSigned(m.quantity)}</TableCell>
-                    <TableCell className="text-right text-sm tabular-nums text-[#091426]">{formatQty(m.balanceAfter)}</TableCell>
-                    <TableCell className="text-right text-sm tabular-nums text-[#475569]">{formatNaira(m.unitCost)}</TableCell>
+                    <TableCell className="text-right text-sm tabular-nums text-(--d-ink)">{formatQty(m.balanceAfter)}</TableCell>
+                    <TableCell className="text-right text-sm tabular-nums text-(--d-ink-3)">{formatNaira(m.unitCost)}</TableCell>
                     <TableCell className="max-w-64 truncate pr-4 text-xs"><Cause movement={m} /></TableCell>
                   </TableRow>
                 ))}
@@ -177,18 +177,18 @@ export default function HistoryTab({ products, productId, onProductChange }: His
 
           <ul className="space-y-2 md:hidden">
             {data.content.map((m) => (
-              <li key={m.id} className="rounded-2xl bg-white p-4 shadow-card-md">
+              <li key={m.id} className="rounded-2xl bg-(--d-surface) p-4 shadow-card-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#091426]">{m.productName}</p>
-                    <p className="mt-0.5 text-xs text-[#64748b]">{formatWhen(m.createdAt)}</p>
+                    <p className="truncate text-sm font-semibold text-(--d-ink)">{m.productName}</p>
+                    <p className="mt-0.5 text-xs text-(--d-muted)">{formatWhen(m.createdAt)}</p>
                   </div>
                   <p className={cn('shrink-0 text-lg font-bold tabular-nums font-heading', changeColour(m.quantity))}>{formatSigned(m.quantity)}</p>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                   <MovementTypeChip type={m.type} />
-                  <span className="text-[#64748b]">Stock after: <span className="font-medium tabular-nums text-[#091426]">{formatQty(m.balanceAfter)}</span></span>
-                  {m.unitCost != null && <span className="text-[#64748b]">Cost each: <span className="font-medium tabular-nums text-[#091426]">{formatNaira(m.unitCost)}</span></span>}
+                  <span className="text-(--d-muted)">Stock after: <span className="font-medium tabular-nums text-(--d-ink)">{formatQty(m.balanceAfter)}</span></span>
+                  {m.unitCost != null && <span className="text-(--d-muted)">Cost each: <span className="font-medium tabular-nums text-(--d-ink)">{formatNaira(m.unitCost)}</span></span>}
                 </div>
                 {(m.reason || m.orderId != null) && (
                   <p className="mt-2 text-xs"><Cause movement={m} /></p>

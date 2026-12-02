@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { COLOR_MODE_SCRIPT } from '@/lib/color-mode-script';
 import { Manrope, Inter, Fraunces, Cormorant_Garamond, Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 import Providers from '@/components/providers';
@@ -91,7 +92,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${manrope.variable} ${fraunces.variable} ${cormorant.variable} ${bricolage.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${manrope.variable} ${fraunces.variable} ${cormorant.variable} ${bricolage.variable}`}>
+      <head>
+        {/* Static, no user data: applies the dashboard's dark mode before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: COLOR_MODE_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <PWARegister />
         <Providers>{children}</Providers>

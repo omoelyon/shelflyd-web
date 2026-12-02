@@ -26,13 +26,13 @@ export default function AdminOrdersPage() {
         subtitle={`${data?.totalElements ?? 0} total orders across all businesses`}
       />
 
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         {/* Table header */}
-        <div className="hidden sm:grid grid-cols-[auto_1fr_auto_auto] gap-4 px-5 py-3 border-b border-[#f1f5f9]">
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">#</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Info</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Type</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Status</p>
+        <div className="hidden sm:grid grid-cols-[auto_1fr_auto_auto] gap-4 px-5 py-3 border-b border-(--d-line)">
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">#</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Info</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Type</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Status</p>
         </div>
 
         {isLoading ? (
@@ -48,26 +48,26 @@ export default function AdminOrdersPage() {
             subtitle="Orders across all businesses will appear here."
           />
         ) : (
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-(--d-line)">
             {data.content.map((order) => (
               <div
                 key={order.id}
-                className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#f8f9ff] transition-colors"
+                className="flex items-center gap-4 px-5 py-3.5 hover:bg-(--d-surface-2) transition-colors"
               >
-                <p className="text-xs font-mono text-[#94a3b8] w-10 shrink-0">#{order.id}</p>
+                <p className="text-xs font-mono text-(--d-faint) w-10 shrink-0">#{order.id}</p>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[#091426]">
+                  <p className="text-sm font-semibold text-(--d-ink)">
                     Business #{order.businessId}
                   </p>
-                  <p className="text-xs text-[#64748b]">
+                  <p className="text-xs text-(--d-muted)">
                     {order.createdAt
                       ? format(new Date(order.createdAt.replace(' ', 'T')), 'dd MMM yyyy, HH:mm')
                       : '—'}
                   </p>
                 </div>
 
-                <span className="hidden sm:inline text-xs text-[#64748b] shrink-0">
+                <span className="hidden sm:inline text-xs text-(--d-muted) shrink-0">
                   {order.orderType}
                 </span>
 

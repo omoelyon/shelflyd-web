@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useState, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { businessesApi } from '@/lib/api/businesses';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -41,8 +42,18 @@ function summaryLine(order: Order): string {
 }
 
 export default function DashboardOrdersPage() {
+  return (
+    <Suspense>
+      <OrdersContent />
+    </Suspense>
+  );
+}
+
+function OrdersContent() {
   const [page, setPage] = useState(0);
-  const [filter, setFilter] = useState<Filter>('OPEN');
+  // ?status=PROCESSING etc. (the Overview's order stages link here) opens on that tab.
+  const wanted = useSearchParams().get('status');
+  const [filter, setFilter] = useState<Filter>(FILTERS.some((f) => f.value === wanted) ? (wanted as Filter) : 'OPEN');
 
   const { data, isLoading } = useQuery({
     queryKey: ['business-orders', 'list', filter, page],
@@ -69,7 +80,7 @@ export default function DashboardOrdersPage() {
       <TransfersBanner />
       <BankDetailsBanner />
 
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show orders">
           {FILTERS.map((f) => (
             <button
@@ -79,7 +90,7 @@ export default function DashboardOrdersPage() {
               aria-pressed={filter === f.value}
               className={cn(
                 'shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                filter === f.value ? 'bg-[#091426] text-white' : 'bg-[#f1f5f9] text-[#334155] hover:bg-[#e2e8f0]',
+                filter === f.value ? 'bg-(--d-strong) text-white' : 'bg-(--d-muted-bg) text-(--d-ink-2) hover:bg-(--d-line-strong)',
               )}
             >
               {f.label}
@@ -100,7 +111,7 @@ export default function DashboardOrdersPage() {
             ) : filter === 'ALL' ? (
               <EmptyState icon={ShoppingBag} title="No orders yet" subtitle="Orders will appear here once customers check out." />
             ) : (
-              <p className="py-8 text-center text-sm text-[#64748b]">No {FILTERS.find((f) => f.value === filter)?.label.toLowerCase()} orders.</p>
+              <p className="py-8 text-center text-sm text-(--d-muted)">No {FILTERS.find((f) => f.value === filter)?.label.toLowerCase()} orders.</p>
             )
           ) : (
             <ul className="space-y-2">
@@ -109,21 +120,21 @@ export default function DashboardOrdersPage() {
                   {/* The whole row opens the order: a big tap target on phones. */}
                   <Link
                     href={`/dashboard/orders/${order.id}`}
-                    className="group flex items-center justify-between gap-3 rounded-xl bg-[#f8f9ff] p-4 transition-colors hover:bg-[#eff4ff] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#0058be]/40"
+                    className="group flex items-center justify-between gap-3 rounded-xl bg-(--d-surface-2) p-4 transition-colors hover:bg-(--d-accent-soft) focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-(--d-accent)/40"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="truncate text-sm font-semibold text-[#091426]">
+                      <p className="truncate text-sm font-semibold text-(--d-ink)">
                         Order #{order.id}
-                        {order.buyerName && <span className="font-normal text-[#334155]"> · {order.buyerName}</span>}
+                        {order.buyerName && <span className="font-normal text-(--d-ink-2)"> · {order.buyerName}</span>}
                       </p>
-                      <p className="text-xs leading-snug text-[#64748b] sm:truncate">{summaryLine(order)}</p>
+                      <p className="text-xs leading-snug text-(--d-muted) sm:truncate">{summaryLine(order)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {order.stockShortfall && order.status === 'PROCESSING' && (
                         <span className="hidden rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800 sm:inline">Stock short</span>
                       )}
                       <SellerStatusBadge order={order} />
-                      <ChevronRight className="h-4 w-4 text-[#94a3b8] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      <ChevronRight className="h-4 w-4 text-(--d-faint) transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </div>
                   </Link>
                 </li>

@@ -44,10 +44,10 @@ export default function AdminPlatformPaymentsPage() {
   return (
     <div className="max-w-5xl space-y-6">
       <PageHeader title="Platform payments" subtitle="Sellers paying Shelflyd by bank transfer. Check the company account before confirming." />
-      <div className="inline-flex rounded-xl bg-[#f1f5f9] p-1 text-sm" role="tablist">
+      <div className="inline-flex rounded-xl bg-(--d-muted-bg) p-1 text-sm" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} role="tab" aria-selected={show === t.key} onClick={() => setShow(t.key)}
-            className={cn('rounded-lg px-3.5 py-1.5 font-medium', show === t.key ? 'bg-white text-[#091426] shadow-sm' : 'text-[#64748b]')}>
+            className={cn('rounded-lg px-3.5 py-1.5 font-medium', show === t.key ? 'bg-(--d-surface) text-(--d-ink) shadow-sm' : 'text-(--d-muted)')}>
             {t.label}
           </button>
         ))}
@@ -56,20 +56,20 @@ export default function AdminPlatformPaymentsPage() {
       {isLoading ? (
         <Skeleton className="h-40 rounded-2xl" />
       ) : !data?.length ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl bg-white p-10 text-center text-sm text-[#64748b] shadow-card-md">
+        <div className="flex flex-col items-center gap-2 rounded-2xl bg-(--d-surface) p-10 text-center text-sm text-(--d-muted) shadow-card-md">
           <Landmark className="h-6 w-6" /> Nothing here.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {data.map((p) => (
-            <div key={p.reference} className="overflow-hidden rounded-2xl bg-white shadow-card-md">
-              <div className="flex items-start justify-between gap-3 border-b border-[#f1f5f9] px-5 py-4">
+            <div key={p.reference} className="overflow-hidden rounded-2xl bg-(--d-surface) shadow-card-md">
+              <div className="flex items-start justify-between gap-3 border-b border-(--d-line) px-5 py-4">
                 <div className="min-w-0">
-                  <p className="text-xl font-bold tabular-nums text-[#091426]">{naira(p.amount)}</p>
-                  <p className="text-sm text-[#091426]">{PURPOSE[p.purpose] ?? p.purpose}: {p.description}</p>
-                  <p className="truncate text-xs text-[#64748b]">{p.businessName} · {p.ownerName} {p.ownerEmail ? `· ${p.ownerEmail}` : ''}</p>
+                  <p className="text-xl font-bold tabular-nums text-(--d-ink)">{naira(p.amount)}</p>
+                  <p className="text-sm text-(--d-ink)">{PURPOSE[p.purpose] ?? p.purpose}: {p.description}</p>
+                  <p className="truncate text-xs text-(--d-muted)">{p.businessName} · {p.ownerName} {p.ownerEmail ? `· ${p.ownerEmail}` : ''}</p>
                 </div>
-                <div className="text-right text-xs text-[#64748b]">
+                <div className="text-right text-xs text-(--d-muted)">
                   {p.submittedAt && <p>{format(new Date(p.submittedAt), 'd MMM, HH:mm')}</p>}
                   <p className="font-mono">{p.reference}</p>
                   {p.status === 'REJECTED' && <p className="text-red-700">Rejected</p>}
@@ -77,9 +77,9 @@ export default function AdminPlatformPaymentsPage() {
                 </div>
               </div>
               {p.receiptUrl && (
-                <a href={p.receiptUrl} target="_blank" rel="noopener noreferrer" className="block border-b border-[#f1f5f9] bg-[#f8fafc]">
+                <a href={p.receiptUrl} target="_blank" rel="noopener noreferrer" className="block border-b border-(--d-line) bg-(--d-surface-2)">
                   {/\.pdf($|\?)/i.test(p.receiptUrl) ? (
-                    <span className="flex h-28 items-center justify-center gap-2 text-xs text-[#64748b]"><FileText className="h-5 w-5" /> Open receipt (PDF)</span>
+                    <span className="flex h-28 items-center justify-center gap-2 text-xs text-(--d-muted)"><FileText className="h-5 w-5" /> Open receipt (PDF)</span>
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.receiptUrl} alt="Transfer receipt" className="h-40 w-full object-contain" />
@@ -105,7 +105,7 @@ export default function AdminPlatformPaymentsPage() {
       <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Reject this payment?</DialogTitle></DialogHeader>
-          <p className="text-sm text-[#64748b]">The seller is emailed this reason and the purchase is cancelled.</p>
+          <p className="text-sm text-(--d-muted)">The seller is emailed this reason and the purchase is cancelled.</p>
           <Textarea rows={3} maxLength={250} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="We can't find this transfer in our account." />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setRejecting(null)}>Cancel</Button>

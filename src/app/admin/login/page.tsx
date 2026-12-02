@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#091426] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-(--d-strong) flex items-center justify-center px-4">
       {/* Background texture */}
       <div
         className="absolute inset-0 opacity-[0.04]"
@@ -70,12 +70,12 @@ export default function AdminLoginPage() {
         }}
       />
       {/* Glow */}
-      <div className="pointer-events-none absolute top-0 left-1/3 h-[500px] w-[500px] rounded-full bg-[#0058be]/15 blur-[120px]" />
+      <div className="pointer-events-none absolute top-0 left-1/3 h-[500px] w-[500px] rounded-full bg-(--d-accent-strong)/15 blur-[120px]" />
 
       <div className="relative w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-[#0058be] shadow-lg shadow-[#0058be]/30 mb-4">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-2xl bg-(--d-accent-strong) shadow-lg shadow-[#0058be]/30 mb-4">
             <Store className="h-7 w-7 text-white" />
           </div>
           <h1
@@ -101,7 +101,7 @@ export default function AdminLoginPage() {
                 id="email"
                 type="email"
                 placeholder="admin@shelflyd.com"
-                className="h-10 bg-white/8 border-white/15 text-white placeholder:text-slate-500 focus:border-[#0058be] focus:ring-[#0058be]"
+                className="h-10 bg-white/8 border-white/15 text-white placeholder:text-slate-500 focus:border-(--d-accent) focus:ring-(--d-accent)"
                 {...register('email')}
               />
               {errors.email && <p className="text-xs text-red-400">{errors.email.message}</p>}
@@ -116,7 +116,7 @@ export default function AdminLoginPage() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
-                  className="h-10 pr-10 bg-white/8 border-white/15 text-white placeholder:text-slate-500 focus:border-[#0058be] focus:ring-[#0058be]"
+                  className="h-10 pr-10 bg-white/8 border-white/15 text-white placeholder:text-slate-500 focus:border-(--d-accent) focus:ring-(--d-accent)"
                   {...register('password')}
                 />
                 <button
@@ -134,7 +134,7 @@ export default function AdminLoginPage() {
             <button
               type="submit"
               disabled={isPending}
-              className="w-full h-10 rounded-lg font-semibold text-sm bg-[#0058be] text-white hover:bg-[#0058be]/90 disabled:opacity-60 transition-colors shadow-lg shadow-[#0058be]/20 mt-1"
+              className="w-full h-10 rounded-lg font-semibold text-sm bg-(--d-accent-strong) text-white hover:bg-(--d-accent-strong)/90 disabled:opacity-60 transition-colors shadow-lg shadow-[#0058be]/20 mt-1"
             >
               {isPending ? 'Signing in…' : 'Sign In to Admin'}
             </button>

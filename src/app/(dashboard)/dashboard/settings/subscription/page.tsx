@@ -137,7 +137,7 @@ function SubscriptionContent() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Gift className="h-4 w-4 text-[#0058be]" aria-hidden="true" />
+            <Gift className="h-4 w-4 text-(--d-accent)" aria-hidden="true" />
             Shelflyd is free for now
           </CardTitle>
         </CardHeader>
@@ -146,7 +146,7 @@ function SubscriptionContent() {
           <p>Your customers still pay through Paystack as usual, and your earnings go to your payout account.</p>
           <p>
             The AI shopping and business assistants are separate: they run on AI credit you buy under{' '}
-            <a href="/dashboard/settings/ai" className="font-medium text-[#0058be] underline-offset-2 hover:underline">AI assistant &amp; credit</a>.
+            <a href="/dashboard/settings/ai" className="font-medium text-(--d-accent) underline-offset-2 hover:underline">AI assistant &amp; credit</a>.
           </p>
         </CardContent>
       </Card>
@@ -183,7 +183,7 @@ function SubscriptionContent() {
               : ''}
           </p>
           <Button
-            className="bg-[#091426] text-white hover:bg-[#091426]/90"
+            className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
             disabled={paying}
             onClick={() => payMutation.mutate()}
           >

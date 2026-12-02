@@ -85,7 +85,7 @@ export default function ReportsTab() {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <p className="text-sm text-[#64748b]">
+        <p className="text-sm text-(--d-muted)">
           Download your records as spreadsheets (CSV files that open in Excel or Google Sheets) to give to your accountant. Choose the period, then download what you need.
         </p>
         <PeriodPicker value={period} onChange={setPeriod} idPrefix="rep" />
@@ -97,18 +97,18 @@ export default function ReportsTab() {
           const loading = busy === r.kind;
           const disabled = (r.usesDates && !valid) || busy !== null;
           return (
-            <li key={r.kind} className="flex flex-col rounded-2xl bg-white p-5 shadow-card-md">
+            <li key={r.kind} className="flex flex-col rounded-2xl bg-(--d-surface) p-5 shadow-card-md">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eff4ff]">
-                  <Icon className="h-5 w-5 text-[#0058be]" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--d-accent-soft)">
+                  <Icon className="h-5 w-5 text-(--d-accent)" />
                 </span>
-                <h3 className="text-base font-semibold text-[#091426] font-heading">{r.title}</h3>
+                <h3 className="text-base font-semibold text-(--d-ink) font-heading">{r.title}</h3>
               </div>
-              <p className="mt-3 text-sm text-[#334155]">{r.contents}</p>
-              <p className="mt-1.5 text-xs text-[#64748b]">{r.useFor}</p>
+              <p className="mt-3 text-sm text-(--d-ink-2)">{r.contents}</p>
+              <p className="mt-1.5 text-xs text-(--d-muted)">{r.useFor}</p>
 
               <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                <span className="text-xs text-[#94a3b8]">{r.usesDates ? 'Uses the period above' : 'As of today'}</span>
+                <span className="text-xs text-(--d-faint)">{r.usesDates ? 'Uses the period above' : 'As of today'}</span>
                 <Button
                   variant="outline"
                   size="sm"

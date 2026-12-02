@@ -3,6 +3,7 @@
 import { useAuthStore } from '@/stores/auth.store';
 import { Button } from '@/components/ui/button';
 import { LogOut, Bell, Search } from 'lucide-react';
+import ColorModeToggle from './color-mode-toggle';
 import SellerAssistant from '@/components/features/assistant/seller-assistant';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -75,10 +76,10 @@ export default function DashboardHeader() {
   const roleLabel = access ? access.roleName : business?.ownerId === user?.id ? 'Owner' : 'Team member';
 
   return (
-    <header className="sticky top-0 z-40 h-14 bg-white border-b border-[#eef2f6] flex items-center justify-between px-4 md:px-6 shrink-0">
+    <header className="sticky top-0 z-40 h-14 bg-(--d-surface) border-b border-(--d-line) flex items-center justify-between px-4 md:px-6 shrink-0">
       {/* Left — page title */}
       <h1
-        className="font-medium text-[#64748b] text-sm"
+        className="font-medium text-(--d-muted) text-sm"
         style={{ fontFamily: 'var(--font-manrope)' }}
       >
         {pageTitle}
@@ -91,7 +92,7 @@ export default function DashboardHeader() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-[#64748b] hover:text-[#091426] hover:bg-[#091426]/8 rounded-lg"
+          className="h-8 w-8 text-(--d-muted) hover:text-(--d-ink) hover:bg-(--d-strong)/8 rounded-lg"
         >
           <Search className="h-4 w-4" />
         </Button>
@@ -100,24 +101,26 @@ export default function DashboardHeader() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-[#64748b] hover:text-[#091426] hover:bg-[#091426]/8 rounded-lg"
+          className="h-8 w-8 text-(--d-muted) hover:text-(--d-ink) hover:bg-(--d-strong)/8 rounded-lg"
         >
           <Bell className="h-4 w-4" />
         </Button>
 
+        <ColorModeToggle />
+
         {/* Divider */}
-        <div className="h-5 w-px bg-[rgba(9,20,38,0.10)] mx-1" />
+        <div className="h-5 w-px bg-(--d-line-strong) mx-1" />
 
         {/* User chip */}
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-full bg-[#091426] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+          <div className="h-7 w-7 rounded-full bg-(--d-strong) text-white text-xs font-semibold flex items-center justify-center shrink-0">
             {initials}
           </div>
           <div className="hidden sm:block">
-            <p className="text-xs font-semibold text-[#0b1c30] leading-none">
+            <p className="text-xs font-semibold text-(--d-ink) leading-none">
               {user ? `${user.firstName} ${user.lastName}` : 'Loading…'}
             </p>
-            <p className="text-[10px] text-[#64748b] leading-none mt-0.5 uppercase tracking-widest">
+            <p className="text-[10px] text-(--d-muted) leading-none mt-0.5 uppercase tracking-widest">
               {roleLabel}
             </p>
           </div>
@@ -127,7 +130,7 @@ export default function DashboardHeader() {
           variant="ghost"
           size="icon"
           onClick={handleLogout}
-          className="h-8 w-8 text-[#64748b] hover:text-red-600 hover:bg-red-50 rounded-lg ml-0.5"
+          className="h-8 w-8 text-(--d-muted) hover:text-red-600 hover:bg-red-50 rounded-lg ml-0.5"
           title="Sign out"
         >
           <LogOut className="h-3.5 w-3.5" />

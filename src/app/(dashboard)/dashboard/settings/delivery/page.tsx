@@ -140,41 +140,41 @@ export default function DeliveryLocationsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-[#64748b] mb-4">
+          <p className="text-sm text-(--d-muted) mb-4">
             {COURIER_DELIVERY
               ? 'Set the address couriers will collect orders from. Required once before customers can choose real courier delivery at checkout, alongside your flat-rate zones below.'
               : 'Where buyers collect pickup orders. It’s shown to them with their pickup code.'}
           </p>
           <form onSubmit={handlePickupSubmit((v) => pickupAddressMutation.mutate(v))} className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5 col-span-2">
-              <Label className="text-sm font-medium text-[#091426]">Contact name</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Contact name</Label>
               <Input placeholder="e.g. Beans Bazaar" {...registerPickup('name')} />
               {pickupErrors.name && <p className="text-xs text-destructive">{pickupErrors.name.message}</p>}
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label className="text-sm font-medium text-[#091426]">Phone number</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Phone number</Label>
               <Input placeholder="080..." {...registerPickup('phone')} />
               {pickupErrors.phone && <p className="text-xs text-destructive">{pickupErrors.phone.message}</p>}
             </div>
             <div className="space-y-1.5 col-span-2">
-              <Label className="text-sm font-medium text-[#091426]">Street address</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Street address</Label>
               <Input placeholder="12 Allen Avenue" {...registerPickup('addressLine')} />
               {pickupErrors.addressLine && <p className="text-xs text-destructive">{pickupErrors.addressLine.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">City</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">City</Label>
               <Input placeholder="Ikeja" {...registerPickup('city')} />
               {pickupErrors.city && <p className="text-xs text-destructive">{pickupErrors.city.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">State</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">State</Label>
               <Input placeholder="Lagos" {...registerPickup('state')} />
               {pickupErrors.state && <p className="text-xs text-destructive">{pickupErrors.state.message}</p>}
             </div>
             <div className="col-span-2">
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={pickupAddressMutation.isPending}
               >
                 {pickupAddressMutation.isPending ? 'Saving…' : 'Save Pickup Address'}
@@ -190,7 +190,7 @@ export default function DeliveryLocationsPage() {
         action={
           <Button
             onClick={openCreate}
-            className="bg-[#091426] text-white hover:bg-[#091426]/90"
+            className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Location
@@ -198,7 +198,7 @@ export default function DeliveryLocationsPage() {
         }
       />
 
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         {isLoading || !business ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -213,26 +213,26 @@ export default function DeliveryLocationsPage() {
             action={{ label: 'Add Location', onClick: openCreate }}
           />
         ) : (
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-(--d-line)">
             {locations.map((loc) => (
               <div
                 key={loc.id}
-                className="flex items-center justify-between px-5 py-3.5 hover:bg-[#f8f9ff] transition-colors"
+                className="flex items-center justify-between px-5 py-3.5 hover:bg-(--d-surface-2) transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-lg bg-[#eff4ff] flex items-center justify-center shrink-0">
-                    <MapPin className="h-4 w-4 text-[#0058be]" />
+                  <div className="h-8 w-8 rounded-lg bg-(--d-accent-soft) flex items-center justify-center shrink-0">
+                    <MapPin className="h-4 w-4 text-(--d-accent)" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-[#091426]">{loc.location}</p>
-                    <p className="text-xs text-[#64748b]">₦{loc.amount.toLocaleString()} delivery fee</p>
+                    <p className="text-sm font-semibold text-(--d-ink)">{loc.location}</p>
+                    <p className="text-xs text-(--d-muted)">₦{loc.amount.toLocaleString()} delivery fee</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-[#64748b] hover:text-[#091426] hover:bg-[#eff4ff]"
+                    className="h-8 w-8 p-0 text-(--d-muted) hover:text-(--d-ink) hover:bg-(--d-accent-soft)"
                     onClick={() => openEdit(loc)}
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -240,7 +240,7 @@ export default function DeliveryLocationsPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-[#94a3b8] hover:text-red-500 hover:bg-red-50"
+                    className="h-8 w-8 p-0 text-(--d-faint) hover:text-red-500 hover:bg-red-50"
                     disabled={deleteMutation.isPending}
                     onClick={() => deleteMutation.mutate(loc.id)}
                   >
@@ -264,12 +264,12 @@ export default function DeliveryLocationsPage() {
             className="space-y-4 mt-2"
           >
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Location Name *</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Location Name *</Label>
               <Input placeholder="e.g. Lagos Island" {...register('location')} />
               {errors.location && <p className="text-xs text-destructive">{errors.location.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-medium text-[#091426]">Delivery Fee (₦) *</Label>
+              <Label className="text-sm font-medium text-(--d-ink)">Delivery Fee (₦) *</Label>
               <Input
                 type="number"
                 min="0"
@@ -285,7 +285,7 @@ export default function DeliveryLocationsPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={saveMutation.isPending}
               >
                 {saveMutation.isPending ? 'Saving…' : editing ? 'Update' : 'Add Location'}

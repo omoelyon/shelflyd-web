@@ -28,13 +28,13 @@ export default function PageHeader({
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-2xl font-bold text-[#091426] font-heading leading-tight">
+          <h1 className="text-2xl font-bold text-(--d-ink) font-heading leading-tight">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle && (
-          <p className="text-[#64748b] text-sm mt-0.5 leading-snug">{subtitle}</p>
+          <p className="text-(--d-muted) text-sm mt-0.5 leading-snug">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -43,7 +43,7 @@ export default function SellerAssistant() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-8 items-center gap-1.5 rounded-lg bg-[#091426] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#091426]/90"
+        className="flex h-8 items-center gap-1.5 rounded-lg bg-(--d-strong) px-2.5 text-xs font-semibold text-white transition-colors hover:bg-(--d-strong)/90"
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">Ask AI</span>
@@ -94,32 +94,32 @@ function SellerPanel({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="false"
       aria-label="Business assistant"
-      className="fixed inset-0 z-[70] flex flex-col bg-[#f8f9ff] md:inset-y-0 md:left-auto md:right-0 md:w-[420px] md:border-l md:border-[rgba(9,20,38,0.08)] md:shadow-[-24px_0_60px_-30px_rgba(9,20,38,0.35)] sf-rise"
+      className="fixed inset-0 z-[70] flex flex-col bg-(--d-surface-2) md:inset-y-0 md:left-auto md:right-0 md:w-[420px] md:border-l md:border-[rgba(9,20,38,0.08)] md:shadow-[-24px_0_60px_-30px_rgba(9,20,38,0.35)] sf-rise"
     >
-      <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-[rgba(9,20,38,0.08)] bg-white px-3 pt-[env(safe-area-inset-top)] md:pt-0">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#091426] text-white" aria-hidden="true">
+      <div className="relative flex h-14 shrink-0 items-center gap-2.5 border-b border-[rgba(9,20,38,0.08)] bg-(--d-surface) px-3 pt-[env(safe-area-inset-top)] md:pt-0">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-(--d-strong) text-white" aria-hidden="true">
           <Sparkles className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[#091426]">Business assistant</p>
-          <p className="truncate text-[11px] text-[#64748b]">Sales, stock, profit and how-tos</p>
+          <p className="text-sm font-semibold text-(--d-ink)">Business assistant</p>
+          <p className="truncate text-[11px] text-(--d-muted)">Sales, stock, profit and how-tos</p>
         </div>
         <button
           type="button"
           onClick={() => setHistoryOpen((h) => !h)}
           aria-expanded={historyOpen}
-          className="rounded-lg p-2 text-[#64748b] hover:bg-[#091426]/5 hover:text-[#091426]"
+          className="rounded-lg p-2 text-(--d-muted) hover:bg-(--d-strong)/5 hover:text-(--d-ink)"
           aria-label="Earlier chats"
           title="Earlier chats"
         >
           <History className="h-4.5 w-4.5" />
         </button>
         {chat.turns.length > 0 && (
-          <button type="button" onClick={chat.reset} className="rounded-lg p-2 text-[#64748b] hover:bg-[#091426]/5 hover:text-[#091426]" aria-label="New chat" title="New chat">
+          <button type="button" onClick={chat.reset} className="rounded-lg p-2 text-(--d-muted) hover:bg-(--d-strong)/5 hover:text-(--d-ink)" aria-label="New chat" title="New chat">
             <SquarePen className="h-4.5 w-4.5" />
           </button>
         )}
-        <button type="button" onClick={onClose} className="rounded-lg p-2 text-[#64748b] hover:bg-[#091426]/5 hover:text-[#091426]" aria-label="Close assistant">
+        <button type="button" onClick={onClose} className="rounded-lg p-2 text-(--d-muted) hover:bg-(--d-strong)/5 hover:text-(--d-ink)" aria-label="Close assistant">
           <X className="h-5 w-5" />
         </button>
         {historyOpen && (
@@ -141,8 +141,8 @@ function SellerPanel({ onClose }: { onClose: () => void }) {
         welcome={
           <div className="flex min-h-full flex-col justify-end gap-4 pb-2">
             <div className="space-y-2">
-              <p className="text-lg font-semibold leading-snug text-[#091426]">What would you like to know?</p>
-              <p className="text-sm text-[#64748b]">
+              <p className="text-lg font-semibold leading-snug text-(--d-ink)">What would you like to know?</p>
+              <p className="text-sm text-(--d-muted)">
                 I can look at your sales, orders, stock, profit and expenses, explain what changed, suggest what to do next, and show you where things are in your dashboard.
               </p>
             </div>
@@ -159,14 +159,14 @@ function SellerPanel({ onClose }: { onClose: () => void }) {
 /** Takes the message box's place while the business has no AI credit, with the way to add some. */
 function OutOfCredit({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="shrink-0 border-t border-[rgba(9,20,38,0.08)] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+    <div className="shrink-0 border-t border-[rgba(9,20,38,0.08)] bg-(--d-surface) px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
       <div className="flex items-start gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700" aria-hidden="true">
           <Wallet className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[#091426]">You’re out of AI credit</p>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-[#64748b]">
+          <p className="text-sm font-semibold text-(--d-ink)">You’re out of AI credit</p>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-(--d-muted)">
             The assistant uses credit as it answers. Add some to keep asking about your sales, stock and profit. Your store’s shopping assistant is paused until then too.
           </p>
         </div>
@@ -174,7 +174,7 @@ function OutOfCredit({ onNavigate }: { onNavigate: () => void }) {
       <Link
         href="/dashboard/settings/ai"
         onClick={onNavigate}
-        className="mt-3 flex h-10 w-full items-center justify-center rounded-lg bg-[#091426] text-sm font-semibold text-white hover:bg-[#091426]/90"
+        className="mt-3 flex h-10 w-full items-center justify-center rounded-lg bg-(--d-strong) text-sm font-semibold text-white hover:bg-(--d-strong)/90"
       >
         Buy AI credit
       </Link>
@@ -191,20 +191,20 @@ function ChatHistory({ current, onPick, onClose }: { current: string | null; onP
     return () => window.removeEventListener('mousedown', onDown);
   }, [onClose]);
   return (
-    <div ref={ref} className="absolute right-3 top-12 z-10 w-72 overflow-hidden rounded-xl border border-[rgba(9,20,38,0.1)] bg-white shadow-lg">
-      <p className="border-b border-[#eef2f7] px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-[#64748b]">Earlier chats</p>
+    <div ref={ref} className="absolute right-3 top-12 z-10 w-72 overflow-hidden rounded-xl border border-(--d-line-strong) bg-(--d-surface) shadow-lg">
+      <p className="border-b border-(--d-line) px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-(--d-muted)">Earlier chats</p>
       <div className="max-h-72 overflow-y-auto py-1">
-        {isLoading && <p className="px-3 py-2 text-xs text-[#64748b]">Loading…</p>}
-        {data?.length === 0 && <p className="px-3 py-2 text-xs text-[#64748b]">No earlier chats yet.</p>}
+        {isLoading && <p className="px-3 py-2 text-xs text-(--d-muted)">Loading…</p>}
+        {data?.length === 0 && <p className="px-3 py-2 text-xs text-(--d-muted)">No earlier chats yet.</p>}
         {data?.map((c) => (
           <button
             key={c.conversationId}
             type="button"
             onClick={() => onPick(c.conversationId)}
-            className={cn('block w-full px-3 py-2 text-left hover:bg-[#f8f9ff]', c.conversationId === current && 'bg-[#eff4ff]')}
+            className={cn('block w-full px-3 py-2 text-left hover:bg-(--d-surface-2)', c.conversationId === current && 'bg-(--d-accent-soft)')}
           >
-            <span className="block truncate text-[13px] text-[#091426]">{c.title}</span>
-            {c.lastMessageAt && <span className="text-[11px] text-[#94a3b8]">{new Date(c.lastMessageAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
+            <span className="block truncate text-[13px] text-(--d-ink)">{c.title}</span>
+            {c.lastMessageAt && <span className="text-[11px] text-(--d-faint)">{new Date(c.lastMessageAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}</span>}
           </button>
         ))}
       </div>

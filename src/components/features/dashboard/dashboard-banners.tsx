@@ -41,7 +41,7 @@ function Banner({
       </p>
       <Link
         href={href}
-        className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 bg-[#091426] text-white hover:bg-[#091426]/90')}
+        className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 bg-(--d-strong) text-white hover:bg-(--d-strong)/90')}
       >
         {cta}
       </Link>

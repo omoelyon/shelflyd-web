@@ -36,13 +36,13 @@ export default function StatCard({
   return (
     <div
       data-slot="stat-card"
-      className={cn('rounded-2xl bg-white shadow-card-md', isMd ? 'p-4' : 'p-3', className)}
+      className={cn('rounded-2xl bg-(--d-surface) shadow-card-md', isMd ? 'p-4' : 'p-3', className)}
     >
-      <p className="flex items-center gap-1.5 text-xs text-[#64748b]">
+      <p className="flex items-center gap-1.5 text-xs text-(--d-muted)">
         <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: warn ? accent : '#94a3b8' }} aria-hidden="true" />
         {label}
       </p>
-      <p className={cn('mt-1.5 font-bold tabular-nums text-[#091426] leading-none', isMd ? 'text-2xl' : 'text-xl')}>{value}</p>
+      <p className={cn('mt-1.5 font-bold tabular-nums text-(--d-ink) leading-none', isMd ? 'text-2xl' : 'text-xl')}>{value}</p>
     </div>
   );
 }

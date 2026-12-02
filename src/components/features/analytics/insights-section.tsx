@@ -33,7 +33,7 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl bg-[#f8f9ff] p-1" role="group" aria-label={label}>
+    <div className="flex items-center gap-1 rounded-xl bg-(--d-surface-2) p-1" role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -42,7 +42,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all',
-            value === o.value ? 'bg-[#091426] text-white shadow-sm' : 'text-[#64748b] hover:text-[#091426]',
+            value === o.value ? 'bg-(--d-strong) text-white shadow-sm' : 'text-(--d-muted) hover:text-(--d-ink)',
           )}
         >
           {o.label}
@@ -115,10 +115,10 @@ export default function InsightsSection() {
     <section className="space-y-4" aria-labelledby="insights-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="insights-title" className="font-heading text-lg font-bold text-[#091426]">
+          <h2 id="insights-title" className="font-heading text-lg font-bold text-(--d-ink)">
             How you&rsquo;re doing
           </h2>
-          <p className="mt-0.5 text-sm text-[#64748b]">{RANGES.find((r) => r.value === range)?.hint}.</p>
+          <p className="mt-0.5 text-sm text-(--d-muted)">{RANGES.find((r) => r.value === range)?.hint}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {range === 'day' && (
@@ -150,21 +150,21 @@ export default function InsightsSection() {
       {isLoading ? (
         <SectionSkeleton />
       ) : isError || !data ? (
-        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-white text-center text-[#64748b] shadow-card-md">
+        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-(--d-surface) text-center text-(--d-muted) shadow-card-md">
           <p className="text-sm">We couldn&rsquo;t load your comparisons.</p>
-          <button type="button" onClick={() => refetch()} className="text-sm font-semibold text-[#0058be] hover:underline">
+          <button type="button" onClick={() => refetch()} className="text-sm font-semibold text-(--d-accent) hover:underline">
             Try again
           </button>
         </div>
       ) : quiet ? (
-        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-white text-center text-[#64748b] shadow-card-md">
-          <LineChart className="h-8 w-8 text-[#cbd5e1]" aria-hidden="true" />
-          <p className="text-sm font-medium text-[#091426]">No sales in this period or the one before</p>
+        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl bg-(--d-surface) text-center text-(--d-muted) shadow-card-md">
+          <LineChart className="h-8 w-8 text-(--d-faint)" aria-hidden="true" />
+          <p className="text-sm font-medium text-(--d-ink)">No sales in this period or the one before</p>
           <p className="max-w-sm text-xs">Comparisons appear here once orders come in.</p>
         </div>
       ) : (
         <div className="space-y-4">
-          {data.range === 'day' && throughToday && <p className="text-xs text-[#64748b]">Today isn&rsquo;t over yet, so these numbers are still growing.</p>}
+          {data.range === 'day' && throughToday && <p className="text-xs text-(--d-muted)">Today isn&rsquo;t over yet, so these numbers are still growing.</p>}
           <InsightsKpis overview={data} />
           <div className="grid gap-4 lg:grid-cols-5">
             <div className="lg:col-span-3">

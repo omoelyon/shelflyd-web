@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/ui/page-header';
 import type { Permission, PermissionInfo, TeamInviteView, TeamMemberView, TeamRoleView, TeamView } from '@/types/team';
 
-const card = 'rounded-2xl bg-white shadow-card-md';
+const card = 'rounded-2xl bg-(--d-surface) shadow-card-md';
 
 /** A team: the owner and members with their roles, pending invites, and the roles the business has made. */
 export default function TeamPage() {
@@ -33,7 +33,7 @@ export default function TeamPage() {
         subtitle="Who helps run the business, and what each role can do."
         action={
           team?.canManage ? (
-            <Button onClick={() => setInviting(true)} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button onClick={() => setInviting(true)} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               <UserPlus className="mr-1.5 h-4 w-4" /> Invite someone
             </Button>
           ) : undefined
@@ -50,11 +50,11 @@ export default function TeamPage() {
             onClick={() => setTab(t)}
             className={cn(
               'rounded-lg px-3.5 py-1.5 text-sm font-semibold',
-              tab === t ? 'bg-[#091426] text-white' : 'bg-white text-[#64748b] shadow-sm hover:text-[#091426]',
+              tab === t ? 'bg-(--d-strong) text-white' : 'bg-(--d-surface) text-(--d-muted) shadow-sm hover:text-(--d-ink)',
             )}
           >
             {t === 'people' ? 'People' : 'Roles'}
-            {team && <span className={cn('ml-1.5 tabular-nums', tab === t ? 'text-white/70' : 'text-[#94a3b8]')}>{t === 'people' ? team.members.length + 1 : team.roles.length}</span>}
+            {team && <span className={cn('ml-1.5 tabular-nums', tab === t ? 'text-white/70' : 'text-(--d-faint)')}>{t === 'people' ? team.members.length + 1 : team.roles.length}</span>}
           </button>
         ))}
       </div>
@@ -82,16 +82,16 @@ export default function TeamPage() {
 function People({ team, onInvite }: { team: TeamView; onInvite: () => void }) {
   return (
     <div className="space-y-6">
-      <section className={card + ' divide-y divide-[#f1f5f9]'} aria-label="People on the team">
+      <section className={card + ' divide-y divide-(--d-line)'} aria-label="People on the team">
         <PersonRow name={team.owner.name} email={team.owner.email} me={team.owner.me} right={<RoleChip name="Owner" strong />} />
         {team.members.map((m) => (
           <MemberRow key={m.uuid} member={m} team={team} />
         ))}
         {team.members.length === 0 && (
-          <div className="px-5 py-6 text-sm text-[#64748b]">
+          <div className="px-5 py-6 text-sm text-(--d-muted)">
             Nobody else is on the team yet.{' '}
             {team.canManage && (
-              <button type="button" onClick={onInvite} className="font-semibold text-[#0058be] hover:underline">
+              <button type="button" onClick={onInvite} className="font-semibold text-(--d-accent) hover:underline">
                 Invite someone
               </button>
             )}
@@ -101,8 +101,8 @@ function People({ team, onInvite }: { team: TeamView; onInvite: () => void }) {
 
       {team.canManage && team.invites.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-[#091426]">Invitations waiting</h2>
-          <div className={card + ' divide-y divide-[#f1f5f9]'}>
+          <h2 className="text-sm font-semibold text-(--d-ink)">Invitations waiting</h2>
+          <div className={card + ' divide-y divide-(--d-line)'}>
             {team.invites.map((i) => (
               <InviteRow key={i.uuid} invite={i} />
             ))}
@@ -111,7 +111,7 @@ function People({ team, onInvite }: { team: TeamView; onInvite: () => void }) {
       )}
 
       {!team.canManage && (
-        <p className="text-xs text-[#64748b]">
+        <p className="text-xs text-(--d-muted)">
           You&apos;re {team.me.owner ? 'the owner' : `on the team as ${team.me.roleName}`}. To change the team or roles, ask the business owner.
         </p>
       )}
@@ -128,15 +128,15 @@ function PersonRow({ name, email, me, right, sub }: { name: string | null; email
     .join('');
   return (
     <div className="flex items-center gap-3 px-5 py-3.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#091426] text-xs font-semibold text-white" aria-hidden="true">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--d-strong) text-xs font-semibold text-white" aria-hidden="true">
         {initials}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#091426]">
+        <p className="truncate text-sm font-semibold text-(--d-ink)">
           {name ?? email}
-          {me && <span className="ml-1.5 text-xs font-normal text-[#64748b]">(you)</span>}
+          {me && <span className="ml-1.5 text-xs font-normal text-(--d-muted)">(you)</span>}
         </p>
-        <p className="truncate text-xs text-[#64748b]">{sub ?? email}</p>
+        <p className="truncate text-xs text-(--d-muted)">{sub ?? email}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">{right}</div>
     </div>
@@ -145,7 +145,7 @@ function PersonRow({ name, email, me, right, sub }: { name: string | null; email
 
 function RoleChip({ name, strong }: { name: string; strong?: boolean }) {
   return (
-    <span className={cn('rounded-md px-2 py-0.5 text-xs font-semibold', strong ? 'bg-[#091426] text-white' : 'bg-[#eff4ff] text-[#0058be]')}>{name}</span>
+    <span className={cn('rounded-md px-2 py-0.5 text-xs font-semibold', strong ? 'bg-(--d-strong) text-white' : 'bg-(--d-accent-soft) text-(--d-accent)')}>{name}</span>
   );
 }
 
@@ -239,12 +239,12 @@ function InviteRow({ invite }: { invite: TeamInviteView }) {
   const left = daysLeft(invite.expiresAt);
   return (
     <div className="flex items-center gap-3 px-5 py-3.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-[#64748b]" aria-hidden="true">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--d-muted-bg) text-(--d-muted)" aria-hidden="true">
         <Mail className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[#091426]">{invite.email}</p>
-        <p className="truncate text-xs text-[#64748b]">
+        <p className="truncate text-sm font-semibold text-(--d-ink)">{invite.email}</p>
+        <p className="truncate text-xs text-(--d-muted)">
           {invite.roleName}
           {invite.invitedBy && ` · invited by ${invite.invitedBy}`}
           {' · '}
@@ -300,7 +300,7 @@ function Roles({ team, onEdit }: { team: TeamView; onEdit: (role: TeamRoleView |
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[#64748b]">Make roles that fit how your business works, and choose what each can do. The owner can always do everything.</p>
+        <p className="text-sm text-(--d-muted)">Make roles that fit how your business works, and choose what each can do. The owner can always do everything.</p>
         {team.canManage && (
           <Button variant="outline" size="sm" onClick={() => onEdit('new')}>
             <Plus className="mr-1 h-4 w-4" /> New role
@@ -312,8 +312,8 @@ function Roles({ team, onEdit }: { team: TeamView; onEdit: (role: TeamRoleView |
           <article key={r.id} className={card + ' flex flex-col p-4'}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold text-[#091426]">{r.name}</h3>
-                <p className="text-xs text-[#64748b]">
+                <h3 className="truncate text-sm font-semibold text-(--d-ink)">{r.name}</h3>
+                <p className="text-xs text-(--d-muted)">
                   {r.members} {r.members === 1 ? 'person' : 'people'}
                   {r.description && ` · ${r.description}`}
                 </p>
@@ -339,10 +339,10 @@ function Roles({ team, onEdit }: { team: TeamView; onEdit: (role: TeamRoleView |
             </div>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {r.permissions.length === 0 ? (
-                <li className="text-xs text-[#94a3b8]">No permissions yet</li>
+                <li className="text-xs text-(--d-faint)">No permissions yet</li>
               ) : (
                 r.permissions.map((p) => (
-                  <li key={p} className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-medium text-[#334155]">
+                  <li key={p} className="rounded-md bg-(--d-muted-bg) px-2 py-0.5 text-[11px] font-medium text-(--d-ink-2)">
                     {labels.get(p) ?? p}
                   </li>
                 ))
@@ -351,7 +351,7 @@ function Roles({ team, onEdit }: { team: TeamView; onEdit: (role: TeamRoleView |
           </article>
         ))}
       </div>
-      <p className="flex items-center gap-1.5 text-xs text-[#64748b]">
+      <p className="flex items-center gap-1.5 text-xs text-(--d-muted)">
         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Payouts, billing and buying AI credit always stay with the owner.
       </p>
     </div>
@@ -409,21 +409,21 @@ function RoleDialog({ team, role, onClose }: { team: TeamView; role: TeamRoleVie
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="role-desc">
-              What it&apos;s for <span className="font-normal text-[#64748b]">(optional)</span>
+              What it&apos;s for <span className="font-normal text-(--d-muted)">(optional)</span>
             </Label>
             <Textarea id="role-desc" rows={2} maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <fieldset className="space-y-4">
-            <legend className="text-sm font-medium text-[#091426]">Can</legend>
+            <legend className="text-sm font-medium text-(--d-ink)">Can</legend>
             {groupByModule(team.permissionCatalog).map(([module, list]) => (
               <div key={module} className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748b]">{module}</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-(--d-muted)">{module}</p>
                 {list.map((p) => {
                   const allowed = grantable(p.key);
                   return (
                     <label
                       key={p.key}
-                      className={cn('flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 hover:bg-[#f8f9ff]', !allowed && 'cursor-not-allowed opacity-50')}
+                      className={cn('flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 hover:bg-(--d-surface-2)', !allowed && 'cursor-not-allowed opacity-50')}
                     >
                       <input
                         type="checkbox"
@@ -433,8 +433,8 @@ function RoleDialog({ team, role, onClose }: { team: TeamView; role: TeamRoleVie
                         onChange={() => toggle(p.key)}
                       />
                       <span>
-                        <span className="block text-sm text-[#091426]">{p.label}</span>
-                        <span className="block text-xs text-[#64748b]">{allowed ? p.description : 'Only the owner can give this out.'}</span>
+                        <span className="block text-sm text-(--d-ink)">{p.label}</span>
+                        <span className="block text-xs text-(--d-muted)">{allowed ? p.description : 'Only the owner can give this out.'}</span>
                       </span>
                     </label>
                   );
@@ -442,12 +442,12 @@ function RoleDialog({ team, role, onClose }: { team: TeamView; role: TeamRoleVie
               </div>
             ))}
           </fieldset>
-          <p className="text-xs text-[#64748b]">Payouts, billing and buying AI credit always stay with the owner.</p>
+          <p className="text-xs text-(--d-muted)">Payouts, billing and buying AI credit always stay with the owner.</p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!name.trim() || save.isPending} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button type="submit" disabled={!name.trim() || save.isPending} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               {save.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
               {role ? 'Save role' : 'Create role'}
             </Button>
@@ -512,11 +512,11 @@ function InviteDialog({ team, onClose, onNewRole }: { team: TeamView; onClose: (
               </SelectContent>
             </Select>
             {role && (
-              <p className="text-xs leading-relaxed text-[#64748b]">
+              <p className="text-xs leading-relaxed text-(--d-muted)">
                 {role.permissions.length === 0 ? 'This role has no permissions yet.' : `Can: ${role.permissions.map((p) => labels.get(p) ?? p).join(', ')}.`}
               </p>
             )}
-            <button type="button" onClick={onNewRole} className="text-xs font-semibold text-[#0058be] hover:underline">
+            <button type="button" onClick={onNewRole} className="text-xs font-semibold text-(--d-accent) hover:underline">
               Need a different role? Create one
             </button>
           </div>
@@ -524,7 +524,7 @@ function InviteDialog({ team, onClose, onNewRole }: { team: TeamView; onClose: (
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!validEmail || !roleId || send.isPending} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button type="submit" disabled={!validEmail || !roleId || send.isPending} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               {send.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
               Send invite
             </Button>

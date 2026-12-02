@@ -50,7 +50,7 @@ export default function AdminProductsPage() {
           ) : (
             <div className="space-y-2">
               {data?.content.map((product) => (
-                <div key={product.id} className="flex items-center gap-4 p-4 rounded-lg border border-border bg-white">
+                <div key={product.id} className="flex items-center gap-4 p-4 rounded-lg border border-border bg-(--d-surface)">
                   <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-muted shrink-0">
                     {product.image ? (
                       <Image src={product.image} alt={product.name} fill className="object-cover" unoptimized />

@@ -46,11 +46,11 @@ function SettingsForm({ initial }: { initial: BankTransferSettings }) {
   const set = (k: keyof BankTransferSettings) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-        <form className="space-y-5 rounded-2xl bg-white p-5 shadow-card-md" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <form className="space-y-5 rounded-2xl bg-(--d-surface) p-5 shadow-card-md" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <label className="flex items-center justify-between gap-4">
             <span>
-              <span className="block text-sm font-semibold text-[#091426]">Accept bank transfers</span>
-              <span className="block text-xs text-[#64748b]">Shown at checkout next to online payment.</span>
+              <span className="block text-sm font-semibold text-(--d-ink)">Accept bank transfers</span>
+              <span className="block text-xs text-(--d-muted)">Shown at checkout next to online payment.</span>
             </span>
             <Switch checked={form.enabled} onCheckedChange={(v) => setForm((f) => ({ ...f, enabled: v }))} />
           </label>

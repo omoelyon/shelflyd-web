@@ -91,9 +91,9 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#091426] font-heading">Settings</h1>
+        <h1 className="text-2xl font-bold text-(--d-ink) font-heading">Settings</h1>
         {access && !isOwner && (
-          <p className="mt-1 text-sm text-[#64748b]">
+          <p className="mt-1 text-sm text-(--d-muted)">
             {can('SETTINGS_MANAGE', 'STOREFRONT_MANAGE', 'INVOICING_MANAGE', 'DOMAIN_MANAGE')
               ? `You see the settings your role (${access.roleName}) covers. Payouts, billing and AI credit stay with the owner.`
               : `Your role (${access.roleName}) doesn't include any settings. Ask the business owner if you need to change something.`}
@@ -102,19 +102,19 @@ export default function SettingsPage() {
       </div>
 
       {canSettings && (
-        <section aria-labelledby="store-details" className="divide-y divide-[#eef2f6] rounded-2xl border border-[#eef2f6] bg-white">
+        <section aria-labelledby="store-details" className="divide-y divide-(--d-line) rounded-2xl border border-(--d-line) bg-(--d-surface)">
           <div className="p-5 sm:p-6">
-            <h2 id="store-details" className="text-sm font-semibold text-[#091426]">Store details</h2>
-            <p className="mb-4 text-xs text-[#64748b]">Your business name and what you sell.</p>
+            <h2 id="store-details" className="text-sm font-semibold text-(--d-ink)">Store details</h2>
+            <p className="mb-4 text-xs text-(--d-muted)">Your business name and what you sell.</p>
             <BrandIdentityForm business={business} />
           </div>
           <div className="p-5 sm:p-6">
-            <h2 className="mb-4 text-sm font-semibold text-[#091426]">Logo</h2>
+            <h2 className="mb-4 text-sm font-semibold text-(--d-ink)">Logo</h2>
             <LogoUploader business={business} />
           </div>
           <div className="p-5 sm:p-6">
-            <h2 className="text-sm font-semibold text-[#091426]">Brand colour</h2>
-            <p className="mb-4 text-xs text-[#64748b]">Used across your store and dashboard.</p>
+            <h2 className="text-sm font-semibold text-(--d-ink)">Brand colour</h2>
+            <p className="mb-4 text-xs text-(--d-muted)">Used across your store and dashboard.</p>
             <ThemeColorPicker business={business} />
           </div>
         </section>
@@ -122,18 +122,18 @@ export default function SettingsPage() {
 
       {visible.length > 0 && (
         <nav aria-label="More settings">
-          <ul className="divide-y divide-[#eef2f6] overflow-hidden rounded-2xl border border-[#eef2f6] bg-white">
+          <ul className="divide-y divide-(--d-line) overflow-hidden rounded-2xl border border-(--d-line) bg-(--d-surface)">
             {visible.map(({ href, icon: Icon, title, text }) => (
               <li key={href}>
-                <Link href={href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[#f8fafc]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#475569]">
+                <Link href={href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-(--d-surface-2)">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--d-muted-bg) text-(--d-ink-3)">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-[#091426]">{title}</span>
-                    <span className="block truncate text-xs text-[#64748b]">{text}</span>
+                    <span className="block text-sm font-medium text-(--d-ink)">{title}</span>
+                    <span className="block truncate text-xs text-(--d-muted)">{text}</span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[#94a3b8] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-(--d-faint) transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             ))}

@@ -88,8 +88,8 @@ export default function SellerOrderActions({
             Buyer notified · {format(parseDate(order.readyForPickupAt), 'dd MMM, HH:mm')}
           </p>
         ) : confirmingReady ? (
-          <div className="rounded-xl bg-[#f8f9ff] p-3 space-y-2">
-            <p className="text-xs text-[#64748b]">
+          <div className="rounded-xl bg-(--d-surface-2) p-3 space-y-2">
+            <p className="text-xs text-(--d-muted)">
               The buyer is emailed their pickup pass and told the order is ready to collect.
             </p>
             <div className="flex gap-2">
@@ -110,7 +110,7 @@ export default function SellerOrderActions({
       )}
 
       {!pickup && courier && (
-        <div className="flex items-start gap-2 text-xs text-[#64748b]">
+        <div className="flex items-start gap-2 text-xs text-(--d-muted)">
           <Truck className="h-3.5 w-3.5 mt-0.5 shrink-0" aria-hidden="true" />
           <p>
             This delivery is tracked by the courier and updates by itself.
@@ -121,7 +121,7 @@ export default function SellerOrderActions({
                   href={shipment.trackingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#0058be] hover:underline"
+                  className="inline-flex items-center gap-1 text-(--d-accent) hover:underline"
                 >
                   Track package <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>

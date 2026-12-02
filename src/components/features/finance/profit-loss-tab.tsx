@@ -64,9 +64,9 @@ function Breakdown({ pl, onOpenExpenses }: { pl: ProfitLoss; onOpenExpenses: () 
   const max = Math.max(1, ...rows.map((r) => Math.abs(r.value ?? 0)));
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md p-5">
-      <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em]">Where the money went</p>
-      <p className="mt-0.5 text-xs text-[#64748b]">
+    <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+      <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em]">Where the money went</p>
+      <p className="mt-0.5 text-xs text-(--d-muted)">
         {shortDate(pl.from)} to {shortDate(pl.to)}. Revenue, fees and refunds follow the same rules as your Earnings page.
       </p>
 
@@ -78,36 +78,36 @@ function Breakdown({ pl, onOpenExpenses }: { pl: ProfitLoss; onOpenExpenses: () 
           const barColor =
             r.kind === 'in' ? '#0058be' : r.kind === 'out' ? '#f87171' : negativeTotal ? '#dc2626' : r.label === 'Net profit' ? '#059669' : '#091426';
           return (
-            <li key={r.label} className={cn('py-3', r.kind === 'total' && 'bg-[#f8f9ff]/60 -mx-5 px-5')}>
+            <li key={r.label} className={cn('py-3', r.kind === 'total' && 'bg-(--d-surface-2)/60 -mx-5 px-5')}>
               <div className="flex items-baseline justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={cn('text-sm', r.kind === 'total' ? 'font-bold text-[#091426]' : 'font-medium text-[#334155]')}>
-                    {r.kind === 'out' && <span className="mr-1 text-[#94a3b8]" aria-hidden>−</span>}
+                  <p className={cn('text-sm', r.kind === 'total' ? 'font-bold text-(--d-ink)' : 'font-medium text-(--d-ink-2)')}>
+                    {r.kind === 'out' && <span className="mr-1 text-(--d-faint)" aria-hidden>−</span>}
                     {r.label}
                   </p>
-                  {r.note && known && <p className="text-xs text-[#64748b]">{r.note}</p>}
+                  {r.note && known && <p className="text-xs text-(--d-muted)">{r.note}</p>}
                 </div>
                 {known ? (
                   <p
                     className={cn(
                       'shrink-0 text-sm tabular-nums',
                       r.kind === 'total' ? 'font-bold' : 'font-medium',
-                      negativeTotal ? 'text-[#dc2626]' : 'text-[#091426]',
+                      negativeTotal ? 'text-[#dc2626]' : 'text-(--d-ink)',
                     )}
                   >
                     {naira(r.value as number)}
                   </p>
                 ) : (
-                  <p className="shrink-0 text-xs text-[#94a3b8]">{r.missing ?? '—'}</p>
+                  <p className="shrink-0 text-xs text-(--d-faint)">{r.missing ?? '—'}</p>
                 )}
               </div>
               {known && (
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#f1f5f9]" aria-hidden>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-(--d-muted-bg)" aria-hidden>
                   <div className="h-full rounded-full transition-[width] duration-500 ease-out" style={{ width: `${width}%`, backgroundColor: barColor }} />
                 </div>
               )}
               {r.action && (
-                <button type="button" onClick={r.action.onClick} className="mt-1 text-xs font-semibold text-[#0058be] hover:underline">
+                <button type="button" onClick={r.action.onClick} className="mt-1 text-xs font-semibold text-(--d-accent) hover:underline">
                   {r.action.label}
                 </button>
               )}
@@ -173,10 +173,10 @@ function CostCoverage({ pl }: { pl: ProfitLoss }) {
           )}
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/dashboard/inventory?filter=nocost" className="inline-flex h-8 items-center rounded-lg bg-[#091426] px-3 text-xs font-semibold text-white hover:bg-[#091426]/90">
+            <Link href="/dashboard/inventory?filter=nocost" className="inline-flex h-8 items-center rounded-lg bg-(--d-strong) px-3 text-xs font-semibold text-white hover:bg-(--d-strong)/90">
               Add cost prices
             </Link>
-            <Link href="/dashboard/products" className="inline-flex h-8 items-center rounded-lg border border-[#fcd34d] bg-white px-3 text-xs font-semibold text-[#92400e] hover:bg-[#fffbeb]">
+            <Link href="/dashboard/products" className="inline-flex h-8 items-center rounded-lg border border-[#fcd34d] bg-(--d-surface) px-3 text-xs font-semibold text-[#92400e] hover:bg-[#fffbeb]">
               Open products
             </Link>
           </div>
@@ -211,7 +211,7 @@ function ProductTable({ products }: { products: ProfitLossProduct[] }) {
       <button
         type="button"
         onClick={() => setSort((s) => (s.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }))}
-        className={cn('inline-flex items-center gap-1 font-semibold', active ? 'text-[#091426]' : 'text-[#64748b] hover:text-[#091426]')}
+        className={cn('inline-flex items-center gap-1 font-semibold', active ? 'text-(--d-ink)' : 'text-(--d-muted) hover:text-(--d-ink)')}
         aria-label={`Sort by ${label}`}
       >
         {label}
@@ -221,34 +221,34 @@ function ProductTable({ products }: { products: ProfitLossProduct[] }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md p-5">
-      <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em] mb-3">By product</p>
+    <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+      <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em] mb-3">By product</p>
       {sorted.length === 0 ? (
-        <p className="py-6 text-center text-sm text-[#64748b]">No product sales in this period.</p>
+        <p className="py-6 text-center text-sm text-(--d-muted)">No product sales in this period.</p>
       ) : (
         <div className="overflow-x-auto -mx-5 px-5">
           <table className="w-full min-w-[620px] text-sm">
             <thead>
               <tr className="border-b border-[rgba(9,20,38,0.08)] text-left text-xs">
-                <th className="pb-2 pr-3 font-semibold text-[#64748b]">Product</th>
+                <th className="pb-2 pr-3 font-semibold text-(--d-muted)">Product</th>
                 <th className="pb-2 pr-3 text-right">{header('unitsSold', 'Units')}</th>
                 <th className="pb-2 pr-3 text-right">{header('revenue', 'Revenue')}</th>
-                <th className="pb-2 pr-3 text-right font-semibold text-[#64748b]">Cost</th>
-                <th className="pb-2 pr-3 text-right font-semibold text-[#64748b]">Margin</th>
+                <th className="pb-2 pr-3 text-right font-semibold text-(--d-muted)">Cost</th>
+                <th className="pb-2 pr-3 text-right font-semibold text-(--d-muted)">Margin</th>
                 <th className="pb-2 text-right">{header('marginPct', 'Margin %')}</th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((p) => (
                 <tr key={p.productId} className="border-b border-[rgba(9,20,38,0.05)] last:border-0">
-                  <td className="py-2.5 pr-3 font-medium text-[#091426]">{p.name}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-[#334155]">{p.unitsSold.toLocaleString()}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-[#091426]">{naira(p.revenue)}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-[#334155]">{p.cogs != null ? naira(p.cogs) : '—'}</td>
+                  <td className="py-2.5 pr-3 font-medium text-(--d-ink)">{p.name}</td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-(--d-ink-2)">{p.unitsSold.toLocaleString()}</td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-(--d-ink)">{naira(p.revenue)}</td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-(--d-ink-2)">{p.cogs != null ? naira(p.cogs) : '—'}</td>
                   <td
                     className={cn(
                       'py-2.5 pr-3 text-right tabular-nums',
-                      p.margin == null ? 'text-[#94a3b8]' : p.margin < 0 ? 'text-[#dc2626]' : 'text-[#091426]',
+                      p.margin == null ? 'text-(--d-faint)' : p.margin < 0 ? 'text-[#dc2626]' : 'text-(--d-ink)',
                     )}
                   >
                     {p.margin != null ? naira(p.margin) : '—'}
@@ -256,7 +256,7 @@ function ProductTable({ products }: { products: ProfitLossProduct[] }) {
                   <td
                     className={cn(
                       'py-2.5 text-right tabular-nums font-semibold',
-                      p.marginPct == null ? 'text-[#94a3b8]' : p.marginPct < 0 ? 'text-[#dc2626]' : p.marginPct < 15 ? 'text-[#d97706]' : 'text-[#059669]',
+                      p.marginPct == null ? 'text-(--d-faint)' : p.marginPct < 0 ? 'text-[#dc2626]' : p.marginPct < 15 ? 'text-[#d97706]' : 'text-[#059669]',
                     )}
                   >
                     {percent(p.marginPct)}
@@ -317,14 +317,14 @@ export default function ProfitLossTab({ onOpenExpenses }: { onOpenExpenses: () =
           <Skeleton className="h-96 rounded-2xl" />
         </div>
       ) : isError || !data ? (
-        <div className="bg-white rounded-2xl shadow-card-md p-8 text-center">
-          <p className="text-sm text-[#64748b]">We couldn’t load your profit and loss.</p>
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-8 text-center">
+          <p className="text-sm text-(--d-muted)">We couldn’t load your profit and loss.</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
             Try again
           </Button>
         </div>
       ) : data.revenue === 0 && data.expenses.total === 0 && data.byProduct.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card-md">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md">
           <EmptyState
             icon={Receipt}
             title="Nothing to report for this period"

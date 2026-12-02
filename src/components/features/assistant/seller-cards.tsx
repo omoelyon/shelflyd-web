@@ -9,7 +9,7 @@ import type { MetricItem } from '@/types/assistant';
 import type { AnyCard } from '@/components/features/ai-chat/use-ai-chat';
 import { QuickReplies, type CardContext } from '@/components/features/ai-chat/chat-view';
 
-const shell = 'rounded-2xl border border-[rgba(9,20,38,0.08)] bg-white shadow-sm';
+const shell = 'rounded-2xl border border-[rgba(9,20,38,0.08)] bg-(--d-surface) shadow-sm';
 
 function format(value: number | null | undefined, kind: string): string {
   if (value == null) return '—';
@@ -22,8 +22,8 @@ function Heading({ title, subtitle }: { title?: unknown; subtitle?: unknown }) {
   if (!title && !subtitle) return null;
   return (
     <div className="px-3.5 pt-3">
-      {title ? <p className="text-[13px] font-semibold text-[#091426]">{String(title)}</p> : null}
-      {subtitle ? <p className="text-[11px] text-[#64748b]">{String(subtitle)}</p> : null}
+      {title ? <p className="text-[13px] font-semibold text-(--d-ink)">{String(title)}</p> : null}
+      {subtitle ? <p className="text-[11px] text-(--d-muted)">{String(subtitle)}</p> : null}
     </div>
   );
 }
@@ -40,16 +40,16 @@ function MetricsCard({ card }: { card: AnyCard }) {
           const flat = m.changePct == null || m.changePct === 0;
           return (
             <div key={m.label} className="py-1.5">
-              <dt className="text-[11px] text-[#64748b]">{m.label}</dt>
-              <dd className="text-base font-bold tabular-nums text-[#091426]">{format(m.value, m.format)}</dd>
+              <dt className="text-[11px] text-(--d-muted)">{m.label}</dt>
+              <dd className="text-base font-bold tabular-nums text-(--d-ink)">{format(m.value, m.format)}</dd>
               {!flat && (
                 <dd className={cn('flex items-center gap-0.5 text-[11px] font-medium tabular-nums', up ? 'text-emerald-700' : 'text-rose-700')}>
                   {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                   {Math.abs(Number(m.changePct)).toFixed(0)}%
-                  <span className="font-normal text-[#94a3b8]">&nbsp;was {format(m.previous, m.format)}</span>
+                  <span className="font-normal text-(--d-faint)">&nbsp;was {format(m.previous, m.format)}</span>
                 </dd>
               )}
-              {flat && m.previous != null && <dd className="text-[11px] text-[#94a3b8]">was {format(m.previous, m.format)}</dd>}
+              {flat && m.previous != null && <dd className="text-[11px] text-(--d-faint)">was {format(m.previous, m.format)}</dd>}
             </div>
           );
         })}
@@ -74,7 +74,7 @@ function ChartCard({ card }: { card: AnyCard }) {
     <div className={shell}>
       <Heading title={card.title} subtitle={card.subtitle} />
       {empty ? (
-        <p className="px-3.5 pb-3.5 pt-2 text-xs text-[#64748b]">No sales in this period yet.</p>
+        <p className="px-3.5 pb-3.5 pt-2 text-xs text-(--d-muted)">No sales in this period yet.</p>
       ) : (
         <div className="h-40 px-1.5 pb-2 pt-2">
           <ResponsiveContainer width="100%" height="100%">
@@ -101,7 +101,7 @@ function ChartCard({ card }: { card: AnyCard }) {
         </div>
       )}
       {series.length > 1 && !empty && (
-        <div className="flex gap-3 px-3.5 pb-3 text-[11px] text-[#64748b]">
+        <div className="flex gap-3 px-3.5 pb-3 text-[11px] text-(--d-muted)">
           {series.map((s, j) => (
             <span key={s.name} className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-sm" style={{ background: colors[j % colors.length] }} aria-hidden="true" />
@@ -138,12 +138,12 @@ function TableCard({ card, onNavigate }: { card: AnyCard; onNavigate: () => void
     <div className={cn(shell, 'overflow-hidden')}>
       <Heading title={card.title} subtitle={card.subtitle} />
       {rows.length === 0 ? (
-        <p className="px-3.5 pb-3.5 pt-2 text-xs text-[#64748b]">Nothing to show.</p>
+        <p className="px-3.5 pb-3.5 pt-2 text-xs text-(--d-muted)">Nothing to show.</p>
       ) : (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-[12px]">
             <thead>
-              <tr className="border-y border-[#eef2f7] bg-[#f8f9ff] text-[10px] uppercase tracking-wide text-[#64748b]">
+              <tr className="border-y border-(--d-line) bg-(--d-surface-2) text-[10px] uppercase tracking-wide text-(--d-muted)">
                 {columns.map((c) => (
                   <th key={c.key} className={cn('px-3 py-1.5 font-semibold', c.align === 'right' ? 'text-right' : 'text-left')}>
                     {c.label}
@@ -151,9 +151,9 @@ function TableCard({ card, onNavigate }: { card: AnyCard; onNavigate: () => void
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eef2f7]">
+            <tbody className="divide-y divide-(--d-line)">
               {rows.map((row, i) => (
-                <tr key={i} className={cn(row.href ? 'cursor-pointer hover:bg-[#f8f9ff]' : '')}>
+                <tr key={i} className={cn(row.href ? 'cursor-pointer hover:bg-(--d-surface-2)' : '')}>
                   {columns.map((c, j) => {
                     const v = row[c.key];
                     const content =
@@ -163,14 +163,14 @@ function TableCard({ card, onNavigate }: { card: AnyCard; onNavigate: () => void
                       )
                       : String(v ?? '—');
                     const cell = j === 0 && typeof row.href === 'string' ? (
-                      <Link href={row.href} onClick={onNavigate} className="font-medium text-[#0058be] hover:underline">
+                      <Link href={row.href} onClick={onNavigate} className="font-medium text-(--d-accent) hover:underline">
                         {content}
                       </Link>
                     ) : (
                       content
                     );
                     return (
-                      <td key={c.key} className={cn('px-3 py-1.5 tabular-nums', c.align === 'right' ? 'text-right' : 'text-left', j === 0 && 'font-medium text-[#091426]')}>
+                      <td key={c.key} className={cn('px-3 py-1.5 tabular-nums', c.align === 'right' ? 'text-right' : 'text-left', j === 0 && 'font-medium text-(--d-ink)')}>
                         {cell}
                       </td>
                     );
@@ -184,7 +184,7 @@ function TableCard({ card, onNavigate }: { card: AnyCard; onNavigate: () => void
       {typeof card.note === 'string' && <p className="px-3.5 pt-2 text-[11px] text-amber-700">{card.note}</p>}
       {link && (
         <div className="px-3.5 py-2.5">
-          <Link href={link.href} onClick={onNavigate} className="inline-flex items-center gap-1 text-xs font-semibold text-[#0058be] hover:underline">
+          <Link href={link.href} onClick={onNavigate} className="inline-flex items-center gap-1 text-xs font-semibold text-(--d-accent) hover:underline">
             {link.label} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
@@ -200,7 +200,7 @@ function LinkCard({ card, onNavigate }: { card: AnyCard; onNavigate: () => void 
     <Link
       href={String(card.href)}
       onClick={onNavigate}
-      className="flex items-center justify-between gap-3 rounded-xl bg-[#091426] px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#091426]/90"
+      className="flex items-center justify-between gap-3 rounded-xl bg-(--d-strong) px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-(--d-strong)/90"
     >
       <span>
         {String(card.label)}

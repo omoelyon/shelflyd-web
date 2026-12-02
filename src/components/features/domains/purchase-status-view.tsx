@@ -28,7 +28,7 @@ export default function PurchaseStatusView({ purchase, loading, slow, error, onR
     <Card className="sf-scale-in" aria-live="polite">
       <CardContent className="flex items-start gap-3 pt-6">
         {inFlight ? (
-          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[#0058be]" aria-hidden="true" />
+          <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-(--d-accent)" aria-hidden="true" />
         ) : status === 'REGISTERED' ? (
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
         ) : (
@@ -37,8 +37,8 @@ export default function PurchaseStatusView({ purchase, loading, slow, error, onR
         <div className="min-w-0 flex-1 space-y-1">
           {error ? (
             <>
-              <h2 className="text-sm font-semibold text-[#091426]">We couldn’t check your purchase</h2>
-              <p className="text-sm text-[#64748b]">{error}</p>
+              <h2 className="text-sm font-semibold text-(--d-ink)">We couldn’t check your purchase</h2>
+              <p className="text-sm text-(--d-muted)">{error}</p>
               {onRetry && (
                 <Button type="button" size="sm" variant="outline" onClick={onRetry} className="mt-2">
                   Try again
@@ -47,10 +47,10 @@ export default function PurchaseStatusView({ purchase, loading, slow, error, onR
             </>
           ) : inFlight ? (
             <>
-              <h2 className="text-sm font-semibold text-[#091426]">
+              <h2 className="text-sm font-semibold text-(--d-ink)">
                 {status === 'PAID' ? `Registering ${domain ?? 'your domain'}…` : 'Confirming your payment…'}
               </h2>
-              <p className="text-sm text-[#64748b]">
+              <p className="text-sm text-(--d-muted)">
                 {slow
                   ? 'This is taking longer than usual. You can leave this page: the result will show here once it is done.'
                   : 'This usually takes under a minute. Please keep this page open.'}
@@ -58,21 +58,21 @@ export default function PurchaseStatusView({ purchase, loading, slow, error, onR
             </>
           ) : status === 'REGISTERED' ? (
             <>
-              <h2 className="text-sm font-semibold text-[#091426]">{domain} is yours</h2>
-              <p className="text-sm text-[#64748b]">
+              <h2 className="text-sm font-semibold text-(--d-ink)">{domain} is yours</h2>
+              <p className="text-sm text-(--d-muted)">
                 {purchase?.message ?? 'We are connecting it to your store now. It can take a few minutes before it opens.'}
               </p>
             </>
           ) : (
             <>
-              <h2 className="text-sm font-semibold text-[#091426]">We couldn’t register {domain ?? 'this domain'}</h2>
-              <p className="text-sm text-[#64748b]">
+              <h2 className="text-sm font-semibold text-(--d-ink)">We couldn’t register {domain ?? 'this domain'}</h2>
+              <p className="text-sm text-(--d-muted)">
                 {purchase?.message ?? 'Nothing was added to your store. If you were charged, the payment will be refunded.'}
               </p>
             </>
           )}
           {purchase && !inFlight && !error && (
-            <p className="text-xs text-[#94a3b8]">Reference {purchase.reference} · {formatNaira(purchase.amountNgn)}</p>
+            <p className="text-xs text-(--d-faint)">Reference {purchase.reference} · {formatNaira(purchase.amountNgn)}</p>
           )}
         </div>
         {onDismiss && !inFlight && (

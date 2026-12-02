@@ -69,12 +69,12 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
   );
 
   return (
-    <section aria-labelledby="setup-heading" className="bg-white rounded-2xl shadow-card-md p-5">
+    <section aria-labelledby="setup-heading" className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="setup-heading" className="font-bold text-base text-[#091426] font-heading">
+        <h2 id="setup-heading" className="font-bold text-base text-(--d-ink) font-heading">
           Get your store ready
         </h2>
-        <p className="text-xs font-medium text-[#64748b] shrink-0">
+        <p className="text-xs font-medium text-(--d-muted) shrink-0">
           {status.completed} of {status.total} done
         </p>
       </div>
@@ -85,12 +85,12 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-label="Store setup progress"
-        className="mt-3 h-1.5 rounded-full bg-[#e2e8f0] overflow-hidden"
+        className="mt-3 h-1.5 rounded-full bg-(--d-line-strong) overflow-hidden"
       >
-        <div className="h-full rounded-full bg-[#0058be] transition-all duration-500" style={{ width: `${percent}%` }} />
+        <div className="h-full rounded-full bg-(--d-accent-strong) transition-all duration-500" style={{ width: `${percent}%` }} />
       </div>
 
-      <ul className="mt-2 divide-y divide-[#f1f5f9]">
+      <ul className="mt-2 divide-y divide-(--d-line)">
         {steps.map((step) => {
           const copy = STEP_COPY[step.key];
           const Icon = copy.icon;
@@ -99,7 +99,7 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
               <div
                 className={cn(
                   'h-8 w-8 rounded-full flex items-center justify-center shrink-0',
-                  step.done ? 'bg-emerald-100 text-emerald-700' : 'bg-[#eff4ff] text-[#0058be]',
+                  step.done ? 'bg-emerald-100 text-emerald-700' : 'bg-(--d-accent-soft) text-(--d-accent)',
                 )}
                 aria-hidden="true"
               >
@@ -107,11 +107,11 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
               </div>
 
               <div className="flex-1 min-w-0">
-                <p className={cn('text-sm', step.done ? 'text-[#64748b]' : 'font-semibold text-[#091426]')}>
+                <p className={cn('text-sm', step.done ? 'text-(--d-muted)' : 'font-semibold text-(--d-ink)')}>
                   {copy.title}
                   {step.done && <span className="sr-only"> (done)</span>}
                 </p>
-                {!step.done && <p className="text-xs text-[#64748b] mt-0.5 leading-relaxed">{copy.reason}</p>}
+                {!step.done && <p className="text-xs text-(--d-muted) mt-0.5 leading-relaxed">{copy.reason}</p>}
               </div>
 
               {!step.done && (
@@ -121,7 +121,7 @@ export default function SetupChecklist({ status }: { status: SetupStatus }) {
                   className={cn(
                     buttonVariants({ size: 'sm', variant: step.required ? 'default' : 'outline' }),
                     'shrink-0 h-8 px-3',
-                    step.required && 'bg-[#0058be] text-white hover:bg-[#0058be]/90',
+                    step.required && 'bg-(--d-accent-strong) text-white hover:bg-(--d-accent-strong)/90',
                   )}
                 >
                   {copy.cta}

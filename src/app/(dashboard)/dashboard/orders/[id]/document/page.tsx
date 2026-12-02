@@ -50,11 +50,11 @@ function SellerDocument({ params }: { params: Promise<{ id: string }> }) {
 
   const toolbar = (
     <>
-      <Link href={`/dashboard/orders/${orderId}`} className="mr-1 inline-flex items-center gap-1 text-sm text-[#64748b] transition-colors hover:text-[#091426]">
+      <Link href={`/dashboard/orders/${orderId}`} className="mr-1 inline-flex items-center gap-1 text-sm text-(--d-muted) transition-colors hover:text-(--d-ink)">
         <ArrowLeft className="h-4 w-4" />
         Order #{orderId}
       </Link>
-      <nav aria-label="Document type" className="flex flex-wrap gap-1 rounded-xl bg-[#f8f9ff] p-1">
+      <nav aria-label="Document type" className="flex flex-wrap gap-1 rounded-xl bg-(--d-surface-2) p-1">
         {tabs.map((d) => (
           <Link
             key={d.type}
@@ -63,7 +63,7 @@ function SellerDocument({ params }: { params: Promise<{ id: string }> }) {
             title={d.hint}
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
-              d.type === type ? 'bg-[#091426] text-white shadow-sm' : 'text-[#64748b] hover:text-[#091426]',
+              d.type === type ? 'bg-(--d-strong) text-white shadow-sm' : 'text-(--d-muted) hover:text-(--d-ink)',
             )}
           >
             {d.label}

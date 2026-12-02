@@ -111,7 +111,7 @@ function sampleDocument(v: Values, shopName: string, logo: string | null): Docum
 function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-sm font-medium text-[#091426]">
+      <Label htmlFor={id} className="text-sm font-medium text-(--d-ink)">
         {label}
       </Label>
       {children}
@@ -120,7 +120,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
           {error}
         </p>
       ) : (
-        hint && <p className="text-xs text-[#64748b]">{hint}</p>
+        hint && <p className="text-xs text-(--d-muted)">{hint}</p>
       )}
     </div>
   );
@@ -158,7 +158,7 @@ export default function InvoicingForm({ initial }: { initial: InvoicingSettings 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <form
-        className="space-y-5 rounded-2xl bg-white p-5 shadow-card-md"
+        className="space-y-5 rounded-2xl bg-(--d-surface) p-5 shadow-card-md"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -187,13 +187,13 @@ export default function InvoicingForm({ initial }: { initial: InvoicingSettings 
           </Field>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-[rgba(9,20,38,0.1)] bg-[#f8f9ff] p-4">
+        <div className="space-y-3 rounded-xl border border-(--d-line-strong) bg-(--d-surface-2) p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <Label htmlFor="vatRegistered" className="text-sm font-medium text-[#091426]">
+              <Label htmlFor="vatRegistered" className="text-sm font-medium text-(--d-ink)">
                 I am registered for VAT
               </Label>
-              <p className="mt-0.5 text-xs text-[#64748b]">
+              <p className="mt-0.5 text-xs text-(--d-muted)">
                 Your prices are treated as VAT-inclusive, and receipts show the VAT already inside the total. Leave this off if you are not registered, and no VAT is shown.
               </p>
             </div>
@@ -208,7 +208,7 @@ export default function InvoicingForm({ initial }: { initial: InvoicingSettings 
 
         <Field id="receiptNote" label="Note at the foot of documents" hint="For example your returns policy, bank details for transfers, or a thank-you." error={errors.receiptNote}>
           <Textarea id="receiptNote" rows={4} value={values.receiptNote} onChange={(e) => set('receiptNote', e.target.value)} placeholder="Thank you for shopping with us. Goods once sold can be exchanged within 7 days with this receipt." />
-          <p className={`text-right text-[11px] tabular-nums ${values.receiptNote.length > NOTE_MAX ? 'text-destructive' : 'text-[#94a3b8]'}`}>
+          <p className={`text-right text-[11px] tabular-nums ${values.receiptNote.length > NOTE_MAX ? 'text-destructive' : 'text-(--d-faint)'}`}>
             {values.receiptNote.length}/{NOTE_MAX}
           </p>
         </Field>
@@ -219,7 +219,7 @@ export default function InvoicingForm({ initial }: { initial: InvoicingSettings 
               Discard changes
             </Button>
           )}
-          <Button type="submit" disabled={!dirty || save.isPending} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+          <Button type="submit" disabled={!dirty || save.isPending} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
             {save.isPending ? (
               <>
                 <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -233,14 +233,14 @@ export default function InvoicingForm({ initial }: { initial: InvoicingSettings 
       </form>
 
       <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start" aria-label="Sample invoice">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#64748b]">How your invoices will look</p>
-        <div className="pointer-events-none max-h-[560px] select-none overflow-hidden rounded-2xl bg-[#eef2f7] p-2" aria-hidden>
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-(--d-muted)">How your invoices will look</p>
+        <div className="pointer-events-none max-h-[560px] select-none overflow-hidden rounded-2xl bg-(--d-muted-bg) p-2" aria-hidden>
           {/* A shrunken copy of the real document, so spacing and wording are exactly what buyers get. */}
           <div style={{ zoom: 0.5 }}>
             <DocumentView doc={preview} />
           </div>
         </div>
-        <p className="mt-2 text-xs text-[#64748b]">Sample items and prices. Real documents use each order&rsquo;s details.</p>
+        <p className="mt-2 text-xs text-(--d-muted)">Sample items and prices. Real documents use each order&rsquo;s details.</p>
       </aside>
     </div>
   );

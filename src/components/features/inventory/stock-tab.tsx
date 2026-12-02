@@ -64,7 +64,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
 
   if (cover.items.length === 0) {
     return (
-      <div className="rounded-2xl bg-white shadow-card-md">
+      <div className="rounded-2xl bg-(--d-surface) shadow-card-md">
         <EmptyState
           icon={Boxes}
           title="No products to track yet"
@@ -87,25 +87,25 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
               onClick={() => setFilter(f.key)}
               className={cn(
                 'h-8 rounded-full border px-3 text-xs font-medium transition-colors',
-                filter === f.key ? 'border-[#091426] bg-[#091426] text-white' : 'border-[rgba(9,20,38,0.15)] bg-white text-[#475569] hover:bg-[#f8f9ff]',
+                filter === f.key ? 'border-(--d-ink) bg-(--d-strong) text-white' : 'border-[rgba(9,20,38,0.15)] bg-(--d-surface) text-(--d-ink-3) hover:bg-(--d-surface-2)',
               )}
             >
-              {f.label} <span className={cn('tabular-nums', filter === f.key ? 'text-white/70' : 'text-[#94a3b8]')}>{counts[f.key]}</span>
+              {f.label} <span className={cn('tabular-nums', filter === f.key ? 'text-white/70' : 'text-(--d-faint)')}>{counts[f.key]}</span>
             </button>
           ))}
         </div>
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--d-faint)" aria-hidden="true" />
           <Input className="pl-8" placeholder="Search products" aria-label="Search products" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#64748b] shadow-card-md">Nothing matches. Try another filter or search.</div>
+        <div className="rounded-2xl bg-(--d-surface) p-10 text-center text-sm text-(--d-muted) shadow-card-md">Nothing matches. Try another filter or search.</div>
       ) : (
         <>
           {/* Wide screens: a table */}
-          <div className="hidden overflow-hidden rounded-2xl bg-white shadow-card-md md:block">
+          <div className="hidden overflow-hidden rounded-2xl bg-(--d-surface) shadow-card-md md:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -127,8 +127,8 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                       <div className="flex items-center gap-3">
                         <ProductThumb src={item.image} name={item.name} />
                         <div className="min-w-0">
-                          <p className="max-w-56 truncate text-sm font-medium text-[#091426]">{item.name}</p>
-                          <p className="text-xs text-[#64748b]">Counted in {item.baseUnit}</p>
+                          <p className="max-w-56 truncate text-sm font-medium text-(--d-ink)">{item.name}</p>
+                          <p className="text-xs text-(--d-muted)">Counted in {item.baseUnit}</p>
                         </div>
                       </div>
                     </TableCell>
@@ -139,14 +139,14 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                       </div>
                     </TableCell>
                     <TableCell className="text-right text-sm tabular-nums">
-                      <span className="font-semibold text-[#091426]">{formatQty(item.onHand)}</span> <span className="text-[#64748b]">{item.baseUnit}</span>
+                      <span className="font-semibold text-(--d-ink)">{formatQty(item.onHand)}</span> <span className="text-(--d-muted)">{item.baseUnit}</span>
                     </TableCell>
-                    <TableCell className="text-right text-sm tabular-nums text-[#475569]">{item.avgDailySales > 0 ? formatQty(item.avgDailySales) : '—'}</TableCell>
-                    <TableCell className="text-sm text-[#475569]">
+                    <TableCell className="text-right text-sm tabular-nums text-(--d-ink-3)">{item.avgDailySales > 0 ? formatQty(item.avgDailySales) : '—'}</TableCell>
+                    <TableCell className="text-sm text-(--d-ink-3)">
                       {daysLeft(item) ? (
                         <>
-                          <span className="font-medium text-[#091426]">{daysLeft(item)}</span>
-                          {item.runOutDate && <span className="block text-xs text-[#64748b]">Runs out about {formatDay(item.runOutDate)}</span>}
+                          <span className="font-medium text-(--d-ink)">{daysLeft(item)}</span>
+                          {item.runOutDate && <span className="block text-xs text-(--d-muted)">Runs out about {formatDay(item.runOutDate)}</span>}
                         </>
                       ) : (
                         '—'
@@ -157,7 +157,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                         <button
                           type="button"
                           onClick={() => setCostTarget({ productId: item.productId, name: item.name, baseUnit: item.baseUnit, costPrice: null })}
-                          className="text-xs font-medium text-[#0058be] hover:underline"
+                          className="text-xs font-medium text-(--d-accent) hover:underline"
                         >
                           Add cost price
                         </button>
@@ -189,38 +189,38 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
           {/* Phones: one card per product */}
           <ul className="space-y-3 md:hidden">
             {rows.map((item) => (
-              <li key={item.productId} className="rounded-2xl bg-white p-4 shadow-card-md">
+              <li key={item.productId} className="rounded-2xl bg-(--d-surface) p-4 shadow-card-md">
                 <div className="flex items-start gap-3">
                   <ProductThumb src={item.image} name={item.name} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#091426]">{item.name}</p>
+                    <p className="truncate text-sm font-semibold text-(--d-ink)">{item.name}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-1">
                       <CoverStatusChip status={item.status} />
                       {item.slowMover && <Tag>Slow mover</Tag>}
                     </div>
                   </div>
                   <p className="shrink-0 text-right text-sm tabular-nums">
-                    <span className="block text-lg font-bold text-[#091426] font-heading">{formatQty(item.onHand)}</span>
-                    <span className="text-xs text-[#64748b]">{item.baseUnit}</span>
+                    <span className="block text-lg font-bold text-(--d-ink) font-heading">{formatQty(item.onHand)}</span>
+                    <span className="text-xs text-(--d-muted)">{item.baseUnit}</span>
                   </p>
                 </div>
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    <dt className="text-[#64748b]">Sells per day</dt>
-                    <dd className="mt-0.5 font-medium tabular-nums text-[#091426]">{item.avgDailySales > 0 ? formatQty(item.avgDailySales) : '—'}</dd>
+                    <dt className="text-(--d-muted)">Sells per day</dt>
+                    <dd className="mt-0.5 font-medium tabular-nums text-(--d-ink)">{item.avgDailySales > 0 ? formatQty(item.avgDailySales) : '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748b]">Lasts</dt>
-                    <dd className="mt-0.5 font-medium text-[#091426]">{daysLeft(item) ?? '—'}</dd>
+                    <dt className="text-(--d-muted)">Lasts</dt>
+                    <dd className="mt-0.5 font-medium text-(--d-ink)">{daysLeft(item) ?? '—'}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#64748b]">Value</dt>
-                    <dd className="mt-0.5 font-medium tabular-nums text-[#091426]">
+                    <dt className="text-(--d-muted)">Value</dt>
+                    <dd className="mt-0.5 font-medium tabular-nums text-(--d-ink)">
                       {item.costPrice == null && canEdit ? (
                         <button
                           type="button"
                           onClick={() => setCostTarget({ productId: item.productId, name: item.name, baseUnit: item.baseUnit, costPrice: null })}
-                          className="text-xs font-medium text-[#0058be] hover:underline"
+                          className="text-xs font-medium text-(--d-accent) hover:underline"
                         >
                           Add cost price
                         </button>
@@ -232,7 +232,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                     </dd>
                   </div>
                 </dl>
-                {item.runOutDate && <p className="mt-2 text-xs text-[#64748b]">Runs out about {formatDay(item.runOutDate)}</p>}
+                {item.runOutDate && <p className="mt-2 text-xs text-(--d-muted)">Runs out about {formatDay(item.runOutDate)}</p>}
                 <div className="mt-3 flex gap-2">
                   {canStock && (
                   <Button type="button" size="sm" variant="outline" className="flex-1" onClick={() => onAdjust(item)}>

@@ -57,11 +57,11 @@ export default function ConnectDomainCard({ canManage }: { canManage: boolean })
               disabled={!canManage || connect.isPending}
               maxLength={253}
             />
-            <p className="text-xs text-[#64748b]">
+            <p className="text-xs text-(--d-muted)">
               A subdomain like <span className="font-medium">shop.yourbrand.com</span> is the easiest. A main domain like yourbrand.com works too.
             </p>
           </div>
-          <Button type="submit" disabled={!canManage || !hostname.trim() || connect.isPending} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+          <Button type="submit" disabled={!canManage || !hostname.trim() || connect.isPending} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
             <Link2 />
             {connect.isPending ? 'Adding…' : 'Connect domain'}
           </Button>

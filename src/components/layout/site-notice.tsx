@@ -6,7 +6,7 @@ import { usePlatformFeatures } from '@/lib/features';
 import { cn } from '@/lib/utils';
 
 const TONES = {
-  info: { box: 'bg-[#eff4ff] text-[#0b2a5b]', Icon: Info },
+  info: { box: 'bg-(--d-accent-soft) text-[#0b2a5b]', Icon: Info },
   warning: { box: 'bg-amber-50 text-amber-950', Icon: AlertTriangle },
   success: { box: 'bg-emerald-50 text-emerald-950', Icon: CheckCircle2 },
 } as const;

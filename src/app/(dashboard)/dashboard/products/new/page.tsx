@@ -142,12 +142,12 @@ export default function NewProductPage() {
   if (access && !can('PRODUCTS_MANAGE')) {
     return (
       <div className="max-w-xl mx-auto pt-6">
-        <div className="bg-white rounded-2xl shadow-card-md p-8 text-center space-y-3">
-          <h1 className="text-xl font-bold text-[#091426] font-heading">You can&apos;t add products</h1>
-          <p className="text-sm text-[#64748b]">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-8 text-center space-y-3">
+          <h1 className="text-xl font-bold text-(--d-ink) font-heading">You can&apos;t add products</h1>
+          <p className="text-sm text-(--d-muted)">
             Your role ({access.roleName}) doesn&apos;t include &ldquo;Add and edit products&rdquo;. Ask the business owner if you need it.
           </p>
-          <Link href="/dashboard/products" className="inline-flex h-9 items-center rounded-lg border border-[rgba(9,20,38,0.15)] px-4 text-sm font-medium text-[#091426] hover:bg-[#f8f9ff]">
+          <Link href="/dashboard/products" className="inline-flex h-9 items-center rounded-lg border border-[rgba(9,20,38,0.15)] px-4 text-sm font-medium text-(--d-ink) hover:bg-(--d-surface-2)">
             Back to products
           </Link>
         </div>
@@ -160,14 +160,14 @@ export default function NewProductPage() {
   if (published) {
     return (
       <div className="max-w-xl mx-auto pt-6">
-        <div className="bg-white rounded-2xl shadow-card-md p-8 text-center space-y-5">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-8 text-center space-y-5">
           <div className="mx-auto h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
             <CheckCircle2 className="h-7 w-7 text-green-600" />
           </div>
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-[#091426] font-heading">Product published</h1>
-            <p className="text-sm text-[#64748b]">
-              <span className="font-medium text-[#091426]">{published.name}</span> is live on your store.
+            <h1 className="text-2xl font-bold text-(--d-ink) font-heading">Product published</h1>
+            <p className="text-sm text-(--d-muted)">
+              <span className="font-medium text-(--d-ink)">{published.name}</span> is live on your store.
             </p>
           </div>
 
@@ -182,7 +182,7 @@ export default function NewProductPage() {
           )}
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
-            <Button onClick={startAnother} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button onClick={startAnother} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               Add another product
             </Button>
             {business?.slug && (
@@ -192,7 +192,7 @@ export default function NewProductPage() {
               </Button>
             )}
           </div>
-          <Link href="/dashboard/products" className="inline-block text-sm font-medium text-[#0058be] hover:underline">
+          <Link href="/dashboard/products" className="inline-block text-sm font-medium text-(--d-accent) hover:underline">
             Back to products
           </Link>
         </div>
@@ -210,7 +210,7 @@ export default function NewProductPage() {
       <div className="space-y-2">
         <Link
           href="/dashboard/products"
-          className="inline-flex items-center gap-1.5 text-sm text-[#64748b] hover:text-[#091426] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-(--d-muted) hover:text-(--d-ink) transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Products
@@ -225,14 +225,14 @@ export default function NewProductPage() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
           {/* ── Left: form cards ─────────────────────────────────────────────── */}
           <div className="space-y-6 min-w-0">
-            <section className="bg-white rounded-2xl shadow-card-md p-5 sm:p-6 space-y-5" aria-labelledby="details-heading">
-              <h2 id="details-heading" className="font-semibold text-[#091426] font-heading">
+            <section className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 sm:p-6 space-y-5" aria-labelledby="details-heading">
+              <h2 id="details-heading" className="font-semibold text-(--d-ink) font-heading">
                 Product details
               </h2>
 
               {/* Photos */}
               <div className="space-y-1.5">
-                <Label className="text-sm font-medium text-[#091426]">Photos</Label>
+                <Label className="text-sm font-medium text-(--d-ink)">Photos</Label>
                 <ProductImagesField
                   value={images}
                   onChange={(urls) => setValue('images', urls, { shouldValidate: true })}
@@ -242,7 +242,7 @@ export default function NewProductPage() {
 
               {/* Name */}
               <div className="space-y-1.5">
-                <Label htmlFor="product-name" className="text-sm font-medium text-[#091426]">
+                <Label htmlFor="product-name" className="text-sm font-medium text-(--d-ink)">
                   Product name
                 </Label>
                 <Input
@@ -258,13 +258,13 @@ export default function NewProductPage() {
               {/* Category */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="product-category" className="text-sm font-medium text-[#091426]">
-                    Category <span className="font-normal text-[#64748b]">(optional)</span>
+                  <Label htmlFor="product-category" className="text-sm font-medium text-(--d-ink)">
+                    Category <span className="font-normal text-(--d-muted)">(optional)</span>
                   </Label>
                   <button
                     type="button"
                     onClick={() => setCategoryDialogOpen(true)}
-                    className="text-xs font-medium text-[#0058be] hover:underline"
+                    className="text-xs font-medium text-(--d-accent) hover:underline"
                   >
                     New category
                   </button>
@@ -300,8 +300,8 @@ export default function NewProductPage() {
 
               {/* Description */}
               <div className="space-y-1.5">
-                <Label htmlFor="product-description" className="text-sm font-medium text-[#091426]">
-                  Description <span className="font-normal text-[#64748b]">(optional)</span>
+                <Label htmlFor="product-description" className="text-sm font-medium text-(--d-ink)">
+                  Description <span className="font-normal text-(--d-muted)">(optional)</span>
                 </Label>
                 <Textarea
                   id="product-description"
@@ -314,19 +314,19 @@ export default function NewProductPage() {
               </div>
             </section>
 
-            <section className="bg-white rounded-2xl shadow-card-md p-5 sm:p-6 space-y-5" aria-labelledby="price-heading">
-              <h2 id="price-heading" className="font-semibold text-[#091426] font-heading">
+            <section className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 sm:p-6 space-y-5" aria-labelledby="price-heading">
+              <h2 id="price-heading" className="font-semibold text-(--d-ink) font-heading">
                 Price and stock
               </h2>
 
               <div className="grid gap-5 sm:grid-cols-2">
                 {/* Price */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="product-price" className="text-sm font-medium text-[#091426]">
+                  <Label htmlFor="product-price" className="text-sm font-medium text-(--d-ink)">
                     Price
                   </Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#64748b] pointer-events-none" aria-hidden="true">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-(--d-muted) pointer-events-none" aria-hidden="true">
                       ₦
                     </span>
                     <Controller
@@ -357,8 +357,8 @@ export default function NewProductPage() {
 
                 {/* Stock */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="product-stock" className="text-sm font-medium text-[#091426]">
-                    In stock <span className="font-normal text-[#64748b]">(optional)</span>
+                  <Label htmlFor="product-stock" className="text-sm font-medium text-(--d-ink)">
+                    In stock <span className="font-normal text-(--d-muted)">(optional)</span>
                   </Label>
                   <Input
                     id="product-stock"
@@ -373,18 +373,18 @@ export default function NewProductPage() {
                   {errors.stock ? (
                     <p className="text-xs text-destructive">{errors.stock.message}</p>
                   ) : (
-                    <p className="text-xs text-[#64748b]">Leave blank if you don&apos;t track stock.</p>
+                    <p className="text-xs text-(--d-muted)">Leave blank if you don&apos;t track stock.</p>
                   )}
                 </div>
               </div>
 
               {/* Cost price: only the seller sees it */}
               <div className="space-y-1.5">
-                <Label htmlFor="product-cost" className="text-sm font-medium text-[#091426]">
-                  What it costs you <span className="font-normal text-[#64748b]">(optional)</span>
+                <Label htmlFor="product-cost" className="text-sm font-medium text-(--d-ink)">
+                  What it costs you <span className="font-normal text-(--d-muted)">(optional)</span>
                 </Label>
                 <div className="relative sm:max-w-xs">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#64748b] pointer-events-none" aria-hidden="true">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-(--d-muted) pointer-events-none" aria-hidden="true">
                     ₦
                   </span>
                   <Input
@@ -404,7 +404,7 @@ export default function NewProductPage() {
                       : `You make ${formatNaira(margin.amount)} on each ${unitName?.trim() || 'unit'} (${margin.pct}% margin).`}
                   </p>
                 ) : (
-                  <p className="text-xs text-[#64748b]">
+                  <p className="text-xs text-(--d-muted)">
                     What one {unitName?.trim() || 'unit'} costs you to buy or make. Only you see this. It is used to work out your profit.
                   </p>
                 )}
@@ -412,7 +412,7 @@ export default function NewProductPage() {
 
               {/* Unit */}
               <div className="space-y-2">
-                <Label htmlFor="product-unit" className="text-sm font-medium text-[#091426]">
+                <Label htmlFor="product-unit" className="text-sm font-medium text-(--d-ink)">
                   Sold per
                 </Label>
                 <Input
@@ -439,8 +439,8 @@ export default function NewProductPage() {
                         aria-pressed={active}
                         className={`h-8 px-3 rounded-full text-xs font-medium border transition-colors ${
                           active
-                            ? 'bg-[#091426] text-white border-[#091426]'
-                            : 'bg-white text-[#475569] border-[rgba(9,20,38,0.15)] hover:bg-[#f8f9ff]'
+                            ? 'bg-(--d-strong) text-white border-(--d-ink)'
+                            : 'bg-(--d-surface) text-(--d-ink-3) border-[rgba(9,20,38,0.15)] hover:bg-(--d-surface-2)'
                         }`}
                       >
                         {u}
@@ -459,7 +459,7 @@ export default function NewProductPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#0058be] text-white hover:bg-[#0058be]/90 min-w-36"
+                className="bg-(--d-accent-strong) text-white hover:bg-(--d-accent-strong)/90 min-w-36"
                 disabled={!isValid || publishMutation.isPending || imageUploading}
               >
                 {publishMutation.isPending ? (
@@ -478,7 +478,7 @@ export default function NewProductPage() {
 
           {/* ── Right: live preview ──────────────────────────────────────────── */}
           <aside className="lg:sticky lg:top-6 space-y-3" aria-label="Preview">
-            <p className="text-xs font-semibold text-[#64748b] uppercase tracking-[0.1em]">How it looks in your store</p>
+            <p className="text-xs font-semibold text-(--d-muted) uppercase tracking-[0.1em]">How it looks in your store</p>
             <ProductPreviewCard
               name={name ?? ''}
               description={description}
@@ -512,7 +512,7 @@ export default function NewProductPage() {
             }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="new-category-name" className="text-sm font-medium text-[#091426]">
+              <Label htmlFor="new-category-name" className="text-sm font-medium text-(--d-ink)">
                 Category name
               </Label>
               <Input
@@ -529,7 +529,7 @@ export default function NewProductPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-[#091426] text-white hover:bg-[#091426]/90"
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
                 disabled={!newCategoryName.trim() || createCategoryMutation.isPending}
               >
                 {createCategoryMutation.isPending ? 'Adding' : 'Add category'}

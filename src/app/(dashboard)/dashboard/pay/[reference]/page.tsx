@@ -54,7 +54,7 @@ export default function PlatformPayPage({ params }: { params: Promise<{ referenc
   };
 
   if (isLoading) return <Skeleton className="h-96 max-w-xl rounded-2xl" />;
-  if (error || !data) return <p className="text-sm text-[#64748b]">We couldn&apos;t find this payment.</p>;
+  if (error || !data) return <p className="text-sm text-(--d-muted)">We couldn&apos;t find this payment.</p>;
   const amount = `₦${Number(data.amount).toLocaleString()}`;
 
   const status = {
@@ -70,30 +70,30 @@ export default function PlatformPayPage({ params }: { params: Promise<{ referenc
     <div className="max-w-xl space-y-5">
       <PageHeader title="Pay Shelflyd by bank transfer" subtitle={data.description} />
       {status ? (
-        <div className="space-y-4 rounded-2xl bg-white p-8 text-center shadow-card-md">
+        <div className="space-y-4 rounded-2xl bg-(--d-surface) p-8 text-center shadow-card-md">
           <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${status.tone}`}>{status.icon}</div>
-          <h2 className="text-lg font-bold text-[#091426]">{status.title}</h2>
-          <p className="text-sm text-[#64748b]">{status.text}</p>
-          <Link href={data.backTo} className="inline-block text-sm font-semibold text-[#0058be] hover:underline">Back</Link>
+          <h2 className="text-lg font-bold text-(--d-ink)">{status.title}</h2>
+          <p className="text-sm text-(--d-muted)">{status.text}</p>
+          <Link href={data.backTo} className="inline-block text-sm font-semibold text-(--d-accent) hover:underline">Back</Link>
         </div>
       ) : (
         <>
-          <div className="space-y-4 rounded-2xl bg-white p-5 shadow-card-md">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#091426]"><Landmark className="h-4 w-4" /> Transfer to Shelflyd</div>
-            <div className="rounded-xl bg-[#f1f5f9] p-4">
-              <p className="text-xs uppercase tracking-wide text-[#64748b]">Amount</p>
+          <div className="space-y-4 rounded-2xl bg-(--d-surface) p-5 shadow-card-md">
+            <div className="flex items-center gap-2 text-sm font-semibold text-(--d-ink)"><Landmark className="h-4 w-4" /> Transfer to Shelflyd</div>
+            <div className="rounded-xl bg-(--d-muted-bg) p-4">
+              <p className="text-xs uppercase tracking-wide text-(--d-muted)">Amount</p>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-2xl font-bold tabular-nums text-[#091426]">{amount}</p>
+                <p className="text-2xl font-bold tabular-nums text-(--d-ink)">{amount}</p>
                 <Button variant="outline" size="sm" onClick={() => copy(String(data.amount), 'Amount')}><Copy className="mr-1.5 h-3.5 w-3.5" /> Copy</Button>
               </div>
               <dl className="mt-4 space-y-2 text-sm">
                 {([['Bank', data.bankName, false], ['Account number', data.accountNumber, true], ['Account name', data.accountName, false], ['Narration', data.reference, true]] as const).map(([label, value, copyable]) => (
                   <div key={label} className="flex items-center justify-between gap-3">
-                    <dt className="text-[#64748b]">{label}</dt>
-                    <dd className={`flex items-center gap-2 text-right font-semibold text-[#091426] ${copyable ? 'font-mono tabular-nums' : ''}`}>
+                    <dt className="text-(--d-muted)">{label}</dt>
+                    <dd className={`flex items-center gap-2 text-right font-semibold text-(--d-ink) ${copyable ? 'font-mono tabular-nums' : ''}`}>
                       {value}
                       {copyable && (
-                        <button type="button" aria-label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, label)} className="text-[#64748b] hover:text-[#091426]">
+                        <button type="button" aria-label={`Copy ${label.toLowerCase()}`} onClick={() => copy(value, label)} className="text-(--d-muted) hover:text-(--d-ink)">
                           <Copy className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -102,13 +102,13 @@ export default function PlatformPayPage({ params }: { params: Promise<{ referenc
                 ))}
               </dl>
             </div>
-            <p className="text-xs text-[#64748b]">Pay exactly {amount}, use the reference as the narration, then upload the receipt below.</p>
+            <p className="text-xs text-(--d-muted)">Pay exactly {amount}, use the reference as the narration, then upload the receipt below.</p>
           </div>
-          <div className="space-y-4 rounded-2xl bg-white p-5 shadow-card-md">
-            <p className="text-sm font-semibold text-[#091426]">Upload your receipt</p>
+          <div className="space-y-4 rounded-2xl bg-(--d-surface) p-5 shadow-card-md">
+            <p className="text-sm font-semibold text-(--d-ink)">Upload your receipt</p>
             <input ref={input} type="file" accept={RECEIPT_TYPES.join(',')} className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
             <button type="button" onClick={() => input.current?.click()}
-              className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#e2e8f0] p-6 text-center text-sm text-[#64748b] hover:border-[#94a3b8]">
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-(--d-line-strong) p-6 text-center text-sm text-(--d-muted) hover:border-(--d-faint)">
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="Your receipt" className="max-h-56 rounded-lg object-contain" />

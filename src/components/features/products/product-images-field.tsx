@@ -183,21 +183,21 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
         }}
         className={cn(
           'grid grid-cols-2 gap-3 rounded-xl p-1 -m-1 transition-colors duration-200 sm:grid-cols-3',
-          dragActive && 'bg-[#eff4ff] ring-2 ring-[#0058be]/40',
+          dragActive && 'bg-(--d-accent-soft) ring-2 ring-(--d-accent)/40',
         )}
       >
         {value.map((url, index) => (
           <div
             key={url}
             className={cn(
-              'group relative aspect-square overflow-hidden rounded-xl border border-[rgba(9,20,38,0.1)] bg-[#f8f9ff]',
+              'group relative aspect-square overflow-hidden rounded-xl border border-(--d-line-strong) bg-(--d-surface-2)',
               flashUrl === url && 'sf-flash',
             )}
           >
             <Image src={url} alt={`Product photo ${index + 1}`} fill className="object-contain" unoptimized />
 
             {index === 0 && (
-              <span className="absolute left-2 top-2 rounded-full bg-[#091426] px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+              <span className="absolute left-2 top-2 rounded-full bg-(--d-strong) px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
                 Cover
               </span>
             )}
@@ -207,7 +207,7 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
               disabled={disabled}
               onClick={() => remove(index)}
               aria-label={`Remove photo ${index + 1}`}
-              className="sf-press absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#091426] shadow-sm transition-colors hover:bg-white disabled:opacity-50"
+              className="sf-press absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-(--d-ink) shadow-sm transition-colors hover:bg-(--d-surface) disabled:opacity-50"
             >
               <X className="h-4 w-4" />
             </button>
@@ -219,7 +219,7 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
                   disabled={disabled || index === 0}
                   onClick={() => move(index, index - 1)}
                   aria-label={`Move photo ${index + 1} earlier`}
-                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#091426] shadow-sm transition-opacity hover:bg-white disabled:opacity-40"
+                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-(--d-ink) shadow-sm transition-opacity hover:bg-(--d-surface) disabled:opacity-40"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                 </button>
@@ -228,7 +228,7 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
                   disabled={disabled || index === value.length - 1}
                   onClick={() => move(index, index + 1)}
                   aria-label={`Move photo ${index + 1} later`}
-                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#091426] shadow-sm transition-opacity hover:bg-white disabled:opacity-40"
+                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-(--d-ink) shadow-sm transition-opacity hover:bg-(--d-surface) disabled:opacity-40"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -240,7 +240,7 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
                   onClick={() => move(index, 0)}
                   aria-label={`Make photo ${index + 1} the cover`}
                   title="Make cover"
-                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#091426] shadow-sm transition-colors hover:bg-white disabled:opacity-50"
+                  className="sf-press flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-(--d-ink) shadow-sm transition-colors hover:bg-(--d-surface) disabled:opacity-50"
                 >
                   <Star className="h-3.5 w-3.5" />
                 </button>
@@ -252,10 +252,10 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
         {pending.map((p) => (
           <div
             key={p.id}
-            className="sf-rise relative aspect-square overflow-hidden rounded-xl border border-[rgba(9,20,38,0.1)] bg-[#f8f9ff]"
+            className="sf-rise relative aspect-square overflow-hidden rounded-xl border border-(--d-line-strong) bg-(--d-surface-2)"
           >
             <Image src={p.preview} alt="Photo being uploaded" fill className="object-contain" unoptimized />
-            <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 bg-white/70 text-sm text-[#0058be]">
+            <div role="status" className="absolute inset-0 flex items-center justify-center gap-2 bg-white/70 text-sm text-(--d-accent)">
               <Loader2 className="h-4 w-4 animate-spin" />
               Uploading
             </div>
@@ -268,15 +268,15 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
             className={cn(
-              'sf-press flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0058be]/50 disabled:opacity-50',
-              dragActive ? 'border-[#0058be] bg-[#eff4ff]' : 'border-[rgba(9,20,38,0.15)] hover:border-[#0058be]/50 hover:bg-[#f8f9ff]',
+              'sf-press flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--d-accent)/50 disabled:opacity-50',
+              dragActive ? 'border-(--d-accent) bg-(--d-accent-soft)' : 'border-[rgba(9,20,38,0.15)] hover:border-(--d-accent)/50 hover:bg-(--d-surface-2)',
             )}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eff4ff]">
-              <ImagePlus className="h-5 w-5 text-[#0058be]" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-(--d-accent-soft)">
+              <ImagePlus className="h-5 w-5 text-(--d-accent)" />
             </span>
-            <span className="text-sm font-medium text-[#091426]">Add photo</span>
-            <span className="text-[11px] leading-tight text-[#64748b]">
+            <span className="text-sm font-medium text-(--d-ink)">Add photo</span>
+            <span className="text-[11px] leading-tight text-(--d-muted)">
               {total === 0 ? (
                 <>
                   {/* Phones can't drag files, so they get the wording that matches what they can do. */}
@@ -292,10 +292,10 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-xs text-[#64748b]">
+        <p className="text-xs text-(--d-muted)">
           The first photo is the one shoppers see first. Add more angles, details or the product in use.
         </p>
-        <p className="shrink-0 text-xs font-medium tabular-nums text-[#64748b]" aria-live="polite">
+        <p className="shrink-0 text-xs font-medium tabular-nums text-(--d-muted)" aria-live="polite">
           {total} of {MAX_PRODUCT_IMAGES} photos
         </p>
       </div>

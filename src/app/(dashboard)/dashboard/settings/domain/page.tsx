@@ -49,9 +49,9 @@ function DomainPageContent() {
     return (
       <Card>
         <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
-          <Globe className="h-10 w-10 text-[#cbd5e1]" aria-hidden="true" />
-          <p className="text-sm font-medium text-[#091426]">Custom domains aren’t available yet</p>
-          <p className="max-w-sm text-sm text-[#64748b]">Your store is open at its Shelflyd address. Your own domain will be possible here soon.</p>
+          <Globe className="h-10 w-10 text-(--d-faint)" aria-hidden="true" />
+          <p className="text-sm font-medium text-(--d-ink)">Custom domains aren’t available yet</p>
+          <p className="max-w-sm text-sm text-(--d-muted)">Your store is open at its Shelflyd address. Your own domain will be possible here soon.</p>
         </CardContent>
       </Card>
     );
@@ -66,7 +66,7 @@ function DomainPageContent() {
   return (
     <div className="space-y-4">
       {!canManage && (
-        <p className="flex items-start gap-2 rounded-xl bg-[#f8f9ff] p-3 text-sm text-[#64748b]">
+        <p className="flex items-start gap-2 rounded-xl bg-(--d-surface-2) p-3 text-sm text-(--d-muted)">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           Only the business owner can change the store’s domain. You can see its status here.
         </p>
@@ -94,7 +94,7 @@ function DomainPageContent() {
 export default function DomainSettingsPage() {
   return (
     <div className="max-w-2xl space-y-6">
-      <Link href="/dashboard/settings" className="inline-flex items-center gap-1.5 text-sm text-[#64748b] hover:text-[#091426]">
+      <Link href="/dashboard/settings" className="inline-flex items-center gap-1.5 text-sm text-(--d-muted) hover:text-(--d-ink)">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Settings
       </Link>

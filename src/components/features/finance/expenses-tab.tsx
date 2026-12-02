@@ -33,9 +33,9 @@ function CategoryChip({ category }: { category: ExpenseCategory }) {
 function SummaryCard({ summary, active, onPick }: { summary: ExpenseSummary; active: CategoryFilter; onPick: (c: CategoryFilter) => void }) {
   const max = Math.max(1, ...summary.byCategory.map((c) => c.total));
   return (
-    <div className="bg-white rounded-2xl shadow-card-md p-5">
-      <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em]">Spent in this period</p>
-      <p className="mt-0.5 text-3xl font-bold text-[#091426] font-heading tabular-nums" title={naira(summary.total)}>
+    <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+      <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em]">Spent in this period</p>
+      <p className="mt-0.5 text-3xl font-bold text-(--d-ink) font-heading tabular-nums" title={naira(summary.total)}>
         {nairaWhole(summary.total)}
       </p>
 
@@ -52,13 +52,13 @@ function SummaryCard({ summary, active, onPick }: { summary: ExpenseSummary; act
                     type="button"
                     onClick={() => onPick(selected ? 'ALL' : c.category)}
                     aria-pressed={selected}
-                    className={cn('w-full rounded-lg p-1.5 text-left transition-colors hover:bg-[#f8f9ff]', selected && 'bg-[#eff4ff]')}
+                    className={cn('w-full rounded-lg p-1.5 text-left transition-colors hover:bg-(--d-surface-2)', selected && 'bg-(--d-accent-soft)')}
                   >
                     <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="truncate font-medium text-[#334155]">{meta.label}</span>
-                      <span className="shrink-0 tabular-nums text-[#091426]">{naira(c.total)}</span>
+                      <span className="truncate font-medium text-(--d-ink-2)">{meta.label}</span>
+                      <span className="shrink-0 tabular-nums text-(--d-ink)">{naira(c.total)}</span>
                     </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#f1f5f9]" aria-hidden>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-(--d-muted-bg)" aria-hidden>
                       <div className="h-full rounded-full" style={{ width: `${Math.max((c.total / max) * 100, 2)}%`, backgroundColor: meta.color }} />
                     </div>
                   </button>
@@ -142,7 +142,7 @@ export default function ExpensesTab() {
               ))}
             </SelectContent>
           </Select>
-          <Button className="h-9 bg-[#091426] text-white hover:bg-[#091426]/90" onClick={() => setForm({ open: true, expense: null })}>
+          <Button className="h-9 bg-(--d-strong) text-white hover:bg-(--d-strong)/90" onClick={() => setForm({ open: true, expense: null })}>
             <Plus className="mr-1.5 h-4 w-4" />
             Add expense
           </Button>
@@ -159,14 +159,14 @@ export default function ExpensesTab() {
           ))}
         </div>
       ) : list.isError ? (
-        <div className="bg-white rounded-2xl shadow-card-md p-8 text-center">
-          <p className="text-sm text-[#64748b]">We couldn’t load your expenses.</p>
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-8 text-center">
+          <p className="text-sm text-(--d-muted)">We couldn’t load your expenses.</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => list.refetch()}>
             Try again
           </Button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-card-md">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md">
           <EmptyState
             icon={Receipt}
             title={filtered ? 'No expenses in this category' : 'No expenses recorded yet'}
@@ -175,19 +175,19 @@ export default function ExpensesTab() {
           />
         </div>
       ) : (
-        <div className={cn('bg-white rounded-2xl shadow-card-md', list.isPlaceholderData && 'opacity-70')} aria-busy={list.isPlaceholderData}>
+        <div className={cn('bg-(--d-surface) rounded-2xl shadow-card-md', list.isPlaceholderData && 'opacity-70')} aria-busy={list.isPlaceholderData}>
           <ul className="divide-y divide-[rgba(9,20,38,0.06)]">
             {rows.map((e) => (
               <li key={e.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <CategoryChip category={e.category} />
-                    <span className="text-xs text-[#64748b]">{shortDate(e.date)}</span>
+                    <span className="text-xs text-(--d-muted)">{shortDate(e.date)}</span>
                   </div>
-                  <p className="mt-1 truncate text-sm font-medium text-[#091426]">{e.vendor || e.note || categoryMeta(e.category).label}</p>
-                  {e.vendor && e.note && <p className="truncate text-xs text-[#64748b]">{e.note}</p>}
+                  <p className="mt-1 truncate text-sm font-medium text-(--d-ink)">{e.vendor || e.note || categoryMeta(e.category).label}</p>
+                  {e.vendor && e.note && <p className="truncate text-xs text-(--d-muted)">{e.note}</p>}
                 </div>
-                <p className="shrink-0 text-sm font-semibold tabular-nums text-[#091426]">{naira(e.amount)}</p>
+                <p className="shrink-0 text-sm font-semibold tabular-nums text-(--d-ink)">{naira(e.amount)}</p>
                 <div className="flex shrink-0 gap-1">
                   <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Edit expense of ${naira(e.amount)} on ${shortDate(e.date)}`} onClick={() => setForm({ open: true, expense: e })}>
                     <Pencil className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export default function ExpensesTab() {
                 onPrev={() => setPage((p) => Math.max(0, p - 1))}
                 onNext={() => setPage((p) => p + 1)}
               />
-              <p className="mt-1 text-center text-xs text-[#64748b]">
+              <p className="mt-1 text-center text-xs text-(--d-muted)">
                 {list.data.totalElements} {list.data.totalElements === 1 ? 'expense' : 'expenses'}
               </p>
             </div>

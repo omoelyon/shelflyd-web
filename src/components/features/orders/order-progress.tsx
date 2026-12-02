@@ -36,20 +36,20 @@ export default function OrderProgress({ order }: { order: Order }) {
                 {i > 0 && (
                   <span
                     aria-hidden="true"
-                    className={cn('absolute top-3.5 right-1/2 h-0.5 w-full -translate-y-1/2', i <= current || finished ? 'bg-[#0058be]' : 'bg-border')}
+                    className={cn('absolute top-3.5 right-1/2 h-0.5 w-full -translate-y-1/2', i <= current || finished ? 'bg-(--d-accent-strong)' : 'bg-border')}
                   />
                 )}
                 <span
                   className={cn(
                     'relative z-10 h-7 w-7 rounded-full flex items-center justify-center text-xs font-semibold',
-                    done && 'bg-[#0058be] text-white',
-                    active && 'bg-white text-[#0058be] ring-2 ring-[#0058be]',
+                    done && 'bg-(--d-accent-strong) text-white',
+                    active && 'bg-(--d-surface) text-(--d-accent) ring-2 ring-(--d-accent)',
                     !done && !active && 'bg-muted text-muted-foreground',
                   )}
                 >
                   {done ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
                 </span>
-                <span className={cn('mt-2 px-1 text-xs leading-tight', done || active ? 'font-medium text-[#091426]' : 'text-muted-foreground')}>
+                <span className={cn('mt-2 px-1 text-xs leading-tight', done || active ? 'font-medium text-(--d-ink)' : 'text-muted-foreground')}>
                   {label}
                 </span>
               </li>

@@ -42,7 +42,7 @@ export default function PaginationControls({
       <Button variant="outline" size="sm" disabled={isFirst} onClick={onPrev}>
         Previous
       </Button>
-      <span className="text-sm text-[#64748b] tabular-nums">
+      <span className="text-sm text-(--d-muted) tabular-nums">
         Page {page + 1} of {totalPages}
       </span>
       <Button variant="outline" size="sm" disabled={isLast} onClick={onNext}>

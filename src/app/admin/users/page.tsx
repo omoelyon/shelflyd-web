@@ -43,7 +43,7 @@ export default function AdminUsersPage() {
       />
 
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" aria-hidden="true" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--d-faint)" aria-hidden="true" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -53,12 +53,12 @@ export default function AdminUsersPage() {
         />
       </div>
 
-      <div className={'bg-white rounded-2xl shadow-card-md overflow-hidden transition-opacity ' + (isFetching && !isLoading ? 'opacity-70' : '')}>
+      <div className={'bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden transition-opacity ' + (isFetching && !isLoading ? 'opacity-70' : '')}>
         {/* Table header */}
-        <div className="hidden sm:grid grid-cols-[1fr_1fr_auto] gap-4 px-5 py-3 border-b border-[#f1f5f9]">
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">User</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Email</p>
-          <p className="text-[10px] font-bold text-[#64748b] uppercase tracking-[0.1em]">Joined</p>
+        <div className="hidden sm:grid grid-cols-[1fr_1fr_auto] gap-4 px-5 py-3 border-b border-(--d-line)">
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">User</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Email</p>
+          <p className="text-[10px] font-bold text-(--d-muted) uppercase tracking-[0.1em]">Joined</p>
         </div>
 
         {isLoading ? (
@@ -74,30 +74,30 @@ export default function AdminUsersPage() {
             subtitle={query ? 'Try a different name, email or phone number.' : 'Registered users will appear here.'}
           />
         ) : (
-          <div className="divide-y divide-[#f1f5f9]">
+          <div className="divide-y divide-(--d-line)">
             {users.map((user) => {
               const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase();
               return (
-                <div key={user.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#f8f9ff] transition-colors">
+                <div key={user.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-(--d-surface-2) transition-colors">
                   {/* Avatar */}
-                  <div className="h-9 w-9 rounded-full bg-[#091426] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-full bg-(--d-strong) text-white text-xs font-semibold flex items-center justify-center shrink-0">
                     {initials || <UserCircle className="h-4 w-4" />}
                   </div>
 
                   {/* Name */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-[#091426] truncate">
+                    <p className="text-sm font-semibold text-(--d-ink) truncate">
                       {user.firstName} {user.lastName}
-                      {user.admin && <span className="ml-2 rounded bg-[#eff4ff] px-1.5 py-0.5 text-[10px] font-semibold text-[#0058be]">Staff</span>}
+                      {user.admin && <span className="ml-2 rounded bg-(--d-accent-soft) px-1.5 py-0.5 text-[10px] font-semibold text-(--d-accent)">Staff</span>}
                     </p>
-                    <p className="text-xs text-[#64748b] truncate sm:hidden">{user.email}</p>
+                    <p className="text-xs text-(--d-muted) truncate sm:hidden">{user.email}</p>
                   </div>
 
                   {/* Email (desktop) */}
-                  <p className="hidden sm:block text-sm text-[#64748b] flex-1 min-w-0 truncate">{user.email}</p>
+                  <p className="hidden sm:block text-sm text-(--d-muted) flex-1 min-w-0 truncate">{user.email}</p>
 
                   {/* Joined date */}
-                  <p className="text-xs text-[#94a3b8] shrink-0">{user.createdAt ? format(new Date(user.createdAt), 'dd MMM yyyy') : '—'}</p>
+                  <p className="text-xs text-(--d-faint) shrink-0">{user.createdAt ? format(new Date(user.createdAt), 'dd MMM yyyy') : '—'}</p>
                 </div>
               );
             })}

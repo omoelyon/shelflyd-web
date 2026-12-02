@@ -53,20 +53,20 @@ export default function SetCostDialog({ target, onClose }: { target: CostTarget;
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="cost-price" className="text-sm font-medium text-[#091426]">
+            <Label htmlFor="cost-price" className="text-sm font-medium text-(--d-ink)">
               Cost per {target.baseUnit}
             </Label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#64748b]" aria-hidden="true">₦</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-(--d-muted)" aria-hidden="true">₦</span>
               <Input id="cost-price" inputMode="decimal" autoFocus autoComplete="off" className="pl-7" placeholder="0" value={text} onChange={(e) => setText(cleanAmountText(e.target.value))} />
             </div>
-            {target.costPrice != null && <p className="text-xs text-[#64748b]">Currently {formatNaira(target.costPrice)}.</p>}
+            {target.costPrice != null && <p className="text-xs text-(--d-muted)">Currently {formatNaira(target.costPrice)}.</p>}
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={amount == null || save.isPending} className="bg-[#091426] text-white hover:bg-[#091426]/90">
+            <Button type="submit" disabled={amount == null || save.isPending} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
               {save.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
               Save
             </Button>

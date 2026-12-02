@@ -29,12 +29,12 @@ export default function StoreLinkCard({ slug }: { slug: string }) {
   };
 
   return (
-    <section aria-labelledby="store-link-heading" className="bg-white rounded-2xl shadow-card-md p-5">
-      <h2 id="store-link-heading" className="text-xs font-semibold text-[#64748b] uppercase tracking-wider">
+    <section aria-labelledby="store-link-heading" className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+      <h2 id="store-link-heading" className="text-xs font-semibold text-(--d-muted) uppercase tracking-wider">
         Your store link
       </h2>
-      <div className="mt-2 flex items-center gap-2 rounded-xl bg-[#f1f5f9] px-3 py-2.5">
-        <p className="flex-1 min-w-0 truncate text-sm font-medium text-[#091426]">
+      <div className="mt-2 flex items-center gap-2 rounded-xl bg-(--d-muted-bg) px-3 py-2.5">
+        <p className="flex-1 min-w-0 truncate text-sm font-medium text-(--d-ink)">
           {shown}
         </p>
         <Button

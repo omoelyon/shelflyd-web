@@ -115,15 +115,15 @@ export default function EarningsPage() {
       )}
 
       {/* ── Earnings over time ── */}
-      <div className="bg-white rounded-2xl shadow-card-md p-5">
-        <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em] mb-4">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+        <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em] mb-4">
           Earnings · last 30 days
         </p>
         {chartLoading ? (
           <Skeleton className="h-52 rounded-xl" />
         ) : chartData.length === 0 ? (
-          <div className="h-52 flex flex-col items-center justify-center text-[#64748b] gap-2">
-            <TrendingUp className="h-8 w-8 text-[#cbd5e1]" />
+          <div className="h-52 flex flex-col items-center justify-center text-(--d-muted) gap-2">
+            <TrendingUp className="h-8 w-8 text-(--d-faint)" />
             <p className="text-sm">No earnings in the last 30 days</p>
           </div>
         ) : (
@@ -171,21 +171,21 @@ export default function EarningsPage() {
       {/* ── Payouts go to (online payments only: transfers already land in the seller's own account) ── */}
       {payoutAccount && features.ONLINE_PAYMENTS !== false && (
         payoutAccount.configured ? (
-          <div className="bg-white rounded-2xl shadow-card-md p-5 flex items-center justify-between gap-4">
+          <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="h-10 w-10 rounded-xl bg-[#eff4ff] flex items-center justify-center shrink-0">
-                <Landmark className="h-5 w-5 text-[#0058be]" />
+              <div className="h-10 w-10 rounded-xl bg-(--d-accent-soft) flex items-center justify-center shrink-0">
+                <Landmark className="h-5 w-5 text-(--d-accent)" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em]">Payouts go to</p>
-                <p className="font-semibold text-sm text-[#091426] truncate">{payoutAccount.accountName}</p>
-                <p className="text-xs text-[#64748b] truncate">
+                <p className="text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em]">Payouts go to</p>
+                <p className="font-semibold text-sm text-(--d-ink) truncate">{payoutAccount.accountName}</p>
+                <p className="text-xs text-(--d-muted) truncate">
                   {payoutAccount.bankName} · {payoutAccount.accountNumberMasked}
                 </p>
-                <p className="text-xs text-[#64748b] mt-1">Paystack settles your earnings to this account automatically.</p>
+                <p className="text-xs text-(--d-muted) mt-1">Paystack settles your earnings to this account automatically.</p>
               </div>
             </div>
-            <Link href="/dashboard/settings/payout" className="text-xs font-medium text-[#0058be] hover:underline shrink-0">
+            <Link href="/dashboard/settings/payout" className="text-xs font-medium text-(--d-accent) hover:underline shrink-0">
               Change
             </Link>
           </div>
@@ -205,9 +205,9 @@ export default function EarningsPage() {
       )}
 
       {/* ── Transactions ── */}
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#f1f5f9]">
-          <p className="font-semibold text-sm text-[#091426] font-heading">Earnings by order</p>
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
+        <div className="px-5 py-4 border-b border-(--d-line)">
+          <p className="font-semibold text-sm text-(--d-ink) font-heading">Earnings by order</p>
         </div>
 
         <div className="p-4">
@@ -231,30 +231,30 @@ export default function EarningsPage() {
                 return (
                 <div
                   key={row.paymentId}
-                  className="flex items-center justify-between px-1 py-3.5 border-b border-[#eef2f6] last:border-0"
+                  className="flex items-center justify-between px-1 py-3.5 border-b border-(--d-line) last:border-0"
                 >
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       {row.orderId ? (
                         <Link
                           href={`/dashboard/orders/${row.orderId}`}
-                          className="font-semibold text-sm text-[#0058be] hover:underline"
+                          className="font-semibold text-sm text-(--d-accent) hover:underline"
                         >
                           Order #{row.orderId}
                         </Link>
                       ) : (
-                        <span className="font-semibold text-sm text-[#091426]">Payment</span>
+                        <span className="font-semibold text-sm text-(--d-ink)">Payment</span>
                       )}
-                      <span className="text-xs text-[#64748b]">
+                      <span className="text-xs text-(--d-muted)">
                         {row.paidAt ? format(new Date(row.paidAt), 'dd MMM yyyy, HH:mm') : '—'}
                       </span>
                       {refunded && (
                         <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">Refunded</span>
                       )}
                     </div>
-                    <p className="text-xs text-[#64748b] font-mono truncate">{row.reference}</p>
+                    <p className="text-xs text-(--d-muted) font-mono truncate">{row.reference}</p>
                     {row.itemsAmount != null && (
-                      <p className="text-xs text-[#64748b]">
+                      <p className="text-xs text-(--d-muted)">
                         Items {naira(row.itemsAmount)}
                         {row.deliveryFee != null && row.deliveryFee > 0 && !row.courierDelivery
                           ? ` + Delivery ${naira(row.deliveryFee)}`
@@ -265,8 +265,8 @@ export default function EarningsPage() {
                   </div>
 
                   <div className="text-right shrink-0 ml-4">
-                    <p className={`font-bold font-heading text-sm ${refunded ? 'text-[#94a3b8] line-through' : 'text-[#091426]'}`}>{naira(row.earnings)}</p>
-                    <p className="text-xs text-[#64748b]">Customer paid {naira(row.customerPaid)}</p>
+                    <p className={`font-bold font-heading text-sm ${refunded ? 'text-(--d-faint) line-through' : 'text-(--d-ink)'}`}>{naira(row.earnings)}</p>
+                    <p className="text-xs text-(--d-muted)">Customer paid {naira(row.customerPaid)}</p>
                   </div>
                 </div>
                 );
@@ -285,7 +285,7 @@ export default function EarningsPage() {
         onNext={() => setPage((p) => p + 1)}
       />
 
-      <p className="text-xs text-[#64748b] px-1">
+      <p className="text-xs text-(--d-muted) px-1">
         Earnings are what you receive per order. The Shelflyd service fee and payment processing fee are paid by the
         customer; courier delivery costs are covered by Shelflyd.
       </p>

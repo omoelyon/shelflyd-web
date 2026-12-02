@@ -20,7 +20,7 @@ type Period = (typeof PERIODS)[number]['days'];
 
 const COLLAPSED_DAYS = 7;
 
-const label = 'text-[10px] font-semibold text-[#64748b] uppercase tracking-[0.1em]';
+const label = 'text-[10px] font-semibold text-(--d-muted) uppercase tracking-[0.1em]';
 
 /** "Today", "Yesterday", otherwise "Mon 17 Nov". `today` is the report's own last day, so it matches Lagos time. */
 function dayLabel(date: string, today: string) {
@@ -36,11 +36,11 @@ function Thumb({ src, name }: { src: string | null; name: string }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src && failedSrc !== src;
   return (
-    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#f1f5f9]">
+    <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-(--d-muted-bg)">
       {showImage ? (
         <Image src={src} alt="" fill sizes="40px" className="object-cover" unoptimized onError={() => setFailedSrc(src)} />
       ) : (
-        <Package className="h-4 w-4 text-[#94a3b8]" aria-label={name} />
+        <Package className="h-4 w-4 text-(--d-faint)" aria-label={name} />
       )}
     </span>
   );
@@ -62,7 +62,7 @@ function Sparkline({ series }: { series: number[] }) {
 
 function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
   return (
-    <div className="flex items-center gap-1 bg-[#f8f9ff] rounded-xl p-1" role="group" aria-label="Time period">
+    <div className="flex items-center gap-1 bg-(--d-surface-2) rounded-xl p-1" role="group" aria-label="Time period">
       {PERIODS.map(({ label: text, days }) => (
         <button
           key={days}
@@ -71,7 +71,7 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
           onClick={() => onChange(days)}
           className={cn(
             'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all',
-            value === days ? 'bg-[#091426] text-white shadow-sm' : 'text-[#64748b] hover:text-[#091426]',
+            value === days ? 'bg-(--d-strong) text-white shadow-sm' : 'text-(--d-muted) hover:text-(--d-ink)',
           )}
         >
           {text}
@@ -85,10 +85,10 @@ function PeriodToggle({ value, onChange }: { value: Period; onChange: (p: Period
 function Change({ total, previous }: { total: number; previous: number }) {
   if (total === 0 && previous === 0) return null;
   if (previous === 0) {
-    return <span className="rounded-full bg-[#eff4ff] px-2 py-0.5 text-xs font-semibold text-[#0058be]">New</span>;
+    return <span className="rounded-full bg-(--d-accent-soft) px-2 py-0.5 text-xs font-semibold text-(--d-accent)">New</span>;
   }
   const pct = Math.round(((total - previous) / previous) * 100);
-  if (pct === 0) return <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-xs font-semibold text-[#64748b]">No change</span>;
+  if (pct === 0) return <span className="rounded-full bg-(--d-muted-bg) px-2 py-0.5 text-xs font-semibold text-(--d-muted)">No change</span>;
   const up = pct > 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
@@ -115,12 +115,12 @@ function VisitTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   const row = active ? payload?.[0]?.payload : undefined;
   if (!row) return null;
   return (
-    <div className="max-w-56 rounded-xl bg-white px-3 py-2 text-xs shadow-[0_4px_20px_rgba(9,20,38,0.12)]">
-      <p className="font-semibold text-[#091426]">{format(parseISO(row.date), 'EEE d MMM')}</p>
-      <p className="text-[#64748b]">
+    <div className="max-w-56 rounded-xl bg-(--d-surface) px-3 py-2 text-xs shadow-[0_4px_20px_rgba(9,20,38,0.12)]">
+      <p className="font-semibold text-(--d-ink)">{format(parseISO(row.date), 'EEE d MMM')}</p>
+      <p className="text-(--d-muted)">
         {row.views} {row.views === 1 ? 'visit' : 'visits'}
       </p>
-      {row.top && <p className="mt-1 truncate text-[#091426]">Top: {row.top.name}</p>}
+      {row.top && <p className="mt-1 truncate text-(--d-ink)">Top: {row.top.name}</p>}
     </div>
   );
 }
@@ -153,23 +153,23 @@ function RankedProducts({ products }: { products: ProductVisitStat[] }) {
     <ol className="space-y-3">
       {products.map((p, i) => (
         <li key={p.productId} className="flex items-center gap-3">
-          <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-[#94a3b8]">{i + 1}</span>
+          <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-(--d-faint)">{i + 1}</span>
           <Thumb src={p.image} name={p.name} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-medium text-[#091426]">{p.name}</p>
+              <p className="truncate text-sm font-medium text-(--d-ink)">{p.name}</p>
               {!p.available ? (
-                <span className="shrink-0 rounded-full bg-[#f1f5f9] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b]">Removed</span>
+                <span className="shrink-0 rounded-full bg-(--d-muted-bg) px-1.5 py-0.5 text-[10px] font-medium text-(--d-muted)">Removed</span>
               ) : (
-                p.hidden && <span className="shrink-0 rounded-full bg-[#f1f5f9] px-1.5 py-0.5 text-[10px] font-medium text-[#64748b]">Hidden</span>
+                p.hidden && <span className="shrink-0 rounded-full bg-(--d-muted-bg) px-1.5 py-0.5 text-[10px] font-medium text-(--d-muted)">Hidden</span>
               )}
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#f1f5f9]">
-              <div className="h-full rounded-full bg-[#0058be] transition-[width] duration-500 ease-out" style={{ width: `${Math.max((p.views / max) * 100, 3)}%` }} />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-(--d-muted-bg)">
+              <div className="h-full rounded-full bg-(--d-accent-strong) transition-[width] duration-500 ease-out" style={{ width: `${Math.max((p.views / max) * 100, 3)}%` }} />
             </div>
           </div>
           <Sparkline series={p.series} />
-          <span className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums text-[#091426]">{p.views.toLocaleString()}</span>
+          <span className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums text-(--d-ink)">{p.views.toLocaleString()}</span>
         </li>
       ))}
     </ol>
@@ -186,16 +186,16 @@ function TopEachDay({ data }: { data: ProductAnalytics }) {
       <ul className="divide-y divide-[rgba(9,20,38,0.06)]">
         {shown.map((d) => (
           <li key={d.date} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="w-24 shrink-0 text-xs font-medium text-[#64748b]">{dayLabel(d.date, data.to)}</span>
+            <span className="w-24 shrink-0 text-xs font-medium text-(--d-muted)">{dayLabel(d.date, data.to)}</span>
             {d.top ? (
               <>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#091426]">{d.top.name}</span>
-                <span className="shrink-0 text-xs tabular-nums text-[#64748b]">
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-(--d-ink)">{d.top.name}</span>
+                <span className="shrink-0 text-xs tabular-nums text-(--d-muted)">
                   {d.top.views} of {d.views} {d.views === 1 ? 'visit' : 'visits'}
                 </span>
               </>
             ) : (
-              <span className="flex-1 text-sm text-[#94a3b8]">No visits</span>
+              <span className="flex-1 text-sm text-(--d-faint)">No visits</span>
             )}
           </li>
         ))}
@@ -204,7 +204,7 @@ function TopEachDay({ data }: { data: ProductAnalytics }) {
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="mt-2 text-xs font-semibold text-[#0058be] hover:underline"
+          className="mt-2 text-xs font-semibold text-(--d-accent) hover:underline"
         >
           {showAll ? 'Show fewer days' : `Show all ${days.length} days`}
         </button>
@@ -224,7 +224,7 @@ export default function ProductVisits() {
   });
 
   return (
-    <section className="bg-white rounded-2xl shadow-card-md p-5" aria-labelledby="product-visits-title">
+    <section className="bg-(--d-surface) rounded-2xl shadow-card-md p-5" aria-labelledby="product-visits-title">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p id="product-visits-title" className={label}>
@@ -232,14 +232,14 @@ export default function ProductVisits() {
           </p>
           {data ? (
             <div className="mt-0.5 flex items-center gap-2.5">
-              <p className="text-3xl font-bold text-[#091426] font-heading tabular-nums">{data.totalViews.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-(--d-ink) font-heading tabular-nums">{data.totalViews.toLocaleString()}</p>
               <Change total={data.totalViews} previous={data.previousViews} />
             </div>
           ) : (
             <Skeleton className="mt-1 h-9 w-24" />
           )}
           {data && data.totalViews > 0 && (
-            <p className="mt-0.5 text-xs text-[#64748b]">vs {data.previousViews.toLocaleString()} in the {data.days} days before</p>
+            <p className="mt-0.5 text-xs text-(--d-muted)">vs {data.previousViews.toLocaleString()} in the {data.days} days before</p>
           )}
         </div>
         <PeriodToggle value={period} onChange={setPeriod} />
@@ -251,16 +251,16 @@ export default function ProductVisits() {
           <Skeleton className="h-28 rounded-xl" />
         </div>
       ) : isError || !data ? (
-        <div className="flex h-44 flex-col items-center justify-center gap-2 text-center text-[#64748b]">
+        <div className="flex h-44 flex-col items-center justify-center gap-2 text-center text-(--d-muted)">
           <p className="text-sm">We couldn’t load your product visits.</p>
-          <button type="button" onClick={() => refetch()} className="text-sm font-semibold text-[#0058be] hover:underline">
+          <button type="button" onClick={() => refetch()} className="text-sm font-semibold text-(--d-accent) hover:underline">
             Try again
           </button>
         </div>
       ) : data.totalViews === 0 ? (
-        <div className="flex h-44 flex-col items-center justify-center gap-2 text-center text-[#64748b]">
-          <Eye className="h-8 w-8 text-[#cbd5e1]" />
-          <p className="text-sm font-medium text-[#091426]">No product visits yet</p>
+        <div className="flex h-44 flex-col items-center justify-center gap-2 text-center text-(--d-muted)">
+          <Eye className="h-8 w-8 text-(--d-faint)" />
+          <p className="text-sm font-medium text-(--d-ink)">No product visits yet</p>
           <p className="max-w-sm text-xs">Each time a shopper opens one of your products it is counted here. Visits from you and your team are not counted.</p>
         </div>
       ) : (

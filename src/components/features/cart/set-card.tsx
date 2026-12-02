@@ -65,7 +65,7 @@ export default function SetCard({ businessId, set, onEdit }: SetCardProps) {
     <section aria-label={`${group.name}, ${group.sets} ${group.sets === 1 ? 'set' : 'sets'}`} className="sf-rise rounded-xl border bg-card p-3">
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
-          <Layers className="h-4 w-4 shrink-0 text-[#0058be]" aria-hidden="true" />
+          <Layers className="h-4 w-4 shrink-0 text-(--d-accent)" aria-hidden="true" />
           <span className="truncate">{group.name}</span>
         </h3>
         <QtyStepper value={group.sets} onChange={changeSets} label="sets" disabled={busy} max={Math.max(group.sets, stockMax ?? 1000)} className="shrink-0" />
@@ -129,12 +129,12 @@ export default function SetCard({ businessId, set, onEdit }: SetCardProps) {
         </div>
       ) : (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <button type="button" className="text-xs font-medium text-[#0058be] hover:underline disabled:opacity-50" disabled={busy} onClick={() => onEdit(set)}>
+          <button type="button" className="text-xs font-medium text-(--d-accent) hover:underline disabled:opacity-50" disabled={busy} onClick={() => onEdit(set)}>
             Edit set
           </button>
           <button
             type="button"
-            className="text-xs font-medium text-[#0058be] hover:underline disabled:opacity-50"
+            className="text-xs font-medium text-(--d-accent) hover:underline disabled:opacity-50"
             disabled={busy}
             onClick={() => run(() => removeSet(group.groupId, 'ungroup'), 'Could not ungroup the set.', 'Set ungrouped. Items are back in your cart.')}
           >

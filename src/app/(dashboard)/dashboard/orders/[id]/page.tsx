@@ -67,7 +67,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   if (isError || !order) {
     return (
       <div className="text-center py-16">
-        <p className="text-[#64748b] mb-4">Order not found.</p>
+        <p className="text-(--d-muted) mb-4">Order not found.</p>
         <Button variant="outline" onClick={() => router.back()}>Go Back</Button>
       </div>
     );
@@ -94,12 +94,12 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       />
 
       {/* Status card */}
-      <div className="bg-white rounded-2xl shadow-card-md p-5 space-y-4">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-sm text-[#091426] font-heading">Order Status</h2>
+          <h2 className="font-semibold text-sm text-(--d-ink) font-heading">Order Status</h2>
           <SellerStatusBadge order={order} />
         </div>
-        {order.status !== 'CANCELLED' && <p className="text-xs text-[#64748b]">{status.detail}</p>}
+        {order.status !== 'CANCELLED' && <p className="text-xs text-(--d-muted)">{status.detail}</p>}
 
         <SellerOrderActions order={order} shipment={shipment} shipmentLoading={shipmentLoading} />
       </div>
@@ -115,13 +115,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       )}
 
       {(order.pickupLocationName || order.paymentMethod === 'transfer') && (
-        <div className="bg-white rounded-2xl shadow-card-md p-5 space-y-1 text-sm">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 space-y-1 text-sm">
           {order.orderType === 'PICKUP' && order.pickupLocationName && (
-            <p className="text-[#091426]"><span className="font-semibold">Pickup station:</span> {order.pickupLocationName}
-              {order.pickupLocationAddress ? <span className="text-[#64748b]"> · {order.pickupLocationAddress}</span> : null}</p>
+            <p className="text-(--d-ink)"><span className="font-semibold">Pickup station:</span> {order.pickupLocationName}
+              {order.pickupLocationAddress ? <span className="text-(--d-muted)"> · {order.pickupLocationAddress}</span> : null}</p>
           )}
           {order.paymentMethod === 'transfer' && (
-            <p className="text-[#64748b]">Paid by bank transfer straight to your account (you confirmed it). Refunds for this order are made by you.</p>
+            <p className="text-(--d-muted)">Paid by bank transfer straight to your account (you confirmed it). Refunds for this order are made by you.</p>
           )}
         </div>
       )}
@@ -134,14 +134,14 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
       {/* Courier tracking */}
       {shipment && (
-        <div className="bg-white rounded-2xl shadow-card-md p-5 flex items-center justify-between gap-3">
+        <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-[#eff4ff] flex items-center justify-center shrink-0">
-              <Truck className="h-4 w-4 text-[#0058be]" />
+            <div className="h-9 w-9 rounded-xl bg-(--d-accent-soft) flex items-center justify-center shrink-0">
+              <Truck className="h-4 w-4 text-(--d-accent)" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#091426]">{shipment.courierName ?? 'Courier'}</p>
-              <p className="text-xs text-[#64748b]">{shipment.status.replace(/_/g, ' ')}</p>
+              <p className="text-sm font-semibold text-(--d-ink)">{shipment.courierName ?? 'Courier'}</p>
+              <p className="text-xs text-(--d-muted)">{shipment.status.replace(/_/g, ' ')}</p>
             </div>
           </div>
           {shipment.trackingUrl && (
@@ -149,7 +149,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               href={shipment.trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm text-[#0058be] hover:text-[#091426] transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-sm text-(--d-accent) hover:text-(--d-ink) transition-colors shrink-0"
             >
               Track package <ExternalLink className="h-3.5 w-3.5" />
             </a>
@@ -160,28 +160,28 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       {orderItems && <PackingList items={orderItems} />}
 
       {/* Order items */}
-      <div className="bg-white rounded-2xl shadow-card-md overflow-hidden">
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-[#f1f5f9]">
-          <Package className="h-4 w-4 text-[#64748b]" />
-          <h2 className="font-semibold text-sm text-[#091426] font-heading">
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
+        <div className="flex items-center gap-2 px-5 py-4 border-b border-(--d-line)">
+          <Package className="h-4 w-4 text-(--d-muted)" />
+          <h2 className="font-semibold text-sm text-(--d-ink) font-heading">
             Items ({orderItems?.length ?? '…'})
           </h2>
         </div>
-        <div className="divide-y divide-[#f1f5f9]">
+        <div className="divide-y divide-(--d-line)">
           {!orderItems ? (
             <div className="p-4 space-y-3">
               {Array.from({ length: 2 }).map((_, i) => (
                 <div key={i} className="flex gap-3 animate-pulse">
-                  <div className="h-12 w-12 rounded-lg bg-[#f1f5f9] shrink-0" />
+                  <div className="h-12 w-12 rounded-lg bg-(--d-muted-bg) shrink-0" />
                   <div className="flex-1 space-y-1.5">
-                    <div className="h-3 bg-[#f1f5f9] rounded w-1/2" />
-                    <div className="h-3 bg-[#f1f5f9] rounded w-1/3" />
+                    <div className="h-3 bg-(--d-muted-bg) rounded w-1/2" />
+                    <div className="h-3 bg-(--d-muted-bg) rounded w-1/3" />
                   </div>
                 </div>
               ))}
             </div>
           ) : orderItems.length === 0 ? (
-            <p className="p-5 text-sm text-[#64748b]">No items found.</p>
+            <p className="p-5 text-sm text-(--d-muted)">No items found.</p>
           ) : (
             <OrderItemsList
               tone="seller"
@@ -194,24 +194,24 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                     alt={item.name}
                     width={48}
                     height={48}
-                    className="h-12 w-12 rounded-lg object-cover shrink-0 bg-[#f1f5f9]"
+                    className="h-12 w-12 rounded-lg object-cover shrink-0 bg-(--d-muted-bg)"
                     unoptimized
                   />
                 ) : (
-                  <div className="h-12 w-12 rounded-lg bg-[#f1f5f9] flex items-center justify-center shrink-0">
-                    <Package className="h-5 w-5 text-[#cbd5e1]" />
+                  <div className="h-12 w-12 rounded-lg bg-(--d-muted-bg) flex items-center justify-center shrink-0">
+                    <Package className="h-5 w-5 text-(--d-faint)" />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[#091426] truncate">{item.name}</p>
-                  <p className="text-xs text-[#64748b]">
+                  <p className="text-sm font-medium text-(--d-ink) truncate">{item.name}</p>
+                  <p className="text-xs text-(--d-muted)">
                     {item.quantity} {item.unit} × ₦{Number(item.unitPrice).toLocaleString()}
                   </p>
                   {item.note && (
-                    <p className="text-xs italic text-[#64748b] mt-0.5">Note: {item.note}</p>
+                    <p className="text-xs italic text-(--d-muted) mt-0.5">Note: {item.note}</p>
                   )}
                 </div>
-                <p className="text-sm font-semibold text-[#091426] shrink-0">
+                <p className="text-sm font-semibold text-(--d-ink) shrink-0">
                   ₦{Number(item.totalPrice).toLocaleString()}
                 </p>
               </div>
@@ -229,18 +229,18 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             : 0;
           const grandTotal = subtotal + deliveryFee;
           return (
-            <div className="border-t border-[#f1f5f9] px-5 py-3 space-y-1.5">
-              <div className="flex items-center justify-between text-sm text-[#64748b]">
+            <div className="border-t border-(--d-line) px-5 py-3 space-y-1.5">
+              <div className="flex items-center justify-between text-sm text-(--d-muted)">
                 <span>Subtotal</span>
                 <span className="tabular-nums">₦{subtotal.toLocaleString()}</span>
               </div>
               {order.orderType === 'DELIVERY' && (
-                <div className="flex items-center justify-between text-sm text-[#64748b]">
+                <div className="flex items-center justify-between text-sm text-(--d-muted)">
                   <span>Delivery fee</span>
                   <span className="tabular-nums">₦{deliveryFee.toLocaleString()}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-sm font-semibold text-[#091426] pt-1.5 border-t border-[#f1f5f9]">
+              <div className="flex items-center justify-between text-sm font-semibold text-(--d-ink) pt-1.5 border-t border-(--d-line)">
                 <span>Total</span>
                 <span className="tabular-nums">₦{grandTotal.toLocaleString()}</span>
               </div>
@@ -250,8 +250,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {/* Order details: reference info, after what needs packing */}
-      <div className="bg-white rounded-2xl shadow-card-md p-5">
-        <h2 className="font-semibold text-sm text-[#091426] font-heading mb-4">Details</h2>
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+        <h2 className="font-semibold text-sm text-(--d-ink) font-heading mb-4">Details</h2>
 
         <div className="space-y-3">
           <DetailRow icon={Hash} label="Order ID" value={`#${order.id}`} />
@@ -295,9 +295,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       {/* Documents: receipt, invoice, delivery note, and a credit note once the order is cancelled */}
-      <div className="bg-white rounded-2xl shadow-card-md p-5">
-        <h2 className="font-semibold text-sm text-[#091426] font-heading">Documents</h2>
-        <p className="mt-1 text-xs text-[#64748b]">Open one to print it or save it as a PDF for your records or the buyer.</p>
+      <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5">
+        <h2 className="font-semibold text-sm text-(--d-ink) font-heading">Documents</h2>
+        <p className="mt-1 text-xs text-(--d-muted)">Open one to print it or save it as a PDF for your records or the buyer.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {SELLER_DOCUMENTS.filter((d) => d.type !== 'credit-note' || order.status === 'CANCELLED').map((d) => (
             <Link key={d.type} href={`/dashboard/orders/${orderId}/document?type=${d.type}`} title={d.hint}>
@@ -325,9 +325,9 @@ function PickupConfirmSlot({ orderId, ready }: { orderId: number; ready: boolean
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="flex w-full items-center gap-2 rounded-2xl bg-white p-4 text-left text-sm text-[#334155] shadow-card-md transition-colors hover:bg-[#f8f9ff]"
+      className="flex w-full items-center gap-2 rounded-2xl bg-(--d-surface) p-4 text-left text-sm text-(--d-ink-2) shadow-card-md transition-colors hover:bg-(--d-surface-2)"
     >
-      <KeyRound className="h-4 w-4 shrink-0 text-[#0058be]" aria-hidden="true" />
+      <KeyRound className="h-4 w-4 shrink-0 text-(--d-accent)" aria-hidden="true" />
       <span className="flex-1">Buyer here to collect? Enter their pickup code</span>
     </button>
   );
@@ -351,12 +351,12 @@ function ConfirmPickupCard({ orderId }: { orderId: number }) {
   });
 
   return (
-    <div className="bg-white rounded-2xl shadow-card-md p-5 space-y-3">
+    <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 space-y-3">
       <div className="flex items-center gap-2">
-        <KeyRound className="h-4 w-4 text-[#64748b]" />
-        <h2 className="font-semibold text-sm text-[#091426] font-heading">Confirm pickup</h2>
+        <KeyRound className="h-4 w-4 text-(--d-muted)" />
+        <h2 className="font-semibold text-sm text-(--d-ink) font-heading">Confirm pickup</h2>
       </div>
-      <p className="text-xs text-[#64748b]">
+      <p className="text-xs text-(--d-muted)">
         Ask the person collecting for the 6-digit pickup code from the buyer&apos;s pass (or scan its QR) before handing over the order.
       </p>
       <div className="flex items-center gap-3">
@@ -367,7 +367,7 @@ function ConfirmPickupCard({ orderId }: { orderId: number }) {
           autoComplete="off"
           placeholder="000000"
           aria-label="Pickup code"
-          className="h-9 w-36 rounded-lg border border-[rgba(9,20,38,0.12)] px-3 text-center text-sm tracking-widest tabular-nums outline-none focus:border-[#0058be]"
+          className="h-9 w-36 rounded-lg border border-(--d-line-strong) px-3 text-center text-sm tracking-widest tabular-nums outline-none focus:border-(--d-accent)"
         />
         <Button
           size="sm"
@@ -392,12 +392,12 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="h-7 w-7 rounded-lg bg-[#f8f9ff] flex items-center justify-center shrink-0 mt-0.5">
-        <Icon className="h-3.5 w-3.5 text-[#64748b]" />
+      <div className="h-7 w-7 rounded-lg bg-(--d-surface-2) flex items-center justify-center shrink-0 mt-0.5">
+        <Icon className="h-3.5 w-3.5 text-(--d-muted)" />
       </div>
       <div>
-        <p className="text-[11px] text-[#64748b] uppercase tracking-wide leading-none">{label}</p>
-        <p className="text-sm font-medium text-[#091426] mt-0.5">{value}</p>
+        <p className="text-[11px] text-(--d-muted) uppercase tracking-wide leading-none">{label}</p>
+        <p className="text-sm font-medium text-(--d-ink) mt-0.5">{value}</p>
       </div>
     </div>
   );
