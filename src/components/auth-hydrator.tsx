@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth.store';
 import { usersApi } from '@/lib/api/users';
+import { isAxiosError } from 'axios';
 
 /**
  * SHF-15: determines "am I logged in?" by asking the backend (cookie-authenticated),
@@ -42,7 +43,17 @@ export default function AuthHydrator() {
     usersApi
       .me()
       .then((user) => setUser(user))
-      .catch(() => logout())
+      .catch((error) => {
+        // Only a 401 means the sign-in ended; then drop the stale cookie too, so the route guard stops treating this
+        // browser as signed in. A server or network hiccup keeps the person signed in (pages show their own errors).
+        if (isAxiosError(error) && error.response?.status === 401) {
+          logout();
+          void fetch('/api/auth/clear-cookie', { method: 'POST' }).catch(() => undefined);
+        } else if (isAxiosError(error) && error.response && error.response.status < 500) {
+          logout();
+        }
+        // No answer, or the server failed (5xx): leave the hint alone and let the next page load check again.
+      })
       .finally(() => setAuthChecked(true));
     // Only re-run if hydration itself changes — this is a one-shot check per app load,
     // not something that should re-fire on every isAuthenticated flip it causes.

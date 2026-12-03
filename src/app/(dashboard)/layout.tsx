@@ -17,20 +17,35 @@ const FOCUS_PATHS = ['/dashboard/products/new'];
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { hasBusiness, isChecking } = useMyBusiness();
+  const { hasBusiness, noBusiness, signedOut, failed, retry, isChecking } = useMyBusiness();
   useApplyColorMode();
 
   const isBarePath = BARE_PATHS.includes(pathname);
   const isFocusPath = FOCUS_PATHS.includes(pathname);
 
   useEffect(() => {
-    if (!isBarePath && !isChecking && !hasBusiness) {
-      router.replace('/dashboard/register-business');
+    if (pathname === '/dashboard/login' || isChecking) return;
+    // Signed out (or the sign-in ended): log in again and come back, even from the register page.
+    if (signedOut) {
+      router.replace(`/dashboard/login?from=${encodeURIComponent(pathname)}`);
+      return;
     }
-  }, [isBarePath, isChecking, hasBusiness, router]);
+    if (!isBarePath && noBusiness) router.replace('/dashboard/register-business');
+  }, [pathname, isBarePath, isChecking, signedOut, noBusiness, router]);
 
   if (isBarePath) {
     return <>{children}</>;
+  }
+
+  if (failed && !hasBusiness) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-(--d-bg) px-6 text-center">
+        <p className="text-sm text-(--d-ink)">We couldn&apos;t load your store just now.</p>
+        <button type="button" onClick={() => retry()} className="rounded-lg bg-(--d-strong) px-4 py-2 text-sm font-medium text-white">
+          Try again
+        </button>
+      </div>
+    );
   }
 
   // This is the business dashboard — a buyer with no business of their own
