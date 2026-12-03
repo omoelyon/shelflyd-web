@@ -18,6 +18,7 @@ const pageTitles: Record<string, string> = {
   '/dashboard/shop-builder': 'Build with AI',
   '/dashboard/payments': 'Payments',
   '/dashboard/transfers': 'Bank Transfers',
+  '/dashboard/verify': 'Verify your account',
   '/dashboard/pay/': 'Pay Shelflyd',
   '/dashboard/settings/bank-transfer': 'Bank Transfer',
   '/dashboard/settings/pickup': 'Pickup Stations',

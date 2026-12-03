@@ -26,7 +26,7 @@ const GROUPS: { key: AdminFeature['group']; title: string; hint: string }[] = [
 
 /** Switches whose change affects money or who can join: confirm first. */
 const CAREFUL = new Set(['SUBSCRIPTION_BILLING', 'SUBSCRIPTION_ENFORCEMENT', 'REQUIRE_PAYOUT_ACCOUNT', 'SELLER_SIGNUPS',
-  'ONLINE_PAYMENTS', 'PAYSTACK', 'FLUTTERWAVE', 'STRIPE', 'BANK_TRANSFER', 'PLATFORM_TRANSFER']);
+  'ONLINE_PAYMENTS', 'PAYSTACK', 'FLUTTERWAVE', 'STRIPE', 'BANK_TRANSFER', 'PLATFORM_TRANSFER', 'REQUIRE_SELLER_VERIFICATION']);
 
 const when = (iso: string | null) => (iso ? format(new Date(iso), 'd MMM, HH:mm') : '');
 
@@ -158,6 +158,10 @@ function consequence(key: string, on: boolean): string {
       return on
         ? 'Sellers pay for the AI website build, domains and AI credit by transfer to the company account; you confirm each under Platform payments.'
         : 'Sellers pay for those online through Paystack (only works while Online payments is on).';
+    case 'REQUIRE_SELLER_VERIFICATION':
+      return on
+        ? 'Stores whose owner hasn’t confirmed their email (and phone, while SMS is on) stop taking orders until they do. Their dashboard tells them how.'
+        : 'Stores can take orders whether or not the owner has verified.';
     case 'SELLER_SIGNUPS':
       return on ? 'People can open new shops again.' : 'Nobody can open a new shop until you switch this back on. Existing stores aren’t affected.';
     default:

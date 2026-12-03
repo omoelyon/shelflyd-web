@@ -40,6 +40,9 @@ export interface User extends BaseEntity {
   phone: string;
   username?: string;
   admin?: boolean;
+  /** When the email / phone was confirmed with a code (seller verification); null when not yet. */
+  emailVerifiedAt?: string | null;
+  phoneVerifiedAt?: string | null;
 }
 
 // ─── Business ────────────────────────────────────────────────────────────────
@@ -63,7 +66,7 @@ export interface Business extends BaseEntity {
 
 // ─── Store setup checklist ────────────────────────────────────────────────────
 
-export type SetupStepKey = 'store' | 'product' | 'payout' | 'pickup' | 'logo';
+export type SetupStepKey = 'store' | 'verify' | 'product' | 'payout' | 'pickup' | 'logo';
 
 export interface SetupStep {
   key: SetupStepKey;

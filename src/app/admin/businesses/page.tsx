@@ -19,6 +19,7 @@ const statusColors: Record<BusinessStatus, string> = {
 /** What a missing step means, worded for staff. Required steps stop a store from selling. */
 const MISSING: Record<SetupStepKey, string> = {
   store: 'No store',
+  verify: 'Owner not verified',
   product: 'No products',
   payout: 'Customers can’t pay yet',
   pickup: 'No pickup address',

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Check, Package, Landmark, MapPin, Image as ImageIcon, Store, type LucideIcon } from 'lucide-react';
+import { Check, Package, Landmark, MapPin, Image as ImageIcon, Store, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -22,6 +22,13 @@ export const STEP_COPY: Record<SetupStepKey, StepCopy> = {
     reason: 'Your storefront is live at its own link.',
     cta: 'View store',
     href: '/dashboard/settings',
+  },
+  verify: {
+    icon: ShieldCheck,
+    title: 'Confirm your email and phone',
+    reason: 'A quick code to each. It protects your store and your customers.',
+    cta: 'Verify',
+    href: '/dashboard/verify',
   },
   product: {
     icon: Package,
@@ -53,7 +60,7 @@ export const STEP_COPY: Record<SetupStepKey, StepCopy> = {
   },
 };
 
-export const STEP_ORDER: SetupStepKey[] = ['store', 'product', 'payout', 'pickup', 'logo'];
+export const STEP_ORDER: SetupStepKey[] = ['store', 'verify', 'product', 'payout', 'pickup', 'logo'];
 
 export function SetupChecklistSkeleton() {
   return <Skeleton className="h-[22rem] rounded-2xl" />;
