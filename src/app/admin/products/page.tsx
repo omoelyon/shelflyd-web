@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { productsApi } from '@/lib/api/products';
@@ -53,7 +54,7 @@ export default function AdminProductsPage() {
                 <div key={product.id} className="flex items-center gap-4 p-4 rounded-lg border border-border bg-(--d-surface)">
                   <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-muted shrink-0">
                     {product.image ? (
-                      <Image src={product.image} alt={product.name} fill className="object-cover" unoptimized />
+                      <Image src={product.image} alt={product.name} fill sizes="160px" className="object-cover" unoptimized={!canOptimizeImage(product.image)} />
                     ) : (
                       <Package className="h-6 w-6 text-muted-foreground absolute inset-0 m-auto" />
                     )}

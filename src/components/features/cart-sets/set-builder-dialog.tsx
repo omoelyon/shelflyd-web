@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -247,7 +248,7 @@ function Builder({ businessId, businessName, onOpenChange, editing, initialItem 
               return (
                 <li key={p.id} className="flex items-center gap-3 py-3">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
-                    {p.image && <Image src={p.image} alt="" fill className="object-cover" unoptimized />}
+                    {p.image && <Image src={p.image} alt="" fill sizes="64px" className="object-cover" unoptimized={!canOptimizeImage(p.image)} />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{p.name}</p>

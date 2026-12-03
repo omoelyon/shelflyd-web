@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
@@ -55,7 +56,7 @@ export default function ImageField({ label, value, onChange, emptyHint }: Props)
       <p className="text-sm font-medium">{label}</p>
       {value && (
         <div className="relative h-28 w-full overflow-hidden rounded-lg border bg-muted">
-          <Image src={value} alt="" fill className="object-cover" unoptimized />
+          <Image src={value} alt="" fill sizes="240px" className="object-cover" unoptimized={!canOptimizeImage(value)} />
         </div>
       )}
       <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { toast } from 'sonner';
@@ -194,7 +195,7 @@ export default function ProductImagesField({ value, onChange, disabled = false, 
               flashUrl === url && 'sf-flash',
             )}
           >
-            <Image src={url} alt={`Product photo ${index + 1}`} fill className="object-contain" unoptimized />
+            <Image src={url} alt={`Product photo ${index + 1}`} fill sizes="160px" className="object-contain" unoptimized={!canOptimizeImage(url)} />
 
             {index === 0 && (
               <span className="absolute left-2 top-2 rounded-full bg-(--d-strong) px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">

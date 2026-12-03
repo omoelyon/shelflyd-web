@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import Image from 'next/image';
 import { Layers, Minus, Plus, Trash2, X } from 'lucide-react';
@@ -240,7 +241,7 @@ export default function CartLines({
             )}
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
               {product.image ? (
-                <Image src={product.image} alt={product.name} fill className="object-cover" unoptimized />
+                <Image src={product.image} alt={product.name} fill sizes="80px" className="object-cover" unoptimized={!canOptimizeImage(product.image)} />
               ) : (
                 <div className="absolute inset-0 bg-muted" />
               )}

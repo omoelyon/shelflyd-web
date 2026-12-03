@@ -44,6 +44,7 @@ import { cn, getApiError, formatStatus } from '@/lib/utils';
 import { Plus, Package, Boxes, Tag, Trash2, Pencil, ArrowLeftRight, AlertCircle, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
+import { canOptimizeImage } from '@/lib/image';
 import ProductImagesField from '@/components/features/products/product-images-field';
 import { productImages } from '@/lib/product-images';
 import type { Product, PriceDetail, UpdateProductRequest } from '@/types';
@@ -467,7 +468,7 @@ export default function DashboardProductsPage() {
                   >
                     <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-(--d-muted-bg)">
                       {cover ? (
-                        <Image src={cover} alt="" fill unoptimized className={cn('object-cover', product.hidden && 'opacity-45 grayscale')} />
+                        <Image src={cover} alt="" fill sizes="48px" unoptimized={!canOptimizeImage(cover)} className={cn('object-cover', product.hidden && 'opacity-45 grayscale')} />
                       ) : (
                         <Package className="absolute inset-0 m-auto h-5 w-5 text-(--d-faint)" />
                       )}

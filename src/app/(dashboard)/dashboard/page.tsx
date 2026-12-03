@@ -18,6 +18,7 @@ import { useMyFeatures } from '@/lib/features';
 import { storefrontUrl } from '@/lib/storefront/url';
 import { formatMoney } from '@/lib/money';
 import { productImages } from '@/lib/product-images';
+import { canOptimizeImage } from '@/lib/image';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import StatusBadge from '@/components/ui/status-badge';
@@ -272,7 +273,7 @@ function StorePeek({ name, logo, products, canAdd }: { name: string; logo: strin
     <div className="hidden rounded-2xl bg-(--d-surface) p-3 text-(--d-ink) shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] lg:block">
       <div className="flex items-center gap-2 border-b border-(--d-line) px-1 pb-2.5">
         <span className="relative h-6 w-6 overflow-hidden rounded-md bg-(--d-muted-bg)">
-          {logo ? <Image src={logo} alt="" fill unoptimized className="object-cover" /> : <Store className="absolute inset-0 m-auto h-3.5 w-3.5 text-(--d-faint)" />}
+          {logo ? <Image src={logo} alt="" fill sizes="24px" unoptimized={!canOptimizeImage(logo)} className="object-cover" /> : <Store className="absolute inset-0 m-auto h-3.5 w-3.5 text-(--d-faint)" />}
         </span>
         <span className="truncate text-xs font-semibold">{name}</span>
       </div>
@@ -290,7 +291,7 @@ function StorePeek({ name, logo, products, canAdd }: { name: string; logo: strin
             return (
               <div key={p.id} className="min-w-0">
                 <div className="relative aspect-square overflow-hidden rounded-lg bg-(--d-muted-bg)">
-                  {img ? <Image src={img} alt="" fill unoptimized className="object-cover" /> : <Package className="absolute inset-0 m-auto h-4 w-4 text-(--d-faint)" />}
+                  {img ? <Image src={img} alt="" fill sizes="80px" unoptimized={!canOptimizeImage(img)} className="object-cover" /> : <Package className="absolute inset-0 m-auto h-4 w-4 text-(--d-faint)" />}
                 </div>
                 <p className="mt-1 truncate text-[10px] font-medium">{p.name}</p>
                 {base && <p className="text-[10px] font-semibold tabular-nums text-(--d-accent)">{naira(base.price)}</p>}

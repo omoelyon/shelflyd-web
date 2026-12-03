@@ -1,5 +1,6 @@
 'use client';
 
+import { canOptimizeImage } from '@/lib/image';
 import Image from 'next/image';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -77,7 +78,7 @@ export default function SeoControls({ design, onChange, slug, fallback }: Props)
         <div className="overflow-hidden rounded-lg border bg-background" aria-label="Preview of the shared link card">
           <div className="relative aspect-[1.91/1] w-full bg-muted">
             {image ? (
-              <Image src={image} alt="" fill className="object-cover" unoptimized />
+              <Image src={image} alt="" fill sizes="240px" className="object-cover" unoptimized={!canOptimizeImage(image)} />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground">No picture</div>
             )}
