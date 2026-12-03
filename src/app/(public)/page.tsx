@@ -51,11 +51,8 @@ export default function LandingPage() {
   // "Start selling" only means "go create an account" for a visitor who isn't
   // signed in yet — a logged-in user either already has a business (send them
   // to it) or just needs to register one (skip straight to that, not signup).
-  const sellHref = !isAuthenticated
-    ? '/auth/register?as=seller'
-    : hasBusiness
-      ? '/dashboard'
-      : '/dashboard/register-business';
+  // Signed in: the dashboard, which sends someone without a store on to "Register your business".
+  const sellHref = !isAuthenticated ? '/auth/register?as=seller' : '/dashboard';
   const sellLabel = isAuthenticated && hasBusiness ? 'Go to Dashboard' : 'Start selling';
 
   return (

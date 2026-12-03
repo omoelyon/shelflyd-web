@@ -101,7 +101,7 @@ export default function AccountPage() {
               </p>
             </div>
             <Link
-              href={hasBusiness ? '/dashboard' : '/dashboard/register-business'}
+              href="/dashboard"
               className="text-sm font-medium text-primary hover:underline shrink-0"
             >
               {hasBusiness ? 'Go to dashboard' : 'Get started'}

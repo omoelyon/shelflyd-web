@@ -125,7 +125,7 @@ export default function Navbar() {
                     Dashboard
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem onClick={() => window.location.assign(dashboardUrl('/dashboard/register-business'))}>
+                  <DropdownMenuItem onClick={() => window.location.assign(dashboardUrl())}>
                     <Sparkles className="h-4 w-4 mr-2 text-muted-foreground" />
                     Start Selling
                   </DropdownMenuItem>

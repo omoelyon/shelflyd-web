@@ -10,7 +10,8 @@ import { useMyBusiness } from '@/hooks/use-my-business';
 import { Loader2 } from 'lucide-react';
 import { useApplyColorMode } from '@/lib/color-mode';
 
-const BARE_PATHS = ['/dashboard/login', '/dashboard/register-business'];
+const REGISTER_PATH = '/dashboard/register-business';
+const BARE_PATHS = ['/dashboard/login', REGISTER_PATH];
 /** Long forms with their own sticky Cancel / Save bar: on phones the tab bar is hidden there so the two never stack. */
 const FOCUS_PATHS = ['/dashboard/products/new'];
 
@@ -27,17 +28,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (pathname === '/dashboard/login' || isChecking) return;
     // Signed out (or the sign-in ended): log in again and come back, even from the register page.
     if (signedOut) {
-      router.replace(`/dashboard/login?from=${encodeURIComponent(pathname)}`);
+      // Never come back to the register page itself: after signing in, the dashboard decides where to go.
+      const back = pathname === REGISTER_PATH ? '/dashboard' : pathname;
+      router.replace(`/dashboard/login?from=${encodeURIComponent(back)}`);
       return;
     }
-    if (!isBarePath && noBusiness) router.replace('/dashboard/register-business');
-  }, [pathname, isBarePath, isChecking, signedOut, noBusiness, router]);
+    // Already has a store: the register form is never the right page.
+    if (pathname === REGISTER_PATH && hasBusiness) {
+      router.replace('/dashboard');
+      return;
+    }
+    if (!isBarePath && noBusiness) router.replace(REGISTER_PATH);
+  }, [pathname, isBarePath, isChecking, signedOut, hasBusiness, noBusiness, router]);
 
-  if (isBarePath) {
-    return <>{children}</>;
-  }
-
-  if (failed && !hasBusiness) {
+  if (failed && !hasBusiness && pathname !== '/dashboard/login') {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-3 bg-(--d-bg) px-6 text-center">
         <p className="text-sm text-(--d-ink)">We couldn&apos;t load your store just now.</p>
@@ -46,6 +50,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </button>
       </div>
     );
+  }
+
+  // The register form only for someone the server says has no store; a spinner while that's checked or while
+  // someone with a store is sent on to their dashboard.
+  if (pathname === REGISTER_PATH && !noBusiness && !signedOut) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-(--d-bg)">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (isBarePath) {
+    return <>{children}</>;
   }
 
   // This is the business dashboard — a buyer with no business of their own
