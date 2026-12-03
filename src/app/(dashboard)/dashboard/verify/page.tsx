@@ -9,12 +9,16 @@ import { verificationApi, type VerificationStatus, type VerifyChannel } from '@/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import IdentityCheck from '@/components/features/verify/identity-check';
+import { identityApi } from '@/lib/api/verification';
 import { getApiError } from '@/lib/utils';
 
-/** Seller verification, step one: prove you own your email and phone with a code to each. */
+/** Seller verification: a code to your email and phone, then (once ID checks are on) your BVN or NIN with a selfie. */
 export default function VerifyPage() {
   const { data, isLoading } = useQuery({ queryKey: ['verification'], queryFn: verificationApi.status });
-  const done = data && data.emailVerified && (!data.phoneAvailable || data.phoneVerified);
+  const { data: identity } = useQuery({ queryKey: ['identity'], queryFn: identityApi.status });
+  const idNeeded = !!identity?.available && identity.state !== 'VERIFIED';
+  const done = data && data.emailVerified && (!data.phoneAvailable || data.phoneVerified) && !idNeeded;
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -49,9 +53,12 @@ export default function VerifyPage() {
               </div>
             )}
           </div>
-          <p className="text-xs text-(--d-faint)">
-            Next, we&apos;ll ask for your BVN or NIN so you can be paid. We only keep the result of the check, never the number itself.
-          </p>
+          <IdentityCheck />
+          {!identity?.available && (
+            <p className="text-xs text-(--d-faint)">
+              Next, we&apos;ll ask for your BVN or NIN so you can be paid. We only keep the result of the check, never the number itself.
+            </p>
+          )}
         </>
       )}
     </div>

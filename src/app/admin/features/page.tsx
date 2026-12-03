@@ -26,7 +26,8 @@ const GROUPS: { key: AdminFeature['group']; title: string; hint: string }[] = [
 
 /** Switches whose change affects money or who can join: confirm first. */
 const CAREFUL = new Set(['SUBSCRIPTION_BILLING', 'SUBSCRIPTION_ENFORCEMENT', 'REQUIRE_PAYOUT_ACCOUNT', 'SELLER_SIGNUPS',
-  'ONLINE_PAYMENTS', 'PAYSTACK', 'FLUTTERWAVE', 'STRIPE', 'BANK_TRANSFER', 'PLATFORM_TRANSFER', 'REQUIRE_SELLER_VERIFICATION']);
+  'ONLINE_PAYMENTS', 'PAYSTACK', 'FLUTTERWAVE', 'STRIPE', 'BANK_TRANSFER', 'PLATFORM_TRANSFER', 'REQUIRE_SELLER_VERIFICATION',
+  'IDENTITY_CHECKS', 'REQUIRE_SELLER_ID']);
 
 const when = (iso: string | null) => (iso ? format(new Date(iso), 'd MMM, HH:mm') : '');
 
@@ -162,6 +163,14 @@ function consequence(key: string, on: boolean): string {
       return on
         ? 'Stores whose owner hasn’t confirmed their email (and phone, while SMS is on) stop taking orders until they do. Their dashboard tells them how.'
         : 'Stores can take orders whether or not the owner has verified.';
+    case 'IDENTITY_CHECKS':
+      return on
+        ? 'Sellers see “Confirm your identity” (BVN or NIN with a selfie). Dojah charges Shelflyd for each check; a seller gets 3 tries a day.'
+        : 'Sellers can’t take an ID check. “Require an ID check” stops applying too.';
+    case 'REQUIRE_SELLER_ID':
+      return on
+        ? 'Stores whose owner hasn’t passed an ID check stop taking orders until they do (or you approve them under ID checks).'
+        : 'Stores can take orders without an ID check.';
     case 'SELLER_SIGNUPS':
       return on ? 'People can open new shops again.' : 'Nobody can open a new shop until you switch this back on. Existing stores aren’t affected.';
     default:

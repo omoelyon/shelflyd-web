@@ -20,6 +20,7 @@ const statusColors: Record<BusinessStatus, string> = {
 const MISSING: Record<SetupStepKey, string> = {
   store: 'No store',
   verify: 'Owner not verified',
+  identity: 'No ID check',
   product: 'No products',
   payout: 'Customers can’t pay yet',
   pickup: 'No pickup address',

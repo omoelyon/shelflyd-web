@@ -7,6 +7,7 @@ import { platformPaymentsApi } from '@/lib/api/platform-payments';
 import { ordersApi } from '@/lib/api/orders';
 import { paymentsApi } from '@/lib/api/payments';
 import { featuresApi } from '@/lib/api/features';
+import { adminIdentityApi } from '@/lib/api/verification';
 import Link from 'next/link';
 import { formatStatus } from '@/lib/utils';
 
@@ -37,8 +38,10 @@ export default function AdminPage() {
     return ways.length ? `Shoppers pay by ${ways.join(' and ')}` : 'No way to pay is switched on';
   })();
   const { data: awaitingPayments = 0 } = useQuery({ queryKey: ['admin-platform-payments-count'], queryFn: platformPaymentsApi.adminCount });
+  const { data: idReviews = 0 } = useQuery({ queryKey: ['admin-identity-count'], queryFn: adminIdentityApi.count });
   const tasks = [
     awaitingPayments > 0 && { text: `${awaitingPayments} seller payment${awaitingPayments === 1 ? '' : 's'} to confirm`, hint: 'Check the company account first', href: '/admin/platform-payments' },
+    idReviews > 0 && { text: `${idReviews} ID check${idReviews === 1 ? '' : 's'} to review`, hint: 'Names that don’t match the account', href: '/admin/identity' },
     stats && stats.pending > 0 && { text: `${stats.pending} store${stats.pending === 1 ? '' : 's'} waiting for approval`, href: '/admin/businesses' },
   ].filter(Boolean) as { text: string; hint?: string; href: string }[];
 

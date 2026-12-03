@@ -66,7 +66,7 @@ export interface Business extends BaseEntity {
 
 // ─── Store setup checklist ────────────────────────────────────────────────────
 
-export type SetupStepKey = 'store' | 'verify' | 'product' | 'payout' | 'pickup' | 'logo';
+export type SetupStepKey = 'store' | 'verify' | 'identity' | 'product' | 'payout' | 'pickup' | 'logo';
 
 export interface SetupStep {
   key: SetupStepKey;

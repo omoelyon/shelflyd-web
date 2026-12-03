@@ -126,6 +126,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
             'Order details: what you bought, delivery address or pickup station, contact details for delivery, and order history.',
             'Payment details: payment references and status from Paystack. We do not see or store full card numbers. For bank transfers, the receipt you upload.',
             'Seller details: business name and details, payout bank account (verified through Paystack), bank-transfer account, invoicing and tax details you provide.',
+            'Seller identity checks: when a seller confirms who they are, their BVN or NIN and a selfie go to our identity provider for checking. We keep only the result, the name on the record, the last four digits and a one-way fingerprint of the number (to spot one ID used on two accounts), never the full number or the photos.',
             'Messages with our AI assistants, so the assistant can keep the conversation and so we can improve it and investigate problems.',
             'Technical data: device and browser information, pages viewed, and product views, used for security and to show sellers how their store is doing (in aggregate).',
           ] },
@@ -149,6 +150,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
           { list: [
             'The seller you buy from: your name, contact details, order and delivery or pickup details.',
             'Paystack, to process payments, settle sellers and verify bank accounts.',
+            'Dojah, a licensed identity verification provider, to check a seller’s BVN or NIN and selfie against government records, only with the seller’s consent.',
             'Delivery partners (such as Shipbubble and the courier you choose), when you pick courier delivery.',
             'Service providers who host and run Shelflyd for us: cloud hosting and storage, email and SMS delivery, domain registration for sellers’ domains, and AI model providers that power our assistants. They may only use the data to provide their service to us.',
             'Authorities, where the law requires it.',
