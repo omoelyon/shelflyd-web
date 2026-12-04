@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '@/lib/api/storefront';
 import { useCartStore } from '@/stores/cart.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -34,12 +34,16 @@ export default function StorefrontLayoutClient({ slug, children }: Props) {
   // Remember which store this shopper is in, so signing in can bring them back to it (not drop them on the marketplace).
   useEffect(() => rememberStore(slug), [slug]);
 
-  // A private draft-preview link carries ?preview=<token>; it is read once and remembered for the session.
-  const [previewToken] = useState(() => readPreviewToken(slug));
+  // A private draft-preview link carries ?preview=<token>; it is read once and remembered for the session. The page is
+  // first drawn with the published store (what the server sent), then switches to the draft once it's in the browser.
+  const [storedPreviewToken] = useState(() => readPreviewToken(slug));
+  const previewToken = hydrated ? storedPreviewToken : null;
 
   const { data: info, isLoading, isError } = useQuery({
     queryKey: ['storefront', slug, previewToken],
     queryFn: () => storefrontApi.getInfo(slug, previewToken),
+    // While the draft loads, keep showing the published store rather than blanking the page.
+    placeholderData: keepPreviousData,
     // A store that doesn't exist (or is closed) gets its own page below, not an error toast and an empty shell.
     retry: false,
     meta: { silentError: true },

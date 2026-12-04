@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { MARKETPLACE_URL } from '@/lib/seo';
+import { fetchProduct, fetchStore, fetchStoreSlugById, productMetadata } from '@/lib/storefront/server';
 
 interface Props {
   children: React.ReactNode;
@@ -6,46 +8,26 @@ interface Props {
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
-const APP_DOMAIN = (process.env.NEXT_PUBLIC_APP_DOMAIN ?? 'shelflyd.com').toLowerCase();
 
-interface PublicProduct {
-  name: string;
-  description: string | null;
-  image: string | null;
-  images?: string[];
-  prices?: { price: number; currency: string; unitName: string; isBaseUnit?: boolean }[];
-}
-
-const clip = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
-
-/** A product shared from the marketplace (not from a store's own address): its name, price and photo. */
+/**
+ * A product opened on the marketplace. It's the same product as on its store's own site, so search engines are
+ * pointed at the store's page (canonical): one address collects the product's ranking, and it's the seller's.
+ * Shared links still show the product's name, price and photo.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uuid } = await params;
+  const ownAddress: Metadata = { alternates: { canonical: `${MARKETPLACE_URL}/products/${uuid}` } };
   try {
     const res = await fetch(`${API_URL}/products/${encodeURIComponent(uuid)}`, { next: { revalidate: 60 } });
-    if (!res.ok) return {};
-    const product = (await res.json()) as PublicProduct;
-    const price = product.prices?.find((p) => p.isBaseUnit) ?? product.prices?.[0];
-    const amount = price ? `${price.currency === 'NGN' ? '₦' : `${price.currency} `}${price.price.toLocaleString('en-NG', { minimumFractionDigits: Number.isInteger(price.price) ? 0 : 2, maximumFractionDigits: 2 })} / ${price.unitName}` : null;
-    const description = clip([amount, product.description?.trim()].filter(Boolean).join('. ') || 'Shop on Shelflyd.', 200);
-    const photo = product.images?.[0] || product.image || '';
-    const url = `https://${APP_DOMAIN}/products/${uuid}`;
-    return {
-      title: `${product.name} · Shelflyd`,
-      description,
-      alternates: { canonical: url },
-      openGraph: {
-        type: 'website',
-        siteName: 'Shelflyd',
-        title: product.name,
-        description,
-        url,
-        ...(photo.startsWith('https://') && { images: [{ url: photo, alt: product.name }] }),
-      },
-      twitter: { card: photo.startsWith('https://') ? 'summary_large_image' : 'summary', title: product.name, description, ...(photo.startsWith('https://') && { images: [photo] }) },
-    };
+    if (!res.ok) return ownAddress;
+    const { id, businessId } = (await res.json()) as { id: number; businessId: number };
+    const slug = await fetchStoreSlugById(businessId);
+    if (!slug) return ownAddress;
+    const [info, product] = await Promise.all([fetchStore(slug), fetchProduct(slug, String(id))]);
+    if (!info || !product) return ownAddress;
+    return productMetadata(slug, info, product);
   } catch {
-    return {};
+    return ownAddress;
   }
 }
 

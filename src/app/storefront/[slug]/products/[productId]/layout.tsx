@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { fetchProduct, fetchStore, productMetadata } from '@/lib/storefront/server';
+import { jsonLdText } from '@/lib/seo';
+import { fetchProduct, fetchStore, productJsonLd, productMetadata } from '@/lib/storefront/server';
 
 interface Props {
   children: React.ReactNode;
@@ -15,6 +16,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return productMetadata(slug, info, product);
 }
 
-export default function ProductLayout({ children }: Props) {
-  return children;
+/** The product page, plus the product's details in the form search engines read (price, stock, store). */
+export default async function ProductLayout({ children, params }: Props) {
+  const { slug, productId } = await params;
+  // The same requests as generateMetadata above: Next answers both from one fetch.
+  const [info, product] = await Promise.all([fetchStore(slug), fetchProduct(slug, productId)]);
+  return (
+    <>
+      {info && product && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd(slug, info, product)) }} />
+      )}
+      {children}
+    </>
+  );
 }

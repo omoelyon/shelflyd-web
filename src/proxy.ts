@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ADMIN_HOST, APP_DOMAIN, DASHBOARD_HOST, STOREFRONT_DOMAIN } from '@/lib/storefront/url';
+import { isPrivateHost } from '@/lib/seo';
 
 const DASHBOARD_PATHS = ['/dashboard'];
 // /invites is not here: its page shows the invite to signed-out visitors and offers sign-in or sign-up itself.
@@ -188,9 +189,9 @@ function areaRedirect(request: NextRequest, hostname: string): NextResponse | nu
   return null;
 }
 
-/** The dashboard and admin addresses are private tools: keep them out of search results. */
+/** The dashboard and admin addresses are private tools, and staging is a copy: keep them all out of search results. */
 function withNoIndex(response: NextResponse, hostname: string): NextResponse {
-  if (hostname === DASHBOARD_HOST || hostname === ADMIN_HOST) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (isPrivateHost(hostname)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 }
 

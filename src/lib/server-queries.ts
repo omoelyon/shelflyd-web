@@ -1,0 +1,116 @@
+import { cache } from 'react';
+import { QueryClient, dehydrate, type DehydratedState } from '@tanstack/react-query';
+import { normalizeDesign, type StorefrontSection } from '@/lib/storefront/design';
+import type { StorefrontInfo } from '@/types';
+
+/**
+ * Public pages fetch their data on the server too, so the HTML a visitor (or a search engine) first receives already
+ * contains the products, prices and store details instead of loading placeholders. The data goes into React Query
+ * under exactly the keys the page uses in the browser, so the browser carries on from it without asking again.
+ *
+ * Only public, shopper-facing data, never anything signed-in: one person's details must never end up in another's page.
+ * Always fresh (no stored copies here); if the API is slow or fails, the page simply loads it in the browser as before.
+ */
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
+const enc = encodeURIComponent;
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+/** A query client for one page render; staleTime matches the browser's, so it doesn't refetch what it was just handed. */
+export function serverQueryClient(): QueryClient {
+  return new QueryClient({ defaultOptions: { queries: { staleTime: 60 * 1000, retry: false } } });
+}
+
+/** What the page hands to the browser: only queries that succeeded (a failed one is simply fetched in the browser). */
+export const dehydrated = (qc: QueryClient): DehydratedState => dehydrate(qc);
+
+/** The published store, once per render however many layouts and pages ask. */
+export const storeInfo = cache((slug: string) => getJson<StorefrontInfo>(`/storefront/${enc(slug)}`));
+
+// ─── Storefront ──────────────────────────────────────────────────────────────
+
+/** The store's details, as StorefrontLayoutClient asks for them (no draft preview). */
+export function prefetchStore(qc: QueryClient, slug: string) {
+  return qc.prefetchQuery({ queryKey: ['storefront', slug, null], queryFn: () => storeInfo(slug) });
+}
+
+/** The data a list of design sections asks for on first view: the first page of products, featured picks, categories. */
+async function prefetchSections(qc: QueryClient, slug: string, sections: StorefrontSection[]) {
+  const jobs: Promise<void>[] = [];
+  let categories = false;
+  for (const section of sections) {
+    if (section.hidden) continue;
+    if (section.type === 'products') {
+      jobs.push(qc.prefetchQuery({
+        queryKey: ['storefront', slug, 'products', 0, null],
+        queryFn: () => getJson(`/storefront/${enc(slug)}/products?page=0&size=20`),
+      }));
+    } else if (section.type === 'featured' && section.props.productIds.length > 0) {
+      const ids = section.props.productIds.join(',');
+      jobs.push(qc.prefetchQuery({
+        queryKey: ['storefront', slug, 'featured', ids],
+        queryFn: () => getJson(`/storefront/${enc(slug)}/products/featured?ids=${enc(ids)}`),
+      }));
+    } else if (section.type === 'categories' || section.type === 'collections') {
+      categories = true;
+    }
+  }
+  if (categories) {
+    jobs.push(qc.prefetchQuery({ queryKey: ['storefront', slug, 'categories'], queryFn: () => getJson(`/storefront/${enc(slug)}/categories`) }));
+  }
+  await Promise.all(jobs);
+}
+
+/** A store page made of sections: the home page, or one of its extra pages (About, Delivery…). */
+export async function prefetchStorePage(qc: QueryClient, slug: string, pageId?: string) {
+  try {
+    const info = await storeInfo(slug);
+    const { pages } = normalizeDesign(info.design, info.themeColor);
+    const sections = pageId ? pages.custom.find((p) => p.id === pageId)?.sections ?? [] : pages.home.sections;
+    await prefetchSections(qc, slug, sections);
+  } catch {
+    // The store couldn't be loaded here: the browser loads it, as before.
+  }
+}
+
+export function prefetchStoreProduct(qc: QueryClient, slug: string, productId: string) {
+  if (!/^\d+$/.test(productId)) return Promise.resolve();
+  return qc.prefetchQuery({
+    queryKey: ['storefront', slug, 'product', Number(productId)],
+    queryFn: () => getJson(`/storefront/${enc(slug)}/products/${productId}`),
+  });
+}
+
+// ─── Marketplace ─────────────────────────────────────────────────────────────
+
+export const prefetchCategories = (qc: QueryClient) =>
+  qc.prefetchQuery({ queryKey: ['categories'], queryFn: () => getJson('/categories') });
+
+export const prefetchBusinesses = (qc: QueryClient) =>
+  qc.prefetchQuery({ queryKey: ['businesses'], queryFn: () => getJson('/businesses') });
+
+/** The first page of the marketplace's products, optionally in one category (?category=Drinks). */
+export const prefetchMarketplaceProducts = (qc: QueryClient, category: string) =>
+  qc.prefetchQuery({
+    queryKey: ['products', 0, category],
+    queryFn: () => getJson(`/products?page=0&size=15${category ? `&category=${enc(category)}` : ''}`),
+  });
+
+export const prefetchMarketplaceProduct = (qc: QueryClient, uuid: string) =>
+  qc.prefetchQuery({ queryKey: ['product', uuid], queryFn: () => getJson(`/products/${enc(uuid)}`) });
+
+/** A store's page on the marketplace: the list of stores it's found in, then the store's first page of products. */
+export async function prefetchMarketplaceStore(qc: QueryClient, uuid: string) {
+  await prefetchBusinesses(qc);
+  const store = qc.getQueryData<{ id: number; uuid: string }[]>(['businesses'])?.find((b) => b.uuid === uuid);
+  if (!store) return;
+  await qc.prefetchQuery({
+    queryKey: ['products', 'business', store.id],
+    queryFn: () => getJson(`/businesses/${store.id}/products?page=0&size=15`),
+  });
+}

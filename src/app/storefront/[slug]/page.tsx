@@ -1,14 +1,15 @@
-'use client';
+import { HydrationBoundary } from '@tanstack/react-query';
+import { dehydrated, prefetchStorePage, serverQueryClient } from '@/lib/server-queries';
+import StorefrontHomePage from './client';
 
-import SectionList from '@/components/storefront/section-renderer';
-import { useStorefront } from '@/components/storefront/storefront-context';
-
-/** The storefront home page is whatever sections the business's design lists (Classic: a hero and the products). */
-export default function StorefrontHomePage() {
-  const { design } = useStorefront();
+/** The store's home page, sent with its products already in it (see lib/server-queries). */
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const qc = serverQueryClient();
+  await prefetchStorePage(qc, slug);
   return (
-    <div className="pb-10">
-      <SectionList sections={design.pages.home.sections} />
-    </div>
+    <HydrationBoundary state={dehydrated(qc)}>
+      <StorefrontHomePage />
+    </HydrationBoundary>
   );
 }

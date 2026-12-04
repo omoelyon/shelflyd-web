@@ -131,3 +131,89 @@ export function customPageMetadata(slug: string, info: StorefrontInfo, pageId: s
     siteName: info.name,
   });
 }
+
+// ─── Search engines: sitemaps and product structured data ────────────────────
+
+export interface SitemapStore {
+  slug: string;
+  customDomain: string | null;
+  updatedAt: string | null;
+}
+
+export interface SitemapProduct {
+  id: number;
+  name: string;
+  images: string[];
+  updatedAt: string | null;
+}
+
+/** Every open store, for the marketplace's store sitemap. Never throws; reused for an hour. */
+export async function fetchSitemapStores(): Promise<SitemapStore[]> {
+  try {
+    const res = await fetch(`${API_URL}/sitemap/stores`, { next: { revalidate: 3600 } });
+    return res.ok ? ((await res.json()) as SitemapStore[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A store's products shoppers can see, for its sitemap. Never throws; reused for an hour. */
+export async function fetchSitemapProducts(slug: string): Promise<SitemapProduct[]> {
+  try {
+    const res = await fetch(`${API_URL}/sitemap/stores/${encodeURIComponent(slug)}/products`, { next: { revalidate: 3600 } });
+    return res.ok ? ((await res.json()) as SitemapProduct[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** An open store by its id (the marketplace's product pages only know the store's id). Never throws. */
+export async function fetchStoreSlugById(businessId: number): Promise<string | null> {
+  try {
+    const res = await fetch(`${API_URL}/businesses/${businessId}`, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    return ((await res.json()) as { slug?: string | null }).slug ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const AVAILABILITY: Record<string, string> = {
+  IN_STOCK: 'https://schema.org/InStock',
+  OUT_OF_STOCK: 'https://schema.org/OutOfStock',
+  // Not on sale yet: shoppers can't buy it today.
+  COMING_SOON: 'https://schema.org/OutOfStock',
+};
+
+/**
+ * What Google reads to show a product with its price, availability and store in search results (schema.org Product).
+ * Only what the page itself shows: name, photos, description, the base-unit price and whether it's in stock.
+ */
+export function productJsonLd(slug: string, info: StorefrontInfo, product: Product): Record<string, unknown> {
+  const siteUrl = siteUrlFor(slug, info);
+  const url = `${siteUrl}/products/${product.id}`;
+  const price = product.prices?.find((p) => p.isBaseUnit) ?? product.prices?.[0];
+  const images = (product.images?.length ? product.images : product.image ? [product.image] : []).filter((src) => src.startsWith('https://'));
+  const seller = { '@type': 'Organization', name: info.name, url: siteUrl };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    url,
+    sku: String(product.id),
+    ...(images.length && { image: images }),
+    ...(product.description?.trim() && { description: clip(product.description.trim(), 5000) }),
+    brand: { '@type': 'Brand', name: info.name },
+    ...(price && {
+      offers: {
+        '@type': 'Offer',
+        url,
+        price: price.price.toFixed(2),
+        priceCurrency: price.currency,
+        availability: AVAILABILITY[product.status] ?? 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        seller,
+      },
+    }),
+  };
+}

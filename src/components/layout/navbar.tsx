@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { loginHref } from '@/lib/auth-redirect';
 import { dashboardUrl } from '@/lib/storefront/url';
 import { useMyBusiness } from '@/hooks/use-my-business';
+import { useHydrated } from '@/components/storefront/use-hydrated';
 
 const navLinks = [
   { href: '/businesses', label: 'Businesses' },
@@ -29,11 +30,15 @@ const navLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuthenticated, user, logout } = useAuthStore();
+  const { isAuthenticated: signedInHint, user, logout } = useAuthStore();
+  // Sign-in and saved carts live in this browser only: the server draws the signed-out, empty-cart menu, and so does
+  // the first browser render (no mismatch); the real ones appear straight after.
+  const hydrated = useHydrated();
+  const isAuthenticated = hydrated && signedInHint;
   const { hasBusiness } = useMyBusiness();
   const serverTotalItems = useCartStore((s) => s.getTotalItems());
   const guestTotalItems = useGuestCartStore((s) => s.getTotalItems());
-  const totalItems = isAuthenticated ? serverTotalItems : guestTotalItems;
+  const totalItems = !hydrated ? 0 : isAuthenticated ? serverTotalItems : guestTotalItems;
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
