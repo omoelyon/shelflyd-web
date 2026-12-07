@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShoppingCart, Store, LogOut, ChevronDown, Menu, LayoutDashboard, UserCircle, Mail, Sparkles } from 'lucide-react';
+import { ShoppingCart, Store, LogOut, ChevronDown, Menu, LayoutDashboard, UserCircle, Mail, Sparkles, CalendarDays } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { eventsApi } from '@/lib/api/events';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,6 +38,9 @@ export default function Navbar() {
   const hydrated = useHydrated();
   const isAuthenticated = hydrated && signedInHint;
   const { hasBusiness } = useMyBusiness();
+  // Event organisers get a way back to their events (most people organise none, and this is asked once per session).
+  const { data: organised } = useQuery({ queryKey: ['organised-events'], queryFn: eventsApi.organised, enabled: isAuthenticated, staleTime: 10 * 60_000, retry: false });
+  const organiserHref = organised?.length === 1 ? `/organiser/${organised[0].slug}` : '/organiser';
   const serverTotalItems = useCartStore((s) => s.getTotalItems());
   const guestTotalItems = useGuestCartStore((s) => s.getTotalItems());
   const totalItems = !hydrated ? 0 : isAuthenticated ? serverTotalItems : guestTotalItems;
@@ -133,6 +138,12 @@ export default function Navbar() {
                   <DropdownMenuItem onClick={() => window.location.assign(dashboardUrl())}>
                     <Sparkles className="h-4 w-4 mr-2 text-muted-foreground" />
                     Start Selling
+                  </DropdownMenuItem>
+                )}
+                {!!organised?.length && (
+                  <DropdownMenuItem onClick={() => window.location.assign(dashboardUrl(organiserHref))}>
+                    <CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" />
+                    {organised.length === 1 ? `${organised[0].name} · Organiser` : 'Your events'}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem onClick={() => router.push('/invites')}>
@@ -236,6 +247,12 @@ export default function Navbar() {
                 </nav>
                 {isAuthenticated && (
                   <div className="p-3 border-t border-white/8">
+                    {!!organised?.length && (
+                      <a href={dashboardUrl(organiserHref)} className="flex items-center gap-2 px-3 py-2 w-full text-sm text-white/80 hover:bg-white/8 hover:text-white rounded-lg transition-colors">
+                        <CalendarDays className="h-4 w-4" />
+                        {organised.length === 1 ? `${organised[0].name} · Organiser` : 'Your events'}
+                      </a>
+                    )}
                     <button
                       onClick={() => { handleLogout(); setMobileOpen(false); }}
                       className="flex items-center gap-2 px-3 py-2 w-full text-sm text-red-400 hover:bg-white/8 hover:text-red-300 rounded-lg transition-colors"

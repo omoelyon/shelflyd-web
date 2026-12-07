@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { QueryClient, dehydrate, type DehydratedState } from '@tanstack/react-query';
 import { normalizeDesign, type StorefrontSection } from '@/lib/storefront/design';
 import type { StorefrontInfo } from '@/types';
+import type { PublicEvent } from '@/lib/api/events';
 
 /**
  * Public pages fetch their data on the server too, so the HTML a visitor (or a search engine) first receives already
@@ -113,4 +114,34 @@ export async function prefetchMarketplaceStore(qc: QueryClient, uuid: string) {
     queryKey: ['products', 'business', store.id],
     queryFn: () => getJson(`/businesses/${store.id}/products?page=0&size=15`),
   });
+}
+
+// ─── Events ──────────────────────────────────────────────────────────────────
+
+/** An event's market, once per render; null when there's no such live event (a 404), so the page can say "not found". */
+export const eventInfo = cache(async (slug: string): Promise<PublicEvent | null> => {
+  const res = await fetch(`${API_URL}/events/${enc(slug)}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`/events/${slug}: ${res.status}`);
+  return (await res.json()) as PublicEvent;
+});
+
+/** The key the event market's product list uses in the browser: search, category and store all empty on first view. */
+export const eventProductsKey = (slug: string) => ['event-products', slug, '', '', null] as const;
+
+/** The event and the first page of its products, as the market page asks for them. */
+export async function prefetchEvent(qc: QueryClient, slug: string) {
+  try {
+    const event = await eventInfo(slug);
+    if (!event) return null;
+    qc.setQueryData(['event', slug], event);
+    await qc.prefetchInfiniteQuery({
+      queryKey: eventProductsKey(slug),
+      queryFn: () => getJson(`/events/${enc(slug)}/products?page=0&size=24`),
+      initialPageParam: 0,
+    });
+    return event;
+  } catch {
+    return undefined; // the browser loads it, as before
+  }
 }

@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
+import { safeReturnPath } from '@/lib/auth-redirect';
 import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
 import { Store } from 'lucide-react';
 import { usePlatformFeatures } from '@/lib/features';
@@ -36,6 +37,13 @@ export default function RegisterBusinessPage() {
     onSuccess: (business) => {
       qc.setQueryData(['business-profile'], business);
       qc.setQueryData(['business-settings'], business);
+      // Sent here on the way somewhere (an event application): carry on there.
+      const next = safeReturnPath(new URLSearchParams(window.location.search).get('next'));
+      if (next && next.startsWith('/dashboard/')) {
+        toast.success('Your store is ready. Now finish your application.');
+        router.push(next);
+        return;
+      }
       toast.success('Business registered! Set up your brand.');
       router.push('/dashboard/settings');
     },

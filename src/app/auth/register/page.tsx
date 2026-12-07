@@ -11,7 +11,7 @@ import { usersApi } from '@/lib/api/users';
 import { useAuthStore } from '@/stores/auth.store';
 import { handOffToStore, storeHostParam } from '@/lib/store-handoff';
 import { mergeGuestCartIntoServer } from '@/lib/guest-cart-merge';
-import { afterAuthPath } from '@/lib/auth-redirect';
+import { afterAuthPath, safeReturnPath } from '@/lib/auth-redirect';
 import { registerSchema, type RegisterFormValues } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -122,7 +122,10 @@ function RegisterForm() {
       await mergeGuestCartIntoServer();
       toast.success(`Welcome to Shelflyd, ${firstName}!`);
       // Full page load, as on login: nothing from a previous session can carry over.
-      window.location.assign(seller ? dashboardUrl('/dashboard/register-business') : afterAuthPath(from));
+      const sellerNext = safeReturnPath(from);
+      window.location.assign(seller
+        ? dashboardUrl(sellerNext?.startsWith('/dashboard/') ? sellerNext : '/dashboard/register-business')
+        : afterAuthPath(from));
     },
     onError: (error) => toast.error(getApiError(error, 'Registration failed.')),
   });

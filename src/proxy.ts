@@ -5,7 +5,9 @@ import { isPrivateHost } from '@/lib/seo';
 
 const DASHBOARD_PATHS = ['/dashboard'];
 // /invites is not here: its page shows the invite to signed-out visitors and offers sign-in or sign-up itself.
-const PROTECTED_PATHS = ['/checkout', '/account'];
+const PROTECTED_PATHS = ['/checkout', '/account', '/organiser'];
+/** Inside protected areas but open before signing in: the organiser invite link shows who invited you first. */
+const PUBLIC_EXCEPTIONS = ['/organiser/invite'];
 const ADMIN_PATHS = ['/admin'];
 const RESERVED_SUBDOMAINS = ['www', 'api'];
 
@@ -166,7 +168,8 @@ function areaRedirect(request: NextRequest, hostname: string): NextResponse | nu
   if (!DASHBOARD_HOST && !ADMIN_HOST) return null;
   const { pathname } = request.nextUrl;
   if (servedEverywhere(pathname)) return null;
-  const isDashboard = startsWithAny(pathname, ['/dashboard']);
+  // Event organisers' tools live with the business dashboard.
+  const isDashboard = startsWithAny(pathname, ['/dashboard', '/organiser']);
   const isAdmin = startsWithAny(pathname, ['/admin']);
 
   if (hostname === DASHBOARD_HOST) {
@@ -264,7 +267,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Protected routes → /auth/login if not authenticated
-  const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
+  const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p)) && !PUBLIC_EXCEPTIONS.some((p) => pathname.startsWith(p));
   if (isProtected && !token) {
     const loginUrl = new URL('/auth/login', request.url);
     loginUrl.searchParams.set('from', pathname + request.nextUrl.search); // keep ?token= / ?reference=

@@ -9,6 +9,7 @@ import SiteNotice from '@/components/layout/site-notice';
 import { useMyBusiness } from '@/hooks/use-my-business';
 import { Loader2 } from 'lucide-react';
 import { useApplyColorMode } from '@/lib/color-mode';
+import { safeReturnPath } from '@/lib/auth-redirect';
 
 const REGISTER_PATH = '/dashboard/register-business';
 const BARE_PATHS = ['/dashboard/login', REGISTER_PATH];
@@ -35,10 +36,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
     // Already has a store: the register form is never the right page.
     if (pathname === REGISTER_PATH && hasBusiness) {
-      router.replace('/dashboard');
+      const next = safeReturnPath(new URLSearchParams(window.location.search).get('next'));
+      router.replace(next && next.startsWith('/dashboard/') ? next : '/dashboard');
       return;
     }
-    if (!isBarePath && noBusiness) router.replace(REGISTER_PATH);
+    // No store yet: register one first, then carry on to the page they asked for (e.g. an event application).
+    if (!isBarePath && noBusiness) {
+      router.replace(pathname === '/dashboard' ? REGISTER_PATH : `${REGISTER_PATH}?next=${encodeURIComponent(pathname)}`);
+    }
   }, [pathname, isBarePath, isChecking, signedOut, hasBusiness, noBusiness, router]);
 
   if (failed && !hasBusiness && pathname !== '/dashboard/login') {
