@@ -1,5 +1,5 @@
 import type { EventDay, EventSchedule, ParticipantStatus } from '@/lib/api/events';
-import { APP_DOMAIN } from '@/lib/storefront/url';
+import { APP_DOMAIN, isOneSiteHost } from '@/lib/storefront/url';
 
 /**
  * Showing an event's days and where it stands, the same way on every page. Days are stored as Lagos dates and
@@ -87,11 +87,8 @@ export const joinPath = (slug: string) => `/events/${slug}/join`;
 
 /** A full address to share (posters, WhatsApp): this site's own address on localhost and staging, www.shelflyd.com otherwise. */
 export function shareUrl(path: string): string {
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost') || host.endsWith('.railway.app') || host.endsWith('.vercel.app')) {
-      return `${window.location.origin}${path}`;
-    }
+  if (typeof window !== 'undefined' && isOneSiteHost(window.location.hostname)) {
+    return `${window.location.origin}${path}`;
   }
   return `https://www.${APP_DOMAIN}${path}`;
 }

@@ -664,7 +664,7 @@ export default function DashboardProductsPage() {
               <Input
                 type="number"
                 min="0"
-                step="0.01"
+                step="1"
                 placeholder="e.g. 500"
                 value={inventoryQty}
                 onChange={(e) => setInventoryQty(e.target.value)}
