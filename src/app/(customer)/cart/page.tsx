@@ -167,9 +167,19 @@ export default function CartPage() {
     );
   }
 
+  // One cart per store: say so when there's more than one, so two Checkout buttons don't look like a mistake.
+  const storeCount = carts.filter((c) => c.products.length > 0).length;
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
-      <h1 className="text-2xl font-bold">Your Cart</h1>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold">Your Cart</h1>
+        {storeCount > 1 && (
+          <p className="text-sm text-muted-foreground">
+            You have items from {storeCount} stores. Each store is paid and delivered separately, so you check out once per store.
+          </p>
+        )}
+      </div>
 
       {carts.map((cart) => {
         if (cart.products.length === 0) return null;

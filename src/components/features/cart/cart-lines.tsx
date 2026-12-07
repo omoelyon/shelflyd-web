@@ -1,8 +1,6 @@
 'use client';
 
-import { canOptimizeImage } from '@/lib/image';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import Image from 'next/image';
 import { Layers, Minus, Plus, Trash2, X } from 'lucide-react';
 import { atStockLimit, lineStock } from '@/lib/cart-stock';
 import { Button } from '@/components/ui/button';
@@ -13,6 +11,7 @@ import { BuildSetButton, SetBuilderDialog } from '@/components/features/cart-set
 import type { CartProduct, CartResponse } from '@/types';
 import MakeSetDialog from './make-set-dialog';
 import SetCard from './set-card';
+import SafeImage from '@/components/storefront/sections/safe-image';
 
 const HINT_KEY = 'mm-sets-hint-dismissed';
 const HINT_EVENT = 'mm-sets-hint-change';
@@ -241,7 +240,7 @@ export default function CartLines({
             )}
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
               {product.image ? (
-                <Image src={product.image} alt={product.name} fill sizes="80px" className="object-cover" unoptimized={!canOptimizeImage(product.image)} />
+                <SafeImage src={product.image} alt={product.name} sizes="80px" />
               ) : (
                 <div className="absolute inset-0 bg-muted" />
               )}
