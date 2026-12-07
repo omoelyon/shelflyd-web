@@ -1,4 +1,5 @@
 'use client';
+import { dayLabel } from '@/lib/events';
 
 import { useSearchParams } from 'next/navigation';
 import { useState, Suspense } from 'react';
@@ -31,7 +32,8 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'ALL', label: 'All' },
 ];
 
-const fulfilment = (order: Order) => (order.orderType === 'DELIVERY' ? 'Delivery' : 'Pickup');
+const fulfilment = (order: Order) =>
+  order.orderType === 'DELIVERY' ? 'Delivery' : order.eventDay ? `Collect at the event, ${dayLabel(order.eventDay)}` : 'Pickup';
 
 function summaryLine(order: Order): string {
   const parts = [fulfilment(order)];
@@ -130,6 +132,9 @@ function OrdersContent() {
                       <p className="text-xs leading-snug text-(--d-muted) sm:truncate">{summaryLine(order)}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
+                      {order.eventName && (
+                        <span className="hidden max-w-32 truncate rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-800 dark:bg-sky-500/15 dark:text-sky-300 sm:inline">{order.eventName}</span>
+                      )}
                       {order.stockShortfall && order.status === 'PROCESSING' && (
                         <span className="hidden rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800 sm:inline">Stock short</span>
                       )}

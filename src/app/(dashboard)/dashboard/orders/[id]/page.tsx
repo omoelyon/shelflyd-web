@@ -1,4 +1,5 @@
 'use client';
+import { dayLabel } from '@/lib/events';
 
 import { Suspense, use, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -114,9 +115,15 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       )}
 
-      {(order.pickupLocationName || order.paymentMethod === 'transfer') && (
+      {(order.pickupLocationName || order.paymentMethod === 'transfer' || order.eventName) && (
         <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-5 space-y-1 text-sm">
-          {order.orderType === 'PICKUP' && order.pickupLocationName && (
+          {order.eventDay ? (
+            <p className="text-(--d-ink)"><span className="font-semibold">Collect at the event:</span> {order.pickupLocationName ?? order.eventName}, {dayLabel(order.eventDay, true)}
+              {order.pickupLocationAddress ? <span className="text-(--d-muted)"> · {order.pickupLocationAddress}</span> : null}</p>
+          ) : order.eventName ? (
+            <p className="text-(--d-ink)"><span className="font-semibold">From the event market:</span> {order.eventName}</p>
+          ) : null}
+          {order.orderType === 'PICKUP' && order.pickupLocationName && !order.eventDay && (
             <p className="text-(--d-ink)"><span className="font-semibold">Pickup station:</span> {order.pickupLocationName}
               {order.pickupLocationAddress ? <span className="text-(--d-muted)"> · {order.pickupLocationAddress}</span> : null}</p>
           )}

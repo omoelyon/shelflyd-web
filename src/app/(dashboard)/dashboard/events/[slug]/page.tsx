@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn, getApiError } from '@/lib/utils';
+import SellerEventOrders from '@/components/features/events/seller-event-orders';
+import SellerEventProducts from '@/components/features/events/seller-event-products';
 
 /** A seller's page for one event: what it is, whether their store is ready, and their application. */
 export default function SellerEventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -50,6 +52,10 @@ export default function SellerEventPage({ params }: { params: Promise<{ slug: st
       </header>
 
       <ApplicationCard view={data} />
+      {data.application?.status === 'APPROVED' && <SellerEventOrders slug={data.slug} />}
+      {(data.application?.status === 'APPROVED' || data.application?.status === 'APPLIED') && (
+        <SellerEventProducts slug={data.slug} canEdit={data.owner} />
+      )}
       <StoreReadinessCard view={data} />
     </div>
   );

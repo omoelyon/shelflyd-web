@@ -12,6 +12,7 @@ import SafeImage from '@/components/storefront/sections/safe-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { rememberEvent } from '@/lib/event-context';
 import { cn } from '@/lib/utils';
 
 const PAGE_SIZE = 24;
@@ -23,6 +24,11 @@ export default function EventMarket({ slug }: { slug: string }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [store, setStore] = useState<number | null>(null);
+
+  // Whatever they add to a cart from here counts as a sale at this event.
+  useEffect(() => {
+    if (event) rememberEvent(event.slug);
+  }, [event]);
 
   // Search as they type, once they pause.
   useEffect(() => {

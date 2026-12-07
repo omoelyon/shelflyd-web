@@ -1,4 +1,5 @@
 import apiClient from './client';
+import { currentEvent } from '@/lib/event-context';
 import type { CartGroupRequest, CartResponse, CartUpdateRequest, CheckoutRequest, CheckoutResponse, DeliveryAddress, DeliveryQuoteResponse } from '@/types';
 
 export const cartApi = {
@@ -17,8 +18,9 @@ export const cartApi = {
     return res.data;
   },
 
+  /** Items added while browsing an event's market count as sales at that event (the server checks the store takes part). */
   add: async (data: CartUpdateRequest): Promise<CartResponse> => {
-    const res = await apiClient.put('/carts/add', data);
+    const res = await apiClient.put('/carts/add', { eventSlug: currentEvent(), ...data });
     return res.data;
   },
 

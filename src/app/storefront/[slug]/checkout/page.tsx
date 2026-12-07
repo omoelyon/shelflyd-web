@@ -14,7 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CartLinesSummary } from '@/components/features/orders/set-summary';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
-import { Truck, Store, ArrowLeft } from 'lucide-react';
+import { Truck, Store, ArrowLeft, CalendarDays } from 'lucide-react';
+import EventCollectPicker, { eventCollectState } from '@/components/features/checkout/event-collect-picker';
 import Link from 'next/link';
 import DeliveryMethodPicker, { type DeliveryMethodValue } from '@/components/features/checkout/delivery-method-picker';
 import PickupStationPicker from '@/components/features/checkout/pickup-station-picker';
@@ -62,6 +63,10 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
     enabled: !!slug,
   });
   const [stationId, setStationId] = useState<number | null>(null);
+  // Bought from an event's market: collecting at the event is offered first.
+  const [choseEvent, setChoseEvent] = useState<boolean | null>(null);
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const collect = eventCollectState(cart?.event, orderType, choseEvent, chosenDay);
   const cardAvailable = cart?.acceptsPayments !== false;
   const transferAvailable = cart?.acceptsTransfers === true;
   const transferBlocked = orderType === 'DELIVERY' && delivery.mode === 'courier' ? 'Not for courier delivery: choose pickup or a delivery area' : null;
@@ -69,7 +74,7 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
   const method: PaymentMethod = chosenMethod ?? (cardAvailable || !transferAvailable ? 'PAYSTACK' : 'TRANSFER');
   const effectiveMethod: PaymentMethod = method === 'TRANSFER' && (!transferAvailable || transferBlocked) ? 'PAYSTACK' : method;
   const canPay = effectiveMethod === 'TRANSFER' ? transferAvailable && !transferBlocked : cardAvailable;
-  const needsStation = orderType === 'PICKUP' && stations.length > 0;
+  const needsStation = orderType === 'PICKUP' && !collect.atEvent && stations.length > 0;
 
   const checkoutMutation = useMutation({
     mutationFn: (data: CheckoutFormValues) =>
@@ -85,7 +90,8 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
         courierRequestToken: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierRequestToken : undefined,
         courierServiceCode: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierServiceCode : undefined,
         courierId: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierId : undefined,
-        pickupLocationId: data.orderType === 'PICKUP' && stations.length > 0 ? stationId ?? undefined : undefined,
+        pickupLocationId: needsStation ? stationId ?? undefined : undefined,
+        eventCollectDay: collect.day ?? undefined,
         paymentMethod: effectiveMethod,
       }),
     onSuccess: (result) => {
@@ -130,17 +136,20 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
               name="orderType"
               control={control}
               render={({ field }) => (
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid gap-3 ${collect.offered ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
                   {[
-                    { value: 'PICKUP', label: 'Pickup', icon: Store, desc: stations.length > 0 ? 'Collect from a pickup point' : 'Collect from the store' },
-                    { value: 'DELIVERY', label: 'Delivery', icon: Truck, desc: 'Brought to you' },
-                  ].map(({ value, label, icon: Icon, desc }) => {
-                    const on = field.value === value;
+                    ...(collect.offered && cart?.event
+                      ? [{ key: 'EVENT', value: 'PICKUP', atEvent: true, label: 'At the event', icon: CalendarDays, desc: `Collect at ${cart.event.name}` }]
+                      : []),
+                    { key: 'PICKUP', value: 'PICKUP', atEvent: false, label: 'Pickup', icon: Store, desc: stations.length > 0 ? 'Collect from a pickup point' : 'Collect from the store' },
+                    { key: 'DELIVERY', value: 'DELIVERY', atEvent: false, label: 'Delivery', icon: Truck, desc: 'Brought to you' },
+                  ].map(({ key, value, atEvent, label, icon: Icon, desc }) => {
+                    const on = field.value === value && (value !== 'PICKUP' || atEvent === collect.atEvent);
                     return (
                       <button
-                        key={value}
+                        key={key}
                         type="button"
-                        onClick={() => field.onChange(value)}
+                        onClick={() => { field.onChange(value); if (value === 'PICKUP') setChoseEvent(atEvent); }}
                         aria-pressed={on}
                         className={`flex items-center gap-3 rounded-xl border-2 p-3.5 text-left transition-colors ${
                           on ? 'border-[color:var(--sf-accent,var(--primary))] bg-[color:var(--sf-accent-soft,#f1f5f9)]' : 'border-border hover:border-muted-foreground'
@@ -159,6 +168,11 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
                 </div>
               )}
             />
+            {collect.atEvent && cart?.event && (
+              <div className="mt-5">
+                <EventCollectPicker event={cart.event} value={collect.day} onChange={setChosenDay} />
+              </div>
+            )}
             {needsStation && (
               <div className="mt-5">
                 <PickupStationPicker stations={stations} value={stationId} onChange={setStationId} />

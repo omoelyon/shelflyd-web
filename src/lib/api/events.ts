@@ -205,6 +205,58 @@ export interface UpdateEventRequest {
 
 const enc = encodeURIComponent;
 
+// ─── Selling at the event ───
+
+export interface BusinessSales {
+  businessId: number;
+  name: string;
+  logo: string | null;
+  /** Their place at the event now (APPROVED, REMOVED…), null if they never applied. */
+  status: ParticipantStatus | null;
+  orders: number;
+  sales: number;
+  collectAtEvent: number;
+}
+
+export interface DaySales {
+  date: string;
+  /** One of the event's own days. */
+  eventDay: boolean;
+  /** Orders placed that day, and what their items came to. */
+  orders: number;
+  sales: number;
+  /** "Collect at the event" orders to be collected that day. */
+  collecting: number;
+}
+
+/** What the event market sold (cancelled orders left out). Amounts are items only, no delivery or fees. */
+export interface EventSales {
+  orders: number;
+  sales: number;
+  collectAtEvent: number;
+  collected: number;
+  byBusiness: BusinessSales[];
+  byDay: DaySales[];
+}
+
+export interface SellerEventOrder {
+  orderId: number;
+  status: 'PROCESSING' | 'DISPATCHED' | 'COMPLETED' | 'CANCELLED' | null;
+  buyerName: string | null;
+  itemCount: number;
+  itemsTotal: number | null;
+  placedAt: string | null;
+  /** "Collect at the event": the day, "2026-12-12". Null for orders delivered or collected from the store. */
+  collectDay: string | null;
+  readyForPickup: boolean;
+}
+
+export interface EventProducts {
+  products: { id: number; name: string; image: string | null; shown: boolean }[];
+  shown: number;
+  hidden: number;
+}
+
 export const eventsApi = {
   // Public
   event: async (slug: string): Promise<PublicEvent> => (await apiClient.get(`/events/${enc(slug)}`)).data,
@@ -218,6 +270,10 @@ export const eventsApi = {
   apply: async (slug: string, note: string, consent: boolean): Promise<SellerEventView> =>
     (await apiClient.post(`/business/events/${enc(slug)}/apply`, { note, consent })).data,
   withdraw: async (slug: string): Promise<SellerEventView> => (await apiClient.post(`/business/events/${enc(slug)}/withdraw`)).data,
+  sellerOrders: async (slug: string): Promise<SellerEventOrder[]> => (await apiClient.get(`/business/events/${enc(slug)}/orders`)).data,
+  sellerProducts: async (slug: string): Promise<EventProducts> => (await apiClient.get(`/business/events/${enc(slug)}/products`)).data,
+  setSellerProducts: async (slug: string, hiddenProductIds: number[]): Promise<EventProducts> =>
+    (await apiClient.put(`/business/events/${enc(slug)}/products`, { hiddenProductIds })).data,
 
   // Organisers
   organised: async (): Promise<MyEvent[]> => (await apiClient.get('/organiser/events')).data,
@@ -225,6 +281,7 @@ export const eventsApi = {
   update: async (slug: string, body: UpdateEventRequest): Promise<OrganiserEvent> =>
     (await apiClient.patch(`/organiser/events/${enc(slug)}`, body)).data,
   publish: async (slug: string): Promise<OrganiserEvent> => (await apiClient.post(`/organiser/events/${enc(slug)}/publish`)).data,
+  sales: async (slug: string): Promise<EventSales> => (await apiClient.get(`/organiser/events/${enc(slug)}/sales`)).data,
   participants: async (slug: string): Promise<Participant[]> => (await apiClient.get(`/organiser/events/${enc(slug)}/participants`)).data,
   approve: async (slug: string, uuid: string) => apiClient.post(`/organiser/events/${enc(slug)}/participants/${uuid}/approve`),
   reject: async (slug: string, uuid: string, reason: string) =>

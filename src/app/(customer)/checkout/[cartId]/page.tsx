@@ -14,7 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CartLinesSummary } from '@/components/features/orders/set-summary';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
-import { Truck, Store, MapPin } from 'lucide-react';
+import { Truck, Store, MapPin, CalendarDays } from 'lucide-react';
+import EventCollectPicker, { eventCollectState } from '@/components/features/checkout/event-collect-picker';
 import PickupStationPicker from '@/components/features/checkout/pickup-station-picker';
 import PaymentMethodPicker, { type PaymentMethod } from '@/components/features/checkout/payment-method-picker';
 import { pickupApi } from '@/lib/api/pickup';
@@ -61,6 +62,10 @@ export default function CheckoutPage({ params }: Props) {
     enabled: !!cart?.businessId,
   });
   const [stationId, setStationId] = useState<number | null>(null);
+  // Bought from an event's market: collecting at the event is offered first.
+  const [choseEvent, setChoseEvent] = useState<boolean | null>(null);
+  const [chosenDay, setChosenDay] = useState<string | null>(null);
+  const collect = eventCollectState(cart?.event, orderType, choseEvent, chosenDay);
   const cardAvailable = cart?.acceptsPayments !== false;
   const transferAvailable = cart?.acceptsTransfers === true;
   const transferBlocked = orderType === 'DELIVERY' && delivery.mode === 'courier' ? 'Not for courier delivery: choose pickup or a delivery area' : null;
@@ -69,7 +74,7 @@ export default function CheckoutPage({ params }: Props) {
   const effectiveMethod: PaymentMethod = method === 'TRANSFER' && (!transferAvailable || transferBlocked) ? 'PAYSTACK' : method;
   const byTransfer = effectiveMethod === 'TRANSFER';
   const canPay = byTransfer ? transferAvailable && !transferBlocked : cardAvailable;
-  const needsStation = orderType === 'PICKUP' && stations.length > 0;
+  const needsStation = orderType === 'PICKUP' && !collect.atEvent && stations.length > 0;
 
   // Delivery fee for the option the buyer has actually picked so far: a flat-rate zone's
   // price comes from the seller's locations, a courier rate travels on the picker's value.
@@ -107,7 +112,8 @@ export default function CheckoutPage({ params }: Props) {
         courierRequestToken: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierRequestToken : undefined,
         courierServiceCode: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierServiceCode : undefined,
         courierId: data.orderType === 'DELIVERY' && delivery.mode === 'courier' ? delivery.courierId : undefined,
-        pickupLocationId: data.orderType === 'PICKUP' && stations.length > 0 ? stationId ?? undefined : undefined,
+        pickupLocationId: needsStation ? stationId ?? undefined : undefined,
+        eventCollectDay: collect.day ?? undefined,
         paymentMethod: effectiveMethod,
       }),
     onSuccess: (result) => {
@@ -195,29 +201,41 @@ export default function CheckoutPage({ params }: Props) {
               name="orderType"
               control={control}
               render={({ field }) => (
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid gap-3 ${collect.offered ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
                   {[
-                    { value: 'PICKUP', label: 'Pickup', icon: Store, desc: 'Collect from store' },
-                    { value: 'DELIVERY', label: 'Delivery', icon: Truck, desc: 'Delivered to you' },
-                  ].map(({ value, label, icon: Icon, desc }) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => field.onChange(value)}
-                      className={`p-4 rounded-xl border-2 text-left transition-colors ${
-                        field.value === value
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:border-muted-foreground'
-                      }`}
-                    >
-                      <Icon className={`h-5 w-5 mb-2 ${field.value === value ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <p className="font-medium text-sm">{label}</p>
-                      <p className="text-xs text-muted-foreground">{desc}</p>
-                    </button>
-                  ))}
+                    ...(collect.offered && cart?.event
+                      ? [{ key: 'EVENT', value: 'PICKUP', atEvent: true, label: 'At the event', icon: CalendarDays, desc: `Collect at ${cart.event.name}` }]
+                      : []),
+                    { key: 'PICKUP', value: 'PICKUP', atEvent: false, label: 'Pickup', icon: Store, desc: 'Collect from store' },
+                    { key: 'DELIVERY', value: 'DELIVERY', atEvent: false, label: 'Delivery', icon: Truck, desc: 'Delivered to you' },
+                  ].map(({ key, value, atEvent, label, icon: Icon, desc }) => {
+                    const on = field.value === value && (value !== 'PICKUP' || atEvent === collect.atEvent);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => { field.onChange(value); if (value === 'PICKUP') setChoseEvent(atEvent); }}
+                        className={`rounded-xl border-2 text-left transition-colors ${
+                          collect.offered ? 'flex items-center gap-3 p-3 sm:block sm:p-4' : 'p-4'
+                        } ${on ? 'border-primary bg-primary/5' : 'border-border hover:border-muted-foreground'}`}
+                      >
+                        <Icon className={`h-5 w-5 shrink-0 ${collect.offered ? 'sm:mb-2' : 'mb-2'} ${on ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <span className="block">
+                          <span className="block font-medium text-sm">{label}</span>
+                          <span className="block text-xs text-muted-foreground">{desc}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             />
+            {collect.atEvent && cart?.event && (
+              <div className="mt-4">
+                <EventCollectPicker event={cart.event} value={collect.day} onChange={setChosenDay} />
+              </div>
+            )}
           </CardContent>
         </Card>
 

@@ -1,4 +1,5 @@
 'use client';
+import { dayLabel } from '@/lib/events';
 
 import { use, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -176,7 +177,9 @@ export default function OrderDetailPage({ params }: Props) {
           <CardContent className="flex items-start gap-3 py-4">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-medium">Pick up at {order.pickupLocationName}</p>
+              <p className="font-medium">
+                {order.eventDay ? `Collect at ${order.pickupLocationName} on ${dayLabel(order.eventDay, true)}` : `Pick up at ${order.pickupLocationName}`}
+              </p>
               {order.pickupLocationAddress && <p className="text-muted-foreground">{order.pickupLocationAddress}</p>}
             </div>
           </CardContent>

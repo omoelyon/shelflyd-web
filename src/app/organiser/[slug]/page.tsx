@@ -12,10 +12,12 @@ import OrganiserOverview from '@/components/features/events/organiser-overview';
 import OrganiserBusinesses from '@/components/features/events/organiser-businesses';
 import OrganiserDetails from '@/components/features/events/organiser-details';
 import OrganiserTeam from '@/components/features/events/organiser-team';
+import OrganiserSales from '@/components/features/events/organiser-sales';
 
 const TABS = [
   { key: 'overview', label: 'Overview' },
   { key: 'businesses', label: 'Businesses' },
+  { key: 'sales', label: 'Sales' },
   { key: 'details', label: 'Event details' },
   { key: 'organisers', label: 'Organisers' },
 ] as const;
@@ -92,6 +94,7 @@ export default function OrganiserEventPage({ params }: { params: Promise<{ slug:
 
       {tab === 'overview' && <OrganiserOverview event={event} go={go} />}
       {tab === 'businesses' && <OrganiserBusinesses event={event} />}
+      {tab === 'sales' && <OrganiserSales event={event} />}
       {tab === 'details' && <OrganiserDetails key={JSON.stringify(event.days) + event.name} event={event} />}
       {tab === 'organisers' && <OrganiserTeam slug={slug} />}
     </div>

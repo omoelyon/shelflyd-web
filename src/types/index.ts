@@ -278,6 +278,16 @@ export interface CartResponse {
   acceptsPayments?: boolean;
   /** True when the store takes bank transfers. */
   acceptsTransfers?: boolean;
+  /** Filled from an event's market: the event, and the days the order can still be collected there. */
+  event?: CartEvent | null;
+}
+
+export interface CartEvent {
+  slug: string;
+  name: string;
+  venue: string | null;
+  /** "2026-12-12", with opening hours "10:00"–"18:00" (Lagos time). */
+  collectDays: { date: string; startsAt: string; endsAt: string }[];
 }
 
 export interface CartGroupItemRequest {
@@ -301,6 +311,8 @@ export interface CartUpdateRequest {
   unitId: number;
   quantity: number;
   note?: string;
+  /** The event market being browsed, if any (added by cartApi.add). */
+  eventSlug?: string;
 }
 
 export type OrderType = 'PICKUP' | 'DELIVERY';
@@ -325,6 +337,8 @@ export interface CheckoutRequest {
   pickupLocationId?: number;
   /** 'PAYSTACK' (default) or 'TRANSFER' (pay the seller's account, upload the receipt). */
   paymentMethod?: 'PAYSTACK' | 'TRANSFER';
+  /** "Collect at the event" (a PICKUP order from an event-market cart): which event day, "2026-12-12". */
+  eventCollectDay?: string;
 }
 
 // ─── Courier delivery (Shipbubble) ────────────────────────────────────────────
@@ -429,6 +443,11 @@ export interface Order extends BaseEntity {
   pickupLocationAddress?: string | null;
   /** 'paystack' or 'transfer' (paid straight to the seller's account). */
   paymentMethod?: string | null;
+  /** Ordered from an event's market: the event (its name filled in on order lists and pages). */
+  eventId?: number | null;
+  eventName?: string | null;
+  /** "Collect at the event": the event day it's collected on, "2026-12-12". pickupLocationName is then the event, pickupLocationAddress its venue. */
+  eventDay?: string | null;
 }
 
 /** The buyer's proof of purchase for an in-person pickup — the code (or its QR image) is what the seller checks. */
