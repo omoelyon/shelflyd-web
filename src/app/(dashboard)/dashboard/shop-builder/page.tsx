@@ -152,9 +152,11 @@ function BriefForm({ overview }: { overview: ShopBuilderOverview }) {
 
   const problem =
     about.trim().length < 10
-      ? 'Tell us a little about what you sell.'
+      ? about.trim()
+        ? 'Tell us a bit more about what you sell (a sentence or two).'
+        : 'Tell us a little about what you sell (step 3).'
       : !priceList.trim() && menuPhotos.length === 0
-        ? 'Add your price list: type it in or upload a photo of it.'
+        ? 'Add your price list in step 3: type it in or upload a photo of it.'
         : uploading > 0
           ? 'Wait for your photos to finish uploading.'
           : null;
@@ -271,7 +273,10 @@ function BriefForm({ overview }: { overview: ShopBuilderOverview }) {
           <p className="font-semibold">
             {offer.name} · {template.name} template · {naira(offer.price)}
           </p>
-          <p className="text-xs text-muted-foreground">{problem ?? 'You’ll pay on Paystack, then the AI starts building straight away.'}</p>
+          {/* Why the button is greyed out, where they'll see it: the one thing left to fill in. */}
+          <p role={problem ? 'alert' : undefined} className={cn('text-xs', problem ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground')}>
+            {problem ?? 'You’ll pay on Paystack, then the AI starts building straight away.'}
+          </p>
         </div>
         <Button size="lg" disabled={!!problem || pay.isPending} onClick={() => pay.mutate()} className="gap-2">
           {pay.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}

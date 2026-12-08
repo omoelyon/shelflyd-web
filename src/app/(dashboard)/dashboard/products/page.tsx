@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   createProductSchema,
@@ -98,10 +98,12 @@ export default function DashboardProductsPage() {
     queryFn: categoriesApi.list,
   });
 
-  const { data: inventory } = useQuery({
+  // No stock record (a 404) means the product isn't tracked: it can be ordered in any quantity.
+  const { data: inventory, isLoading: inventoryLoading } = useQuery({
     queryKey: ['inventory', inventoryProduct?.id],
     queryFn: () => inventoryApi.get(inventoryProduct!.id),
     enabled: !!inventoryProduct,
+    retry: false,
   });
 
   const inventoryBaseUnit =
@@ -119,6 +121,18 @@ export default function DashboardProductsPage() {
   } = useForm<CreateProductFormValues>({
     resolver: zodResolver(createProductSchema),
   });
+
+  // The edited product's stock, to warn when the status says "in stock" but nothing is left to sell.
+  const editStatus = useWatch({ control: controlEdit, name: 'status' });
+  const { data: editInventory } = useQuery({
+    queryKey: ['inventory', editProduct?.id],
+    queryFn: () => inventoryApi.get(editProduct!.id),
+    enabled: !!editProduct,
+    retry: false,
+  });
+  const [editStockQty, setEditStockQty] = useState('');
+  const stockBlocksSale =
+    !!editInventory && Number(editInventory.quantity) <= 0 && (editStatus === 'IN_STOCK' || editStatus === 'LOW_STOCK');
 
   // ── Price form ───────────────────────────────────────────────────────────────
 
@@ -186,13 +200,42 @@ export default function DashboardProductsPage() {
       if (inventory) return inventoryApi.update(productId, quantity);
       return inventoryApi.create({ productId, quantity });
     },
-    onSuccess: () => {
-      toast.success('Inventory updated!');
-      qc.invalidateQueries({ queryKey: ['inventory', inventoryProduct?.id] });
+    onSuccess: (_saved, { productId }) => {
+      toast.success('Stock updated.');
+      qc.invalidateQueries({ queryKey: ['inventory', productId] });
+      qc.invalidateQueries({ queryKey: ['business-products'] });   // stock moves the product's status
+      qc.invalidateQueries({ queryKey: ['inventory-cover'] });
       setInventoryProduct(null);
       setInventoryQty('');
     },
     onError: (error) => toast.error(getApiError(error, 'Failed to update inventory.')),
+  });
+
+  // Stock added from the edit dialog's "none left" prompt: the dialog stays open.
+  const editStockMutation = useMutation({
+    mutationFn: ({ productId, quantity }: { productId: number; quantity: number }) => inventoryApi.update(productId, quantity),
+    onSuccess: (_saved, { productId }) => {
+      toast.success('Stock updated.');
+      setEditStockQty('');
+      qc.invalidateQueries({ queryKey: ['inventory', productId] });
+      qc.invalidateQueries({ queryKey: ['business-products'] });
+      qc.invalidateQueries({ queryKey: ['inventory-cover'] });
+    },
+    onError: (error) => toast.error(getApiError(error, 'Could not update the stock.')),
+  });
+
+  // Sell without counting stock: the product can be ordered in any quantity until a quantity is set again.
+  const stopTrackingMutation = useMutation({
+    mutationFn: (productId: number) => inventoryApi.stopTracking(productId),
+    onSuccess: (_r, productId) => {
+      toast.success('Stock is no longer tracked. Customers can order any quantity.');
+      qc.resetQueries({ queryKey: ['inventory', productId] });   // back to "not tracked" (no stock record)
+      qc.invalidateQueries({ queryKey: ['business-products'] });
+      qc.invalidateQueries({ queryKey: ['inventory-cover'] });
+      setInventoryProduct(null);
+      setInventoryQty('');
+    },
+    onError: (error) => toast.error(getApiError(error, 'Could not stop tracking stock.')),
   });
 
   const addPriceMutation = useMutation({
@@ -240,6 +283,7 @@ export default function DashboardProductsPage() {
 
   const openEditDialog = (product: Product) => {
     setEditProduct(product);
+    setEditStockQty('');
     setEditImages(productImages(product));
     setEditPhotosTouched(false);
     setEditHidden(product.hidden ?? false);
@@ -589,6 +633,49 @@ export default function DashboardProductsPage() {
               errs: editErrors,
               onNewCategory: () => setCategoryDialogTarget('edit'),
             })}
+            {stockBlocksSale && editProduct && (
+              <div role="alert" className="space-y-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-500/15 dark:text-amber-100">
+                <p>
+                  <span className="font-semibold">None left in stock, so customers still can&apos;t buy this.</span>{' '}
+                  {canStock
+                    ? 'Add the stock you have, or sell it without counting stock.'
+                    : 'Ask someone who can change stock to add it.'}
+                </p>
+                {canStock && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      type="number"
+                      min="1"
+                      step="1"
+                      inputMode="numeric"
+                      aria-label="Stock you have"
+                      placeholder="Stock you have"
+                      value={editStockQty}
+                      onChange={(e) => setEditStockQty(e.target.value)}
+                      className="h-8 w-36 bg-(--d-surface)"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!(Number(editStockQty) > 0) || editStockMutation.isPending}
+                      onClick={() => editStockMutation.mutate({ productId: editProduct.id, quantity: Number(editStockQty) })}
+                    >
+                      Add stock
+                    </Button>
+                    <span className="text-xs opacity-70">or</span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={stopTrackingMutation.isPending}
+                      onClick={() => stopTrackingMutation.mutate(editProduct.id)}
+                    >
+                      Sell without tracking stock
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="outline" onClick={() => setEditProduct(null)}>
                 Cancel
@@ -653,12 +740,16 @@ export default function DashboardProductsPage() {
                 Add a price/unit for this product before setting inventory.
               </p>
             )}
-            {inventory && (
+            {inventory ? (
               <div className="flex items-center justify-between p-3 rounded-xl bg-(--d-surface-2)">
                 <span className="text-sm text-(--d-muted)">Current stock</span>
                 <span className="font-bold text-(--d-ink)">{inventory.quantity}</span>
               </div>
-            )}
+            ) : !inventoryLoading && inventoryBaseUnit ? (
+              <p className="rounded-xl bg-(--d-surface-2) p-3 text-sm text-(--d-muted)">
+                <span className="font-medium text-(--d-ink)">Stock isn&apos;t tracked.</span> Customers can order any quantity. Enter how many you have to start counting.
+              </p>
+            ) : null}
             <div className="space-y-1.5">
               <Label className="text-sm font-medium text-(--d-ink)">New Quantity</Label>
               <Input
@@ -670,7 +761,17 @@ export default function DashboardProductsPage() {
                 onChange={(e) => setInventoryQty(e.target.value)}
               />
             </div>
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {inventory && inventoryProduct && (
+                <button
+                  type="button"
+                  disabled={stopTrackingMutation.isPending}
+                  onClick={() => stopTrackingMutation.mutate(inventoryProduct.id)}
+                  className="mr-auto text-xs font-medium text-(--d-muted) underline-offset-2 hover:text-(--d-ink) hover:underline"
+                >
+                  Sell without tracking stock
+                </button>
+              )}
               <Button variant="outline" onClick={() => setInventoryProduct(null)}>
                 Cancel
               </Button>

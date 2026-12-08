@@ -38,6 +38,7 @@ function SettingsForm({ initial }: { initial: BankTransferSettings }) {
     mutationFn: () => transfersApi.saveSettings(form),
     onSuccess: (s) => {
       qc.setQueryData(['bank-transfer'], s);
+      qc.invalidateQueries({ queryKey: ['setup-status'] });
       toast.success(s.enabled ? 'Saved. Shoppers can now pay you by transfer.' : 'Saved.');
     },
     onError: (e) => toast.error(getApiError(e, 'Could not save.')),

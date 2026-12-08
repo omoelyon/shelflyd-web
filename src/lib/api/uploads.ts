@@ -26,6 +26,8 @@ export const uploadsApi = {
       method: 'PUT',
       body: file,
       headers: { 'Content-Type': file.type },
+      // A stalled upload fails after two minutes instead of spinning (and blocking the form) for ever.
+      signal: AbortSignal.timeout(120_000),
     });
     if (!res.ok) {
       throw new Error('Failed to upload file');

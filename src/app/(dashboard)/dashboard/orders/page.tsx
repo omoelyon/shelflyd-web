@@ -8,7 +8,6 @@ import { businessesApi } from '@/lib/api/businesses';
 import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/ui/page-header';
 import TransfersBanner from '@/components/features/transfers/transfers-banner';
-import BankDetailsBanner from '@/components/features/transfers/bank-details-banner';
 import EmptyState from '@/components/ui/empty-state';
 import SellerStatusBadge from '@/components/features/orders/seller-status-badge';
 import { cn } from '@/lib/utils';
@@ -80,7 +79,6 @@ function OrdersContent() {
     <div className="space-y-6">
       <PageHeader title="Orders" subtitle={isLoading ? undefined : subtitle} />
       <TransfersBanner />
-      <BankDetailsBanner />
 
       <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
         <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show orders">

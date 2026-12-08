@@ -16,4 +16,9 @@ export const inventoryApi = {
     const res = await apiClient.patch(`/inventories/product/${productId}`, { quantity });
     return res.data;
   },
+
+  /** Stop tracking a product's stock: it can then be ordered in any quantity. Setting a quantity starts tracking again. */
+  stopTracking: async (productId: number): Promise<void> => {
+    await apiClient.delete(`/business/inventory/${productId}`);
+  },
 };

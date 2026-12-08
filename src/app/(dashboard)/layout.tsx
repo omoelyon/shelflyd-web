@@ -6,6 +6,7 @@ import DashboardSidebar from '@/components/layout/dashboard-sidebar';
 import DashboardMobileNav from '@/components/layout/dashboard-mobile-nav';
 import DashboardHeader from '@/components/layout/dashboard-header';
 import SiteNotice from '@/components/layout/site-notice';
+import BankDetailsBanner from '@/components/features/transfers/bank-details-banner';
 import { useMyBusiness } from '@/hooks/use-my-business';
 import { Loader2 } from 'lucide-react';
 import { useApplyColorMode } from '@/lib/color-mode';
@@ -86,6 +87,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <DashboardSidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <SiteNotice />
+        <BankDetailsBanner />
         <DashboardHeader />
         <main className={`flex-1 overflow-y-auto bg-(--d-bg) md:pb-0 ${isFocusPath ? 'pb-0' : 'pb-[calc(6.5rem+env(safe-area-inset-bottom))]'}`}>
           <div className="dash-page max-w-7xl mx-auto p-4 md:p-6">{children}</div>

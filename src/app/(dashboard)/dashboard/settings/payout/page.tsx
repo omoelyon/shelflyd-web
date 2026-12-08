@@ -56,6 +56,7 @@ export default function PayoutAccountPage() {
     mutationFn: () => payoutApi.saveAccount({ bankCode, accountNumber }),
     onSuccess: (saved) => {
       qc.setQueryData(['payout-account'], saved);
+      qc.invalidateQueries({ queryKey: ['setup-status'] });
       toast.success('Payout account saved!');
       setEditing(false);
       setBankCode('');
