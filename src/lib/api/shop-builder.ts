@@ -72,6 +72,20 @@ export interface AdminShopBuildRow {
   error: string | null;
 }
 
+/** Whole naira. */
+export interface ShopBuildPrices {
+  shopBuilderStarter: number;
+  shopBuilderPro: number;
+}
+
+/** What sellers pay now, the server defaults (used when nothing is saved), and who last changed them. */
+export interface ShopBuildPricesView {
+  prices: ShopBuildPrices;
+  defaults: ShopBuildPrices;
+  updatedBy: string | null;
+  changedAt: string | null;
+}
+
 /** "Build my shop with AI": order with a brief, pay, watch it build, review, ask for changes, publish. */
 export const shopBuilderApi = {
   overview: async (): Promise<ShopBuilderOverview> => (await apiClient.get('/business/shop-builder')).data,
@@ -82,4 +96,6 @@ export const shopBuilderApi = {
   revise: async (uuid: string, request: string): Promise<ShopBuild> => (await apiClient.post(`/business/shop-builder/${uuid}/revise`, { request })).data,
   publish: async (uuid: string): Promise<ShopBuild> => (await apiClient.post(`/business/shop-builder/${uuid}/publish`)).data,
   adminList: async (): Promise<AdminShopBuildRow[]> => (await apiClient.get('/admin/shop-builds')).data,
+  adminPrices: async (): Promise<ShopBuildPricesView> => (await apiClient.get('/admin/shop-builds/prices')).data,
+  setAdminPrices: async (prices: ShopBuildPrices): Promise<ShopBuildPricesView> => (await apiClient.put('/admin/shop-builds/prices', prices)).data,
 };

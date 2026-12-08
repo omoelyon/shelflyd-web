@@ -14,10 +14,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
 import { safeReturnPath } from '@/lib/auth-redirect';
-import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
+import { APP_DOMAIN, STOREFRONT_DOMAIN, adminUrl, appUrl } from '@/lib/storefront/url';
+import { useAuthStore } from '@/stores/auth.store';
 import { Store } from 'lucide-react';
 import { usePlatformFeatures } from '@/lib/features';
-import Link from 'next/link';
 
 export default function RegisterBusinessPage() {
   const router = useRouter();
@@ -56,9 +56,8 @@ export default function RegisterBusinessPage() {
         <Store className="mx-auto h-8 w-8 text-muted-foreground" />
         <h1 className="mt-3 text-xl font-bold">New shops are paused for now</h1>
         <p className="mt-1 text-sm text-muted-foreground">We&apos;re not opening new shops at the moment. Please check back a little later.</p>
-        <Link href="/" className="mt-5 inline-block text-sm font-semibold underline">
-          Browse the marketplace
-        </Link>
+        <MarketplaceLink className="mt-5 inline-block text-sm font-semibold underline">Browse the marketplace</MarketplaceLink>
+        <SignedInAs />
       </div>
     );
   }
@@ -74,6 +73,8 @@ export default function RegisterBusinessPage() {
           <p className="text-sm text-muted-foreground">Start selling on Shelflyd</p>
         </div>
       </div>
+
+      <SignedInAs />
 
       <Card>
         <CardHeader>
@@ -128,10 +129,75 @@ export default function RegisterBusinessPage() {
 
       <p className="text-center text-sm text-muted-foreground mt-6">
         Just here to shop?{' '}
-        <Link href="/" className="text-primary font-medium hover:underline">
-          Browse the marketplace instead
-        </Link>
+        <MarketplaceLink className="text-primary font-medium hover:underline">Browse the marketplace instead</MarketplaceLink>
       </p>
+    </div>
+  );
+}
+
+/**
+ * The marketplace's home page. A plain "/" doesn't work here: on app.shelflyd.com it means the dashboard, which sends
+ * someone without a store straight back to this page. appUrl() picks shelflyd.com in production and "/" locally.
+ */
+function MarketplaceLink({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={`https://${APP_DOMAIN}/`}
+      className={className}
+      onClick={(e) => {
+        e.preventDefault();
+        window.location.assign(appUrl('/'));
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * Which account this is, so someone who landed here by surprise (signed in with a different email from the one their
+ * store is under, or with a Shelflyd admin account) can tell and switch, instead of making a second store.
+ */
+function SignedInAs() {
+  const user = useAuthStore((s) => s.user);
+  if (!user) return null;
+  const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+
+  const signOut = async () => {
+    await fetch('/api/auth/clear-cookie', { method: 'POST' });
+    useAuthStore.getState().logout();
+    // Full page load so nothing from this account stays in memory for the next one.
+    window.location.assign('/dashboard/login');
+  };
+
+  return (
+    <div className="my-5 rounded-xl border bg-muted/40 p-4 text-sm">
+      <p>
+        You&apos;re signed in as <span className="font-semibold">{name ? `${name} (${user.email})` : user.email}</span>, and this account doesn&apos;t
+        have a store yet.
+      </p>
+      {user.admin ? (
+        <p className="mt-1 text-muted-foreground">
+          This is a Shelflyd admin account. Admin accounts manage the platform rather than a store.{' '}
+          <a href={adminUrl()} className="font-semibold text-primary hover:underline">
+            Go to the admin
+          </a>
+        </p>
+      ) : (
+        <p className="mt-1 text-muted-foreground">If you already have a store, it&apos;s under a different email. Sign out and sign in with that one.</p>
+      )}
+      <p className="mt-1 text-muted-foreground">
+        Every dashboard page, settings included, belongs to a store, so with this account they all bring you back here.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button type="button" variant="outline" size="sm" onClick={signOut}>
+          Sign out and use another account
+        </Button>
+        {/* Rendered only in the browser (the user is known there), so appUrl can read the address. */}
+        <a href={appUrl('/account')} className="font-semibold text-primary hover:underline">
+          Your account and orders
+        </a>
+      </div>
     </div>
   );
 }
