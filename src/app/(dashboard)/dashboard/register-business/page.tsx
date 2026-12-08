@@ -44,8 +44,9 @@ export default function RegisterBusinessPage() {
         router.push(next);
         return;
       }
-      toast.success('Business registered! Set up your brand.');
-      router.push('/dashboard/settings');
+      // Straight on to what makes the store sellable: a product, then a way to be paid. Branding can wait.
+      toast.success('Your store is ready. Now add your first product.');
+      router.push('/dashboard/products/new?welcome=1');
     },
     onError: (error) => toast.error(getApiError(error, 'Failed to register business.')),
   });

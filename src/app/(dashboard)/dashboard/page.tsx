@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
@@ -24,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import StatusBadge from '@/components/ui/status-badge';
 import { SubscriptionBanner } from '@/components/features/dashboard/dashboard-banners';
 import { STEP_COPY, STEP_ORDER } from '@/components/features/dashboard/setup-checklist';
+import { WelcomeSteps, isWelcomeRun } from '@/components/features/dashboard/welcome-steps';
 import BriefCard from '@/components/features/analytics/brief-card';
 import type { BusinessStats, RevenueDataPoint, SetupStepKey } from '@/types';
 
@@ -70,6 +71,10 @@ export default function DashboardPage() {
     if (business) loadFromBusiness(business);
   }, [business, loadFromBusiness]);
 
+  // The end of a new seller's first run (product added, payment set up or skipped): share the link.
+  const [welcome] = useState(isWelcomeRun);
+  const canBePaid = setupStatus?.steps.find((s) => s.key === 'payout')?.done !== false;
+
   const tasks: Task[] = [];
   if (stats && stats.processingOrders - stats.readyForPickupOrders > 0) {
     const n = stats.processingOrders - stats.readyForPickupOrders;
@@ -105,6 +110,17 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <SubscriptionBanner subscription={subscription} />
+
+      {welcome && business && (
+        <WelcomeSteps
+          current={3}
+          text={
+            canBePaid
+              ? 'Your store is ready to take orders. Share your link below on WhatsApp, Instagram or anywhere your customers are.'
+              : 'Share your link below. Customers can look around, but they can’t pay you until you add your bank details (see Needs you, below).'
+          }
+        />
+      )}
 
       {/* ── Your store, live ── */}
       {bizLoading || !business ? (

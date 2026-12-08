@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { transfersApi, type BankTransferSettings } from '@/lib/api/transfers';
@@ -11,23 +12,34 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getApiError } from '@/lib/utils';
+import { WelcomeSteps, isWelcomeRun } from '@/components/features/dashboard/welcome-steps';
 
 
 /** The account shoppers pay into when they choose bank transfer. Owner only. */
 export default function BankTransferSettingsPage() {
   const { data, isLoading } = useQuery({ queryKey: ['bank-transfer'], queryFn: transfersApi.settings });
+  const [welcome] = useState(isWelcomeRun);
   return (
     <div className="max-w-xl space-y-6">
       <PageHeader title="Bank transfer" subtitle="Let shoppers pay straight into your account and upload their receipt. You confirm each one." />
-      {isLoading || !data ? <Skeleton className="h-72 rounded-2xl" /> : <SettingsForm initial={data} />}
+      {welcome && (
+        <WelcomeSteps
+          current={2}
+          text="Add the account customers should transfer to. They pay you directly and upload their receipt; you confirm once the money is in."
+          skipHref="/dashboard?welcome=1"
+        />
+      )}
+      {isLoading || !data ? <Skeleton className="h-72 rounded-2xl" /> : <SettingsForm initial={data} welcome={welcome} />}
     </div>
   );
 }
 
-function SettingsForm({ initial }: { initial: BankTransferSettings }) {
+function SettingsForm({ initial, welcome }: { initial: BankTransferSettings; welcome: boolean }) {
   const qc = useQueryClient();
+  const router = useRouter();
   const [form, setForm] = useState<BankTransferSettings>({
-    enabled: initial.enabled,
+    // A new seller setting up for the first time came here to take transfers: start with it switched on.
+    enabled: initial.enabled || (welcome && !initial.accountNumber),
     bankName: initial.bankName ?? '',
     accountNumber: initial.accountNumber ?? '',
     accountName: initial.accountName ?? '',
@@ -40,6 +52,7 @@ function SettingsForm({ initial }: { initial: BankTransferSettings }) {
       qc.setQueryData(['bank-transfer'], s);
       qc.invalidateQueries({ queryKey: ['setup-status'] });
       toast.success(s.enabled ? 'Saved. Shoppers can now pay you by transfer.' : 'Saved.');
+      if (welcome && s.enabled) router.push('/dashboard?welcome=1');
     },
     onError: (e) => toast.error(getApiError(e, 'Could not save.')),
   });

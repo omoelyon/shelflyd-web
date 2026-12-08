@@ -25,6 +25,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import type { Product, QuickProductRequest } from '@/types';
 import { formatNaira, marginOf } from '@/components/features/inventory/format';
 import { useMyAccess } from '@/hooks/use-my-access';
+import { useMyFeatures } from '@/lib/features';
+import { businessesApi } from '@/lib/api/businesses';
+import { WelcomeSteps, isWelcomeRun, paymentSetupHref } from '@/components/features/dashboard/welcome-steps';
 import type { WithCostPrice } from '@/types/inventory';
 
 const UNIT_SUGGESTIONS = ['Piece', 'Kg', 'Bag', 'Carton', 'Litre', 'Pack', 'Dozen', 'Bunch'];
@@ -49,7 +52,14 @@ export default function NewProductPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const { business } = useMyBusiness();
-  const { access, can } = useMyAccess();
+  const { access, can, isOwner } = useMyAccess();
+  const { features } = useMyFeatures();
+  const transferOnly = features.ONLINE_PAYMENTS === false && features.BANK_TRANSFER !== false;
+  // Part of a new seller's first run (straight from registering), so the page says where they are and what's next.
+  const [welcome] = useState(isWelcomeRun);
+  const { data: setupStatus } = useQuery({ queryKey: ['setup-status'], queryFn: businessesApi.getSetupStatus, retry: false, enabled: isOwner });
+  // Customers still can't pay this store: after publishing, the next thing to do is fix that.
+  const needsPayment = isOwner && setupStatus?.steps.find((s) => s.key === 'payout')?.done === false;
 
   const [published, setPublished] = useState<Product | null>(null);
   const [publishedHadStock, setPublishedHadStock] = useState(false);
@@ -159,7 +169,10 @@ export default function NewProductPage() {
 
   if (published) {
     return (
-      <div className="max-w-xl mx-auto pt-6">
+      <div className="max-w-xl mx-auto pt-6 space-y-4">
+        {welcome && needsPayment && (
+          <WelcomeSteps current={2} text="Your first product is live. Next, tell us where customers should send their money, so they can buy it." />
+        )}
         <div className="bg-(--d-surface) rounded-2xl shadow-card-md p-8 text-center space-y-5">
           <div className="mx-auto h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
             <CheckCircle2 className="h-7 w-7 text-green-600" />
@@ -181,8 +194,20 @@ export default function NewProductPage() {
             </div>
           )}
 
+          {needsPayment && (
+            <div className="rounded-xl bg-(--d-surface-2) px-4 py-3 text-left">
+              <p className="text-sm font-semibold text-(--d-ink)">Customers can&apos;t pay you yet</p>
+              <p className="mt-0.5 text-xs text-(--d-muted)">
+                {transferOnly ? 'Add the bank account customers should transfer to.' : 'Add the bank account your sales should be paid into.'} It takes a minute.
+              </p>
+              <Button onClick={() => router.push(paymentSetupHref(transferOnly, welcome))} className="mt-3 w-full bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
+                Next: let customers pay you
+              </Button>
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
-            <Button onClick={startAnother} className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90">
+            <Button onClick={startAnother} variant={needsPayment ? 'outline' : 'default'} className={needsPayment ? undefined : 'bg-(--d-strong) text-white hover:bg-(--d-strong)/90'}>
               Add another product
             </Button>
             {business?.slug && (
@@ -216,10 +241,18 @@ export default function NewProductPage() {
           Products
         </Link>
         <PageHeader
-          title="Add a product"
+          title={welcome ? 'Add your first product' : 'Add a product'}
           subtitle="Add a photo, a price, and how much you have. You can change anything later."
         />
       </div>
+
+      {welcome && (
+        <WelcomeSteps
+          current={1}
+          text="Your store is live but empty. Add one thing you sell: a photo, a price and how it's sold. You can add the rest later."
+          skipHref={needsPayment ? paymentSetupHref(transferOnly, true) : '/dashboard?welcome=1'}
+        />
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start">

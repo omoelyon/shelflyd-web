@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { payoutApi } from '@/lib/api/payout';
 import { Button } from '@/components/ui/button';
@@ -12,9 +13,12 @@ import PageHeader from '@/components/ui/page-header';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
 import { Landmark, CheckCircle2 } from 'lucide-react';
+import { WelcomeSteps, isWelcomeRun } from '@/components/features/dashboard/welcome-steps';
 
 export default function PayoutAccountPage() {
   const qc = useQueryClient();
+  const router = useRouter();
+  const [welcome] = useState(isWelcomeRun);
   const [editing, setEditing] = useState(false);
   const [bankFilter, setBankFilter] = useState('');
   const [bankCode, setBankCode] = useState('');
@@ -58,6 +62,7 @@ export default function PayoutAccountPage() {
       qc.setQueryData(['payout-account'], saved);
       qc.invalidateQueries({ queryKey: ['setup-status'] });
       toast.success('Payout account saved!');
+      if (welcome) router.push('/dashboard?welcome=1');
       setEditing(false);
       setBankCode('');
       setBankFilter('');
@@ -85,6 +90,14 @@ export default function PayoutAccountPage() {
         title="Payout Account"
         subtitle="Customer payments for your orders are settled to this account automatically."
       />
+
+      {welcome && (
+        <WelcomeSteps
+          current={2}
+          text="Add the bank account your sales should be paid into. Customers pay online and the money settles to this account."
+          skipHref="/dashboard?welcome=1"
+        />
+      )}
 
       {isLoading ? (
         <Skeleton className="h-40 rounded-xl" />

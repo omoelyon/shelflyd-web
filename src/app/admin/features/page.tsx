@@ -173,6 +173,10 @@ function consequence(key: string, on: boolean): string {
         : 'Stores can take orders without an ID check.';
     case 'SELLER_SIGNUPS':
       return on ? 'People can open new shops again.' : 'Nobody can open a new shop until you switch this back on. Existing stores aren’t affected.';
+    case 'SETUP_REMINDERS':
+      return on
+        ? 'Stores that can’t sell yet get a “finish setting up” email at 10am: a day after registering, then two days later. Two at most per store.'
+        : 'No more setup reminder emails. Ones already sent aren’t affected.';
     default:
       return '';
   }

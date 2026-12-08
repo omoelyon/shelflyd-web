@@ -21,7 +21,8 @@ export type FeatureKey =
   | 'IDENTITY_CHECKS'
   | 'REQUIRE_SELLER_ID'
   | 'REQUIRE_PAYOUT_ACCOUNT'
-  | 'SELLER_SIGNUPS';
+  | 'SELLER_SIGNUPS'
+  | 'SETUP_REMINDERS';
 
 export type FeatureMap = Partial<Record<FeatureKey, boolean>>;
 
