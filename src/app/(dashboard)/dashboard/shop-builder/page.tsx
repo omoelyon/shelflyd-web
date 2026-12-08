@@ -197,7 +197,7 @@ function BriefForm({ overview }: { overview: ShopBuilderOverview }) {
             </button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">One-off payment. If the build stops part-way, you can retry at no extra cost.</p>
+        <p className="text-xs text-muted-foreground">One-off payment. Once it’s built, you can change anything yourself (words, colours, photos, products and prices) for free, before or after you publish. If the build stops part-way, you can retry at no extra cost.</p>
       </Section>
 
       <Section step={2} title="Pick your look" hint="Your colour and template. You can change both later.">
@@ -263,8 +263,17 @@ function BriefForm({ overview }: { overview: ShopBuilderOverview }) {
         <Field label="Delivery, pickup and where you are">
           <Textarea rows={2} maxLength={1000} value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Pickup from our store in Lekki Phase 1. Same-day delivery across Lagos for orders before 2pm." />
         </Field>
-        <Field label="Anything else the AI should know">
-          <Textarea rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="NAFDAC approved. We take custom orders for birthdays and office events." />
+        <Field
+          label="Tell the AI how you want your website (optional)"
+          hint="The look, what to show first, what to say about you. Anything you'd tell a designer."
+        >
+          <Textarea
+            rows={4}
+            maxLength={2000}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={'Clean and minimal, lots of white space. Put our hampers first and use photo 3 at the top.\nMention we\'re NAFDAC approved and take custom orders for birthdays and office events.'}
+          />
         </Field>
       </Section>
 
@@ -275,7 +284,7 @@ function BriefForm({ overview }: { overview: ShopBuilderOverview }) {
           </p>
           {/* Why the button is greyed out, where they'll see it: the one thing left to fill in. */}
           <p role={problem ? 'alert' : undefined} className={cn('text-xs', problem ? 'font-medium text-amber-700 dark:text-amber-300' : 'text-muted-foreground')}>
-            {problem ?? 'You’ll pay on Paystack, then the AI starts building straight away.'}
+            {problem ?? 'You’ll pay on Paystack, then the AI starts building straight away. You can edit everything yourself afterwards.'}
           </p>
         </div>
         <Button size="lg" disabled={!!problem || pay.isPending} onClick={() => pay.mutate()} className="gap-2">
