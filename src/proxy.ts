@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ADMIN_HOST, APP_DOMAIN, DASHBOARD_HOST, STOREFRONT_DOMAIN } from '@/lib/storefront/url';
 import { isPrivateHost } from '@/lib/seo';
+import { ADMIN_SESSION_COOKIE } from '@/lib/session-cookie';
 
 const DASHBOARD_PATHS = ['/dashboard'];
 // /invites is not here: its page shows the invite to signed-out visitors and offers sign-in or sign-up itself.
@@ -248,7 +249,10 @@ export async function proxy(request: NextRequest) {
   const moved = areaRedirect(request, hostname);
   if (moved) return moved;
 
-  const token = request.cookies.get('mm_token')?.value;
+  // On the admin's own address only the admin sign-in counts: a marketplace or dashboard sign-in (shared across
+  // shelflyd.com) is ignored there, and the admin sign-in never leaves it.
+  const onAdminHost = !!ADMIN_HOST && hostname === ADMIN_HOST;
+  const token = request.cookies.get(onAdminHost ? ADMIN_SESSION_COOKIE : 'mm_token')?.value;
 
   // Admin routes → /admin/login if not authenticated
   const isAdminPath = ADMIN_PATHS.some((p) => pathname.startsWith(p));
@@ -274,7 +278,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return withNoIndex(NextResponse.next(), hostname);
+  return withNoIndex(onAdminHost ? withAdminSession(request) : NextResponse.next(), hostname);
+}
+
+/**
+ * Passes the request on with the admin sign-in as the only mm_token, which is the cookie the backend reads (API calls
+ * from the admin pages go through /api/v1 on this same address). Any shared mm_token is dropped.
+ */
+function withAdminSession(request: NextRequest): NextResponse {
+  const raw = request.headers.get('cookie') ?? '';
+  const pairs = raw.split(';').map((c) => c.trim()).filter(Boolean);
+  const admin = pairs.find((c) => c.startsWith(`${ADMIN_SESSION_COOKIE}=`));
+  const kept = pairs.filter((c) => !c.startsWith('mm_token=') && !c.startsWith(`${ADMIN_SESSION_COOKIE}=`));
+  if (admin) kept.push(`mm_token=${admin.slice(ADMIN_SESSION_COOKIE.length + 1)}`);
+  const headers = new Headers(request.headers);
+  if (kept.length) headers.set('cookie', kept.join('; '));
+  else headers.delete('cookie');
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

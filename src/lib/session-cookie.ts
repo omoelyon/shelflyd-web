@@ -1,6 +1,12 @@
-import { sharedCookieDomain } from '@/lib/storefront/url';
+import { ADMIN_HOST, sharedCookieDomain } from '@/lib/storefront/url';
 
 const NAME = 'mm_token';
+/**
+ * The admin's own sign-in (admin.shelflyd.com only). It has its own name and no Domain, so it never reaches the
+ * marketplace or the dashboard, and a marketplace sign-in never works in the admin: on the admin address the proxy
+ * hands the backend this cookie as mm_token and drops the shared one.
+ */
+export const ADMIN_SESSION_COOKIE = 'mm_admin_token';
 /** Readable by the page (unlike the token): only says "someone is signed in on this browser", so a page opened on another address (app.shelflyd.com) knows to check. */
 export const SIGNED_IN_HINT = 'mm_signed_in';
 
@@ -24,12 +30,20 @@ function build(value: string, maxAge: number, domain?: string, name = NAME, http
  * maxAge 0 removes it.
  */
 export function sessionCookie(request: Request, token: string, maxAge: number): string {
-  return build(token, maxAge, sharedCookieDomain(hostOf(request)));
+  const host = hostOf(request);
+  if (isAdminHost(host)) return build(token, maxAge, undefined, ADMIN_SESSION_COOKIE);
+  return build(token, maxAge, sharedCookieDomain(host));
 }
 
 /** The signed-in hint, on the same addresses as the sign-in cookie. Holds no secret. */
 export function signedInHintCookie(request: Request, maxAge: number): string {
-  return build(maxAge > 0 ? '1' : '', maxAge, sharedCookieDomain(hostOf(request)), SIGNED_IN_HINT, false);
+  const host = hostOf(request);
+  return build(maxAge > 0 ? '1' : '', maxAge, isAdminHost(host) ? undefined : sharedCookieDomain(host), SIGNED_IN_HINT, false);
+}
+
+/** admin.shelflyd.com, when the admin has its own address (production). */
+export function isAdminHost(host: string): boolean {
+  return !!ADMIN_HOST && host === ADMIN_HOST;
 }
 
 /**
