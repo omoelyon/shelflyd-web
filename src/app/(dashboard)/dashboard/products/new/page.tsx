@@ -243,6 +243,11 @@ export default function NewProductPage() {
         <PageHeader
           title={welcome ? 'Add your first product' : 'Add a product'}
           subtitle="Add a photo, a price, and how much you have. You can change anything later."
+          action={
+            <Link href="/dashboard/products/bulk" className="text-sm font-medium text-(--d-accent) hover:underline">
+              Adding lots? Upload a spreadsheet
+            </Link>
+          }
         />
       </div>
 

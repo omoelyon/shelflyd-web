@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { LogOut, Bell, Search } from 'lucide-react';
 import ColorModeToggle from './color-mode-toggle';
 import SellerAssistant from '@/components/features/assistant/seller-assistant';
+import HelpLink from '@/components/features/guide/help-link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useMyAccess } from '@/hooks/use-my-access';
@@ -89,6 +90,7 @@ export default function DashboardHeader() {
       {/* Right — actions */}
       <div className="flex items-center gap-1.5">
         <SellerAssistant />
+        <HelpLink />
         {/* Search (decorative — real search lives on pages) */}
         <Button
           variant="ghost"

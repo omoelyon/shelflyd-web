@@ -41,7 +41,7 @@ import StatusBadge from '@/components/ui/status-badge';
 import PaginationControls from '@/components/ui/pagination-controls';
 import { toast } from 'sonner';
 import { cn, getApiError, formatStatus } from '@/lib/utils';
-import { Plus, Package, Boxes, Tag, Trash2, Pencil, ArrowLeftRight, AlertCircle, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
+import { Plus, Package, Boxes, Tag, Trash2, Pencil, ArrowLeftRight, AlertCircle, Eye, EyeOff, MoreHorizontal, FileSpreadsheet } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
 import { canOptimizeImage } from '@/lib/image';
@@ -467,13 +467,20 @@ export default function DashboardProductsPage() {
         subtitle={`${data?.totalElements ?? 0} total products`}
         action={
           canEdit ? (
-            <Button
-              onClick={() => router.push('/dashboard/products/new')}
-              className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add product
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" data-tour="bulk-upload" onClick={() => router.push('/dashboard/products/bulk')}>
+                <FileSpreadsheet className="h-4 w-4 mr-2" />
+                Upload a spreadsheet
+              </Button>
+              <Button
+                data-tour="add-product"
+                onClick={() => router.push('/dashboard/products/new')}
+                className="bg-(--d-strong) text-white hover:bg-(--d-strong)/90"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add product
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -550,7 +557,7 @@ export default function DashboardProductsPage() {
                   <span className="hidden shrink-0 md:block"><StatusBadge status={product.status} type="product" /></span>
                   {(canEdit || canStock) && (
                     <DropdownMenu>
-                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Options for ${product.name}`} />}>
+                      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" data-tour="product-menu" aria-label={`Options for ${product.name}`} />}>
                         <MoreHorizontal className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">

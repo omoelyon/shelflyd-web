@@ -78,7 +78,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show" data-tour="stock-filters">
           {FILTERS.map((f) => (
             <button
               key={f.key}
@@ -170,7 +170,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                     <TableCell className="pr-4">
                       <div className="flex justify-end gap-1">
                         {canStock && (
-                        <Button type="button" size="sm" variant="outline" onClick={() => onAdjust(item)}>
+                        <Button type="button" size="sm" variant="outline" data-tour="change-stock" onClick={() => onAdjust(item)}>
                           <PackagePlus className="mr-1.5 h-3.5 w-3.5" />
                           Change stock
                         </Button>
@@ -235,7 +235,7 @@ export default function StockTab({ cover, onAdjust, onHistory, initialFilter = '
                 {item.runOutDate && <p className="mt-2 text-xs text-(--d-muted)">Runs out about {formatDay(item.runOutDate)}</p>}
                 <div className="mt-3 flex gap-2">
                   {canStock && (
-                  <Button type="button" size="sm" variant="outline" className="flex-1" onClick={() => onAdjust(item)}>
+                  <Button type="button" size="sm" variant="outline" className="flex-1" data-tour="change-stock" onClick={() => onAdjust(item)}>
                     <PackagePlus className="mr-1.5 h-3.5 w-3.5" />
                     Change stock
                   </Button>

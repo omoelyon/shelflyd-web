@@ -121,6 +121,7 @@ export default function DashboardSidebar() {
               <Link
                 key={href}
                 href={href}
+                data-tour={href === '/dashboard' ? 'nav-overview' : `nav-${href.split('/').pop()}`}
                 title={collapsed ? label : undefined}
                 className={cn(
                   'group/nav relative z-10 flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-[color,background-color,transform] duration-200 ease-(--ease-out) active:scale-[0.98]',

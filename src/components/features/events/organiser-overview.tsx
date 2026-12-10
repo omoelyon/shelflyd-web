@@ -40,13 +40,13 @@ export default function OrganiserOverview({ event, go }: { event: OrganiserEvent
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
-        <section aria-label="Numbers" className="grid grid-cols-3 gap-3">
+        <section aria-label="Numbers" data-tour="event-numbers" className="grid grid-cols-3 gap-3">
           <Stat label="To review" value={event.counts.applied} onClick={() => go('businesses')} highlight={event.counts.applied > 0} />
           <Stat label="Approved" value={event.counts.approved} onClick={() => go('businesses')} />
           <Stat label="In the market" value={event.counts.listed} hint="Approved and ready to sell" onClick={() => go('businesses')} />
         </section>
 
-        <section aria-labelledby="links-title" className="space-y-5 rounded-2xl bg-(--d-surface) p-5 shadow-card-md sm:p-6">
+        <section aria-labelledby="links-title" data-tour="event-links" className="space-y-5 rounded-2xl bg-(--d-surface) p-5 shadow-card-md sm:p-6">
           <h2 id="links-title" className="text-base font-semibold">Links to share</h2>
           {!live && (
             <p className="rounded-xl bg-(--d-muted-bg) px-4 py-3 text-sm text-(--d-muted)">
@@ -70,7 +70,7 @@ export default function OrganiserOverview({ event, go }: { event: OrganiserEvent
         </section>
       </div>
 
-      <aside aria-labelledby="checklist-title" className="h-fit rounded-2xl bg-(--d-surface) p-5 shadow-card-md">
+      <aside aria-labelledby="checklist-title" data-tour="event-checklist" className="h-fit rounded-2xl bg-(--d-surface) p-5 shadow-card-md">
         <h2 id="checklist-title" className="text-base font-semibold">Get your event ready</h2>
         <ul className="mt-4 space-y-3">
           {steps.map((s) => (

@@ -90,7 +90,7 @@ function InventoryView() {
         </div>
       ) : (
         <>
-          <SummaryCards summary={cover.summary} />
+          <div data-tour="stock-summary"><SummaryCards summary={cover.summary} /></div>
 
           <Tabs value={tab} onValueChange={(v) => go({ tab: v === 'history' ? 'history' : 'stock' })}>
             <TabsList>

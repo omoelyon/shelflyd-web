@@ -102,7 +102,7 @@ export default function SettingsPage() {
       </div>
 
       {canSettings && (
-        <section aria-labelledby="store-details" className="divide-y divide-(--d-line) rounded-2xl border border-(--d-line) bg-(--d-surface)">
+        <section aria-labelledby="store-details" data-tour="store-details" className="divide-y divide-(--d-line) rounded-2xl border border-(--d-line) bg-(--d-surface)">
           <div className="p-5 sm:p-6">
             <h2 id="store-details" className="text-sm font-semibold text-(--d-ink)">Store details</h2>
             <p className="mb-4 text-xs text-(--d-muted)">Your business name and what you sell.</p>
@@ -121,11 +121,11 @@ export default function SettingsPage() {
       )}
 
       {visible.length > 0 && (
-        <nav aria-label="More settings">
+        <nav aria-label="More settings" data-tour="settings-list">
           <ul className="divide-y divide-(--d-line) overflow-hidden rounded-2xl border border-(--d-line) bg-(--d-surface)">
             {visible.map(({ href, icon: Icon, title, text }) => (
               <li key={href}>
-                <Link href={href} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-(--d-surface-2)">
+                <Link href={href} data-tour={`settings-${href.split('/').pop()}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-(--d-surface-2)">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-(--d-muted-bg) text-(--d-ink-3)">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>

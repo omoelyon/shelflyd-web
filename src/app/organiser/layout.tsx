@@ -5,6 +5,9 @@ import { LogOut, Store } from 'lucide-react';
 import { useAuthStore } from '@/stores/auth.store';
 import { useHydrated } from '@/components/storefront/use-hydrated';
 import { useApplyColorMode } from '@/lib/color-mode';
+import HelpLink from '@/components/features/guide/help-link';
+import TourProvider from '@/components/features/tour/tour-provider';
+import { ORGANISER_TOURS } from '@/components/features/tour/organiser-tours';
 
 /**
  * The event organisers' area: a plain frame around their event tools. Organisers don't need a store, so this sits
@@ -22,6 +25,7 @@ export default function OrganiserLayout({ children }: { children: React.ReactNod
   };
 
   return (
+    <TourProvider tours={ORGANISER_TOURS}>
     <div className="min-h-dvh bg-(--d-bg) text-(--d-ink)">
       <header className="border-b border-(--d-line) bg-(--d-surface)">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
@@ -32,6 +36,7 @@ export default function OrganiserLayout({ children }: { children: React.ReactNod
           </Link>
           {signedIn && (
             <div className="flex items-center gap-3 text-sm">
+              <HelpLink />
               <span className="hidden text-(--d-muted) sm:inline">{user?.firstName} {user?.lastName}</span>
               <button type="button" onClick={signOut} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-(--d-muted) hover:bg-(--d-muted-bg) hover:text-(--d-ink)">
                 <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
@@ -42,5 +47,6 @@ export default function OrganiserLayout({ children }: { children: React.ReactNod
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">{children}</main>
     </div>
+    </TourProvider>
   );
 }

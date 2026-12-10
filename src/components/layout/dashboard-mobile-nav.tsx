@@ -56,6 +56,7 @@ export default function DashboardMobileNav() {
             <Link
               key={href}
               href={href}
+              data-tour={href === '/dashboard' ? 'nav-overview' : `nav-${href.split('/').pop()}`}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'relative z-10 flex min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl transition-colors duration-300 ease-(--ease-out) active:scale-95',

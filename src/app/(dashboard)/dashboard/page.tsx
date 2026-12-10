@@ -134,7 +134,7 @@ export default function DashboardPage() {
             style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '36px 36px' }}
           />
           <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_260px] lg:items-center">
-            <div className="min-w-0">
+            <div className="min-w-0" data-tour="store-link">
               <p className="text-sm text-white/60">{greeting()}{user?.firstName ? `, ${user.firstName}` : ''}</p>
               <h1 className="mt-1 truncate text-3xl font-bold tracking-tight font-heading">{business.name}</h1>
               <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs text-white/80">
@@ -167,7 +167,7 @@ export default function DashboardPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
           {/* ── What needs you ── */}
-          <section aria-labelledby="needs-you">
+          <section aria-labelledby="needs-you" data-tour="needs-you">
             <h2 id="needs-you" className="mb-3 text-sm font-semibold text-(--d-ink)">Needs you</h2>
             {tasks.length === 0 ? (
               <div className="flex items-center gap-3 rounded-2xl border border-(--d-line) bg-(--d-surface) px-5 py-4 text-sm text-(--d-muted)">
@@ -192,7 +192,7 @@ export default function DashboardPage() {
 
           {/* ── Latest orders ── */}
           {seeOrders && (
-            <section aria-labelledby="recent-orders">
+            <section aria-labelledby="recent-orders" data-tour="latest-orders">
               <div className="mb-3 flex items-center justify-between">
                 <h2 id="recent-orders" className="text-sm font-semibold text-(--d-ink)">Latest orders</h2>
                 <Link href="/dashboard/orders" className="text-xs font-medium text-(--d-accent) hover:underline">All orders</Link>
@@ -359,7 +359,7 @@ function OrderFlow({ stats }: { stats: BusinessStats }) {
 /** Where the money goes: what the seller has earned, and the account it lands in. */
 function MoneyPath({ earned, transferOnly, bank, setupHref }: { earned: number | undefined; transferOnly: boolean; bank: string | null; setupHref: string }) {
   return (
-    <section aria-labelledby="money" className="rounded-2xl border border-(--d-line) bg-(--d-surface) p-5">
+    <section aria-labelledby="money" data-tour="money" className="rounded-2xl border border-(--d-line) bg-(--d-surface) p-5">
       <h2 id="money" className="text-sm font-semibold text-(--d-ink)">Your money</h2>
       <p className="mt-3 text-xs text-(--d-muted)">Earned so far</p>
       <p className="text-2xl font-bold tabular-nums text-(--d-ink)">{earned == null ? '—' : naira(earned)}</p>

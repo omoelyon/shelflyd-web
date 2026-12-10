@@ -205,28 +205,28 @@ export default function StorefrontEditor() {
 
   const controls = (
     <div className="space-y-4">
-      <PagesPanel design={working} current={page} onSelect={setCurrentPage} onChange={edit} readOnly={!canEdit} />
+      <div data-tour="sf-pages"><PagesPanel design={working} current={page} onSelect={setCurrentPage} onChange={edit} readOnly={!canEdit} /></div>
       {/* Everything below is locked for someone who may look but not change the design. */}
       <fieldset disabled={!canEdit} className="m-0 min-w-0 border-0 p-0">
       {/* Keyed by page so switching pages cross-fades the controls instead of swapping them. */}
       <div key={page} className="animate-in fade-in-0 slide-in-from-bottom-1 space-y-4 duration-300 ease-(--ease-out)">
       {page === 'home' && (
         <>
-          <TemplatePicker
+          <div data-tour="sf-template"><TemplatePicker
             design={working}
             onApply={(next) => {
               edit(next);
               setCurrentPage('home');
             }}
-          />
-          <BrandControls design={working} onChange={edit} />
+          /></div>
+          <div data-tour="sf-brand"><BrandControls design={working} onChange={edit} /></div>
           <SeoControls
             design={working}
             onChange={edit}
             slug={business.data.slug}
             fallback={{ name: business.data.name, description: business.data.description ?? '', logo: business.data.logo }}
           />
-          <SectionListEditor key="home" design={working} onChange={edit} page="home" />
+          <div data-tour="sf-sections"><SectionListEditor key="home" design={working} onChange={edit} page="home" /></div>
           <PromoControls
             design={working}
             onChange={edit}
@@ -272,7 +272,7 @@ export default function StorefrontEditor() {
             {dirty && <span className="font-normal text-muted-foreground"> · unsaved edits</span>}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-tour="sf-publish">
           <a href={storefrontUrl(slug, '', customDomain)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             <ExternalLink />
             View live store
@@ -336,14 +336,14 @@ export default function StorefrontEditor() {
         // Large screens: controls and preview side by side.
         <div className="grid gap-5 grid-cols-[400px_minmax(0,1fr)]">
           <div>{controls}</div>
-          <div className="sticky top-[88px] h-[calc(100dvh-8rem)] self-start">
+          <div className="sticky top-[88px] h-[calc(100dvh-8rem)] self-start" data-tour="sf-preview">
             <LivePreview slug={slug} design={working} page={page} className="h-full" promoPreview={promoPreview} />
           </div>
         </div>
       ) : (
         // Phones and tablets: one at a time.
         <Tabs value={mobileTab} onValueChange={(v) => setMobileTab(v === 'preview' ? 'preview' : 'design')}>
-          <TabsList className="w-full">
+          <TabsList className="w-full" data-tour="sf-preview">
             <TabsTrigger value="design">Design</TabsTrigger>
             <TabsTrigger value="preview">Preview</TabsTrigger>
           </TabsList>

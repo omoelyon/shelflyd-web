@@ -5,11 +5,14 @@ import { useApplyColorMode } from '@/lib/color-mode';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Store, Building2, Package, LayoutDashboard, Users, ShoppingBag, Tag, CreditCard, LogOut, Menu, Loader2, Sparkles, Wand2, ToggleRight, Landmark, Fingerprint, CalendarDays } from 'lucide-react';
+import { Store, Building2, Package, LayoutDashboard, Users, ShoppingBag, Tag, CreditCard, LogOut, Menu, Loader2, Sparkles, Wand2, ToggleRight, Landmark, Fingerprint, CalendarDays, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useAuthStore } from '@/stores/auth.store';
 import { cn } from '@/lib/utils';
+import TourProvider from '@/components/features/tour/tour-provider';
+import { ADMIN_TOURS } from '@/components/features/tour/admin-tours';
+import HelpLink from '@/components/features/guide/help-link';
 
 const adminNav = [
   { href: '/admin',             label: 'Overview',   icon: LayoutDashboard },
@@ -25,6 +28,7 @@ const adminNav = [
   { href: '/admin/ai',          label: 'AI assistants', icon: Sparkles },
   { href: '/admin/categories',  label: 'Categories', icon: Tag },
   { href: '/admin/users',       label: 'Users',      icon: Users },
+  { href: '/admin/guide',       label: 'Team guide', icon: BookOpen },
 ];
 
 function AdminSidebarContent({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
@@ -50,6 +54,7 @@ function AdminSidebarContent({ pathname, onNavigate }: { pathname: string; onNav
               key={href}
               href={href}
               onClick={onNavigate}
+              data-tour={href === '/admin' ? 'admin-nav-overview' : `admin-nav-${href.split('/').pop()}`}
               className={`flex items-center gap-3 px-3 h-9 rounded-lg text-sm transition-colors ${
                 active
                   ? 'bg-(--d-accent-soft) text-(--d-accent) font-semibold'
@@ -124,6 +129,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
+    <TourProvider tours={ADMIN_TOURS}>
     <div className="min-h-screen flex bg-(--d-bg)">
       {/* Dark navy sidebar — desktop only */}
       <aside className="hidden md:flex md:w-60 shrink-0">
@@ -156,6 +162,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </h1>
           </div>
           <div className="flex items-center gap-1">
+          <HelpLink />
           <ColorModeToggle />
           <Button
             variant="ghost"
@@ -171,5 +178,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <main className="flex-1 p-4 md:p-6 overflow-auto">{children}</main>
       </div>
     </div>
+    </TourProvider>
   );
 }

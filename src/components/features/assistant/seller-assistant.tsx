@@ -43,6 +43,7 @@ export default function SellerAssistant() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
+        data-tour="ask-ai"
         className="flex h-8 items-center gap-1.5 rounded-lg bg-(--d-strong) px-2.5 text-xs font-semibold text-white transition-colors hover:bg-(--d-strong)/90"
       >
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />

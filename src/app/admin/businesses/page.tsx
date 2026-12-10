@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { businessesApi } from '@/lib/api/businesses';
 import { Badge } from '@/components/ui/badge';
@@ -87,6 +88,9 @@ export default function AdminBusinessesPage() {
                     {formatStatus(business.status)}
                   </Badge>
                   <div className="flex items-center gap-2 shrink-0">
+                    <Link href={`/admin/products/add?business=${business.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-(--d-accent) hover:bg-(--d-accent-soft)">
+                      Add products
+                    </Link>
                     {business.status !== 'ACTIVE' && (
                       <Button
                         size="sm"

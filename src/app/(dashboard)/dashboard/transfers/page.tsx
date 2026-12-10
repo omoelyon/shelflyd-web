@@ -54,7 +54,7 @@ export default function TransfersPage() {
     <div className="space-y-6">
       <PageHeader title="Bank transfers" subtitle="Shoppers who paid your account directly. Check your bank app before confirming." />
 
-      <div className="inline-flex rounded-xl bg-(--d-muted-bg) p-1 text-sm" role="tablist">
+      <div className="inline-flex rounded-xl bg-(--d-muted-bg) p-1 text-sm" role="tablist" data-tour="transfer-tabs">
         {(['awaiting', 'decided'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={show === k} onClick={() => setShow(k)}
             className={cn('rounded-lg px-3.5 py-1.5 font-medium', show === k ? 'bg-(--d-surface) text-(--d-ink) shadow-sm' : 'text-(--d-muted)')}>
@@ -95,7 +95,7 @@ export default function TransfersPage() {
                   )}
                 </div>
                 {t.receiptUrl && (
-                  <a href={t.receiptUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-(--d-line) bg-(--d-surface-2)">
+                  <a href={t.receiptUrl} target="_blank" rel="noopener noreferrer" data-tour="transfer-receipt" className="block overflow-hidden rounded-xl border border-(--d-line) bg-(--d-surface-2)">
                     {/\.pdf($|\?)/i.test(t.receiptUrl) ? (
                       <span className="flex h-32 flex-col items-center justify-center gap-1 text-xs text-(--d-muted)"><FileText className="h-6 w-6" /> Open receipt (PDF)</span>
                     ) : (
@@ -106,7 +106,7 @@ export default function TransfersPage() {
                 )}
               </div>
               {t.status === 'awaiting_confirmation' && (
-                <div className="flex gap-2 border-t border-(--d-line) px-5 py-3">
+                <div className="flex gap-2 border-t border-(--d-line) px-5 py-3" data-tour="transfer-actions">
                   <Button className="flex-1" disabled={confirm.isPending} onClick={() => confirm.mutate(t.reference)}>
                     <CheckCircle2 className="mr-1.5 h-4 w-4" /> Money received
                   </Button>

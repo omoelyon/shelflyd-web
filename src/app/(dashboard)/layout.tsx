@@ -11,6 +11,8 @@ import { useMyBusiness } from '@/hooks/use-my-business';
 import { Loader2 } from 'lucide-react';
 import { useApplyColorMode } from '@/lib/color-mode';
 import { safeReturnPath } from '@/lib/auth-redirect';
+import TourProvider from '@/components/features/tour/tour-provider';
+import { SELLER_TOURS } from '@/components/features/tour/seller-tours';
 
 const REGISTER_PATH = '/dashboard/register-business';
 const BARE_PATHS = ['/dashboard/login', REGISTER_PATH];
@@ -83,6 +85,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
+    <TourProvider tours={SELLER_TOURS}>
     <div className="flex h-dvh overflow-hidden">
       <DashboardSidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -95,5 +98,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
       {!isFocusPath && <DashboardMobileNav />}
     </div>
+    </TourProvider>
   );
 }

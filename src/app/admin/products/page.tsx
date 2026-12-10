@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
-import { Package } from 'lucide-react';
+import { Package, Plus } from 'lucide-react';
+import Link from 'next/link';
 import { formatStatus } from '@/lib/utils';
 
 const statusColors: Record<string, string> = {
@@ -29,9 +30,14 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div>
-        <h1 className="text-2xl font-bold">All Products</h1>
-        <p className="text-muted-foreground text-sm">{data?.totalElements ?? 0} total products</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">All Products</h1>
+          <p className="text-muted-foreground text-sm">{data?.totalElements ?? 0} total products</p>
+        </div>
+        <Link href="/admin/products/add" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-(--d-strong) px-3.5 text-sm font-semibold text-white hover:opacity-90">
+          <Plus className="h-4 w-4" aria-hidden="true" /> Add products for a store
+        </Link>
       </div>
 
       <Card>

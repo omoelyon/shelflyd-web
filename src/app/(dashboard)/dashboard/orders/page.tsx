@@ -81,7 +81,7 @@ function OrdersContent() {
       <TransfersBanner />
 
       <div className="bg-(--d-surface) rounded-2xl shadow-card-md overflow-hidden">
-        <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show orders">
+        <div className="flex gap-2 overflow-x-auto px-4 pt-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Show orders" data-tour="order-filters">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -120,6 +120,7 @@ function OrdersContent() {
                   {/* The whole row opens the order: a big tap target on phones. */}
                   <Link
                     href={`/dashboard/orders/${order.id}`}
+                    data-tour="order-row"
                     className="group flex items-center justify-between gap-3 rounded-xl bg-(--d-surface-2) p-4 transition-colors hover:bg-(--d-accent-soft) focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-(--d-accent)/40"
                   >
                     <div className="min-w-0 space-y-0.5">

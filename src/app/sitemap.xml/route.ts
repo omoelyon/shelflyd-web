@@ -1,4 +1,5 @@
 import { LEGAL_DOCUMENTS } from '@/lib/legal/documents';
+import { publicGuidePaths } from '@/lib/guide';
 import { BLOCK_ALL_ROBOTS, isMarketplaceHost, MARKETPLACE_URL, sitemapXml, textResponse } from '@/lib/seo';
 
 /**
@@ -7,6 +8,6 @@ import { BLOCK_ALL_ROBOTS, isMarketplaceHost, MARKETPLACE_URL, sitemapXml, textR
  */
 export function GET(request: Request) {
   if (!isMarketplaceHost(request.headers.get('host'))) return textResponse(BLOCK_ALL_ROBOTS, 'text/plain', 3600);
-  const pages = ['/', '/products', '/businesses', '/legal', ...LEGAL_DOCUMENTS.map((d) => `/legal/${d.slug}`)];
+  const pages = ['/', '/products', '/businesses', '/legal', ...LEGAL_DOCUMENTS.map((d) => `/legal/${d.slug}`), ...publicGuidePaths()];
   return textResponse(sitemapXml(pages.map((path) => ({ url: `${MARKETPLACE_URL}${path === '/' ? '' : path}` }))), 'application/xml', 3600);
 }

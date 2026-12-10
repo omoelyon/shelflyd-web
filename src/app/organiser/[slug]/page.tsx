@@ -81,7 +81,7 @@ export default function OrganiserEventPage({ params }: { params: Promise<{ slug:
       <nav className="-mx-4 overflow-x-auto px-4" aria-label="Event sections">
         <div className="inline-flex gap-1 rounded-xl bg-(--d-muted-bg) p-1 text-sm" role="tablist">
           {TABS.map((t) => (
-            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)}
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => go(t.key)} data-tour={`event-tab-${t.key}`}
               className={cn('whitespace-nowrap rounded-lg px-3.5 py-1.5 font-medium', tab === t.key ? 'bg-(--d-surface) text-(--d-ink) shadow-sm' : 'text-(--d-muted) hover:text-(--d-ink)')}>
               {t.label}
               {t.key === 'businesses' && event.counts.applied > 0 && (

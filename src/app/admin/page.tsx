@@ -71,7 +71,7 @@ export default function AdminPage() {
             ))}
           </dl>
           {liveLine && (
-            <Link href="/admin/features" className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs text-white/80 hover:bg-white/15">
+            <Link href="/admin/features" data-tour="admin-live" className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs text-white/80 hover:bg-white/15">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
               <span className="truncate">{liveLine}</span>
               <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function AdminPage() {
         </div>
       </section>
 
-      <section aria-labelledby="needs-you">
+      <section aria-labelledby="needs-you" data-tour="admin-needs-you">
         <h2 id="needs-you" className="mb-3 text-sm font-semibold text-(--d-ink)">Needs you</h2>
         {tasks.length === 0 ? (
           <div className="flex items-center gap-3 rounded-2xl border border-(--d-line) bg-(--d-surface) px-5 py-4 text-sm text-(--d-muted)">
