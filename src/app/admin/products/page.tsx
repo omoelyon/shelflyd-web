@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
 import { Package, Plus } from 'lucide-react';
+import StoreLink from '@/components/features/admin/store-link';
 import Link from 'next/link';
 import { formatStatus } from '@/lib/utils';
 
@@ -68,7 +69,7 @@ export default function AdminProductsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{product.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      Business #{product.businessId} · {product.type || 'N/A'}
+                      <StoreLink id={product.businessId} className="text-(--d-accent)" />
                     </p>
                   </div>
                   <Badge variant="secondary" className={statusColors[product.status]}>

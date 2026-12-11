@@ -74,11 +74,14 @@ export default function AdminBusinessesPage() {
               {businesses?.map((business) => (
                 <div
                   key={business.id}
-                  className="flex items-center gap-4 px-5 py-4"
+                  className="relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-(--d-surface-2)"
                 >
                   <BusinessAvatar business={business} size={40} className="rounded-lg shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{business.name}</p>
+                    {/* The whole row opens the business; the buttons on the right sit above this link. */}
+                    <Link href={`/admin/businesses/${business.id}`} className="block font-medium truncate hover:underline after:absolute after:inset-0 after:content-['']">
+                      {business.name}
+                    </Link>
                     <p className="text-xs text-muted-foreground truncate">
                       {business.description || 'No description'}
                     </p>
@@ -87,7 +90,7 @@ export default function AdminBusinessesPage() {
                   <Badge variant="secondary" className={statusColors[business.status]}>
                     {formatStatus(business.status)}
                   </Badge>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative z-10 flex items-center gap-2 shrink-0">
                     <Link href={`/admin/products/add?business=${business.id}`} className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-(--d-accent) hover:bg-(--d-accent-soft)">
                       Add products
                     </Link>

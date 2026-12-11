@@ -116,13 +116,15 @@ export const SELLER_GUIDE: GuideBook = {
           blocks: [
             { p: 'Got a price list? Go to **Products** and click **Upload a spreadsheet**.' },
             { steps: [
-              'Click **Download the template**, or use your own sheet with columns named Product name, Price, Sold per, In stock, Cost price, Category and Description. Only name and price are required.',
+              'Click **Download the template**, or use your own sheet with columns named Product name, Price, Sold per, In stock, Cost price, Category, Description and Photos. Only name and price are required.',
+              'For photos, either put links to photos that are already online in the **Photos** column (up to 5, separated by commas), or add them on the next screen.',
               'Fill in one product per row, in Excel or Google Sheets.',
               'Upload the file (Excel or CSV), or copy the cells and paste them in.',
               'Check the rows. Anything to fix is marked in red; you can correct it right there or remove the row. Tap the photo box on a row to add its photos.',
               'Click **Add products**. They all go live together, or none do if something still needs fixing.',
             ] },
             { tip: 'You can upload up to 500 products at a time. New categories are created for you; check the list shown before adding, in case one is a typo.' },
+            { p: 'Photo links must open the picture itself (it usually ends in .jpg, .png or .webp), not a web page or a post. The photo is shown straight from that site, so if it’s removed there it disappears from your store too. A link that doesn’t show a picture is marked on its row.' },
           ],
         },
         {

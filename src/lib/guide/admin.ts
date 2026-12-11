@@ -223,7 +223,7 @@ export const ADMIN_GUIDE: GuideBook = {
             { steps: [
               'On **Businesses**, click **Add products** next to the store. (Or go to **Products → Add products for a store** and search for it.)',
               'Choose **Upload a spreadsheet** for many products, or **Add one product**.',
-              'For a spreadsheet: upload the seller’s price list (Excel or CSV, using the template’s column names), fix anything marked in red, add photos per row, then click **Add products**.',
+              'For a spreadsheet: upload the seller’s price list (Excel or CSV, using the template’s column names), fix anything marked in red, then click **Add products**. Photos can be links in a **Photos** column (shown straight from the site they’re on) or added per row.',
             ] },
             { p: 'The products belong to the store as if the owner had added them, and go live straight away. Names must be new in that store; categories are matched by name or created.' },
             { warn: 'Check the store name at the top before adding. There’s no undo for a whole upload: the seller would have to delete the products one by one.' },

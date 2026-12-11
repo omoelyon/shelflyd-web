@@ -18,9 +18,11 @@ export interface DraftRow {
   category: string;
   description: string;
   images: string[];
+  /** True when some photos are links from the sheet (used as they are, from the site they're on). */
+  linked?: boolean;
 }
 
-export type DraftField = Exclude<keyof DraftRow, 'id' | 'images'>;
+export type DraftField = Exclude<keyof DraftRow, 'id' | 'images' | 'linked'>;
 
 /** The columns, in template order, and the header names we recognise for each (after lower-casing and dropping symbols). */
 export const COLUMNS: { field: DraftField; title: string; hint: string; required?: boolean; aliases: string[] }[] = [
@@ -32,6 +34,18 @@ export const COLUMNS: { field: DraftField; title: string; hint: string; required
   { field: 'category', title: 'Category', hint: 'E.g. Cakes. New ones are created.', aliases: ['category', 'categories', 'type', 'group'] },
   { field: 'description', title: 'Description', hint: 'Up to 500 characters.', aliases: ['description', 'details', 'about', 'desc'] },
 ];
+
+/** The optional Photos column: links to photos online, used as they are. */
+export const PHOTO_COLUMN = {
+  title: 'Photos',
+  hint: 'Links to photos online, up to 5, separated by commas. The first is the cover.',
+  aliases: ['photos', 'photo', 'photolinks', 'photolink', 'photourl', 'photourls', 'images', 'image', 'imageurl', 'imageurls', 'imagelinks', 'imagelink', 'pictures', 'picture', 'pics'],
+};
+
+/** Splits a cell of photo links: commas, spaces, semicolons, pipes or line breaks between them. */
+export function photoLinks(cell: string): string[] {
+  return cell.split(/[\s,;|]+/).map((s) => s.trim()).filter(Boolean);
+}
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
@@ -71,6 +85,7 @@ export function rowsFromCells(cells: Cell[][]): DraftRow[] {
     const i = header.findIndex((h) => col.aliases.includes(h));
     if (i >= 0) columnOf[col.field] = i;
   }
+  const photoColumn = header.findIndex((h) => PHOTO_COLUMN.aliases.includes(h));
   if (columnOf.price === undefined) throw new SheetError('We couldn’t find a “Price” column. Use the template, or name the column “Price”.');
 
   const body = nonEmpty.slice(headerIndex + 1);
@@ -80,7 +95,8 @@ export function rowsFromCells(cells: Cell[][]): DraftRow[] {
   }
   return body.map((r) => {
     const get = (f: DraftField) => (columnOf[f] === undefined ? '' : cellText(r[columnOf[f]!]));
-    return { id: newRowId(), name: get('name'), price: get('price'), unit: get('unit'), stock: get('stock'), cost: get('cost'), category: get('category'), description: get('description'), images: [] };
+    const images = photoColumn < 0 ? [] : photoLinks(cellText(r[photoColumn]));
+    return { id: newRowId(), name: get('name'), price: get('price'), unit: get('unit'), stock: get('stock'), cost: get('cost'), category: get('category'), description: get('description'), images, linked: images.length > 0 };
   });
 }
 
@@ -179,7 +195,8 @@ export function toRequest(row: DraftRow): BulkRowRequest {
 
 /** The template: column names only, so nothing in it gets uploaded by mistake. Opens in Excel and Google Sheets. */
 export function downloadTemplate() {
-  const csv = '﻿' + COLUMNS.map((c) => c.title).join(',') + '\r\n';
+  // ﻿ (byte order mark) tells Excel the file is UTF-8, so ₦ and accents show correctly.
+  const csv = '﻿' + [...COLUMNS.map((c) => c.title), PHOTO_COLUMN.title].join(',') + '\r\n';
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/ui/page-header';
 import PaginationControls from '@/components/ui/pagination-controls';
 import { CreditCard } from 'lucide-react';
+import StoreLink from '@/components/features/admin/store-link';
 import { format } from 'date-fns';
 
 export default function AdminPaymentsPage() {
@@ -71,6 +72,7 @@ export default function AdminPaymentsPage() {
                   <p className="text-[11px] text-(--d-faint) mt-0.5">
                     {payment.createdAt ? format(new Date(payment.createdAt), 'dd MMM yyyy, HH:mm') : '—'}
                     {payment.orderId && <span className="ml-2 text-(--d-muted)">· Order #{payment.orderId}</span>}
+                    <span className="ml-2">· <StoreLink id={payment.businessId} className="text-(--d-accent)" /></span>
                   </p>
                 </div>
                 <p className="hidden sm:block text-[12px] text-(--d-muted) bg-(--d-muted-bg) rounded-md px-2 py-0.5 font-medium uppercase">

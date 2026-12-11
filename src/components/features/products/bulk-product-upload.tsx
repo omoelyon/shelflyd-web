@@ -11,7 +11,7 @@ import ProductImagesField from '@/components/features/products/product-images-fi
 import { getApiError, cn } from '@/lib/utils';
 import type { BulkCheckResult, BulkProductsTarget } from '@/lib/api/products';
 import {
-  COLUMNS, MAX_BULK_ROWS, SheetError, emptyRow, localProblems, parseDelimited, readSpreadsheet, rowsFromCells, toRequest,
+  COLUMNS, PHOTO_COLUMN, MAX_BULK_ROWS, SheetError, emptyRow, localProblems, parseDelimited, readSpreadsheet, rowsFromCells, toRequest,
   downloadTemplate, type DraftField, type DraftRow,
 } from '@/lib/bulk-products';
 
@@ -154,8 +154,14 @@ function PickSheet({ onRows, storeName }: { onRows: (rows: DraftRow[]) => void; 
               <dd className="text-(--d-muted)">{c.hint}</dd>
             </div>
           ))}
+          <div>
+            <dt className="font-medium text-(--d-ink)">{PHOTO_COLUMN.title}</dt>
+            <dd className="text-(--d-muted)">{PHOTO_COLUMN.hint}</dd>
+          </div>
         </dl>
-        <p className="text-xs text-(--d-faint)">Using your own sheet? Name the columns like these, in any order. Extra columns are ignored. You add photos in the next step.</p>
+        <p className="text-xs text-(--d-faint)">
+          Using your own sheet? Name the columns like these, in any order. Extra columns are ignored. No photo links? Add photos to each row in the next step.
+        </p>
       </aside>
     </div>
   );
@@ -215,6 +221,7 @@ function ReviewRows({ rows, setRows, target, storeName, onStartAgain, onCreated 
   const withProblems = useMemo(() => rows.filter((r) => problemsOf(r).length > 0).length, [rows, problemsOf]);
   const ready = rows.length - withProblems;
   const shown = onlyProblems ? rows.filter((r) => problemsOf(r).length > 0) : rows;
+  const hasLinks = rows.some((r) => r.linked && r.images.length > 0);
   const canImport = rows.length > 0 && withProblems === 0 && !!server && !checking && !checkFailed && !importing && !uploading;
 
   const edit = useCallback((id: string, field: DraftField, value: string) => {
@@ -315,7 +322,9 @@ function ReviewRows({ rows, setRows, target, storeName, onStartAgain, onCreated 
         <p className="text-sm text-(--d-muted)">
           {withProblems > 0
             ? `Fix the ${withProblems} row${withProblems === 1 ? '' : 's'} marked in red, or remove ${withProblems === 1 ? 'it' : 'them'}.`
-            : uploading ? 'Waiting for photos to finish uploading…' : 'Everything is ready. Products go live as soon as they’re added.'}
+            : uploading ? 'Waiting for photos to finish uploading…'
+            : hasLinks ? 'Everything is ready. Photos from links are shown straight from the site they’re on.'
+            : 'Everything is ready. Products go live as soon as they’re added.'}
         </p>
         <Button type="button" onClick={addAll} disabled={!canImport}>
           {importing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
@@ -350,17 +359,24 @@ const RowEditor = memo(function RowEditor({ row, index, problems, onEdit, onRemo
 }) {
   const bad = problems.length > 0;
   const problemId = `row-${row.id}-problems`;
+  // A photo link that doesn't load here (a web page, not a picture) won't copy either: say so now.
+  const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null);
+  const cover = row.images[0];
+  const coverBroken = !!cover && brokenPhoto === cover;
   return (
     <>
       <tr className={cn('align-top', !bad && 'border-b border-(--d-line)', bad && 'bg-red-50/60 dark:bg-red-500/5')}>
         <td className="px-3 py-2 pt-3.5 font-mono text-xs tabular-nums text-(--d-faint)">{index + 1}</td>
         <td className="px-2 py-2">
-          <button type="button" onClick={() => onPhotos(row.id)} aria-label={`Photos for row ${index + 1}`}
-            className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-(--d-line) bg-(--d-surface-2) text-(--d-muted) hover:border-(--d-accent) hover:text-(--d-accent)">
-            {row.images[0] ? (
+          <button type="button" onClick={() => onPhotos(row.id)}
+            aria-label={coverBroken ? `Row ${index + 1}: the photo link doesn't show a picture. Change the photos` : `Photos for row ${index + 1}`}
+            title={coverBroken ? 'This link doesn’t show a picture. It needs to be a direct link to a photo.' : undefined}
+            className={cn('relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border bg-(--d-surface-2) text-(--d-muted) hover:border-(--d-accent) hover:text-(--d-accent)',
+              coverBroken ? 'border-red-500 text-red-600' : 'border-(--d-line)')}>
+            {cover && !coverBroken ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={row.images[0]} alt="" className="h-full w-full object-cover" />
-            ) : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
+              <img src={cover} alt="" referrerPolicy="no-referrer" onError={() => setBrokenPhoto(cover)} className="h-full w-full object-cover" />
+            ) : coverBroken ? <AlertTriangle className="h-4 w-4" aria-hidden="true" /> : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
             {row.images.length > 1 && <span className="absolute bottom-0 right-0 rounded-tl bg-black/60 px-1 text-[10px] font-semibold text-white">{row.images.length}</span>}
           </button>
         </td>

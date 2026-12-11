@@ -9,6 +9,7 @@ import EmptyState from '@/components/ui/empty-state';
 import StatusBadge from '@/components/ui/status-badge';
 import PaginationControls from '@/components/ui/pagination-controls';
 import { ShoppingBag } from 'lucide-react';
+import StoreLink from '@/components/features/admin/store-link';
 import { format } from 'date-fns';
 
 export default function AdminOrdersPage() {
@@ -58,7 +59,7 @@ export default function AdminOrdersPage() {
 
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-(--d-ink)">
-                    Business #{order.businessId}
+                    <StoreLink id={order.businessId} />
                   </p>
                   <p className="text-xs text-(--d-muted)">
                     {order.createdAt
