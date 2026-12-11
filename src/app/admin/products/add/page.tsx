@@ -43,8 +43,8 @@ function AddProducts() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/admin/products" className="inline-flex items-center gap-1.5 text-sm text-(--d-muted) hover:text-(--d-ink)">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Products
+      <Link href={store ? `/admin/businesses/${store.id}` : '/admin/businesses'} className="inline-flex items-center gap-1.5 text-sm text-(--d-muted) hover:text-(--d-ink)">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {store ? store.name : 'Businesses'}
       </Link>
       <div>
         <h1 className="text-2xl font-bold text-(--d-ink) font-heading">Add products for a store</h1>
@@ -98,7 +98,7 @@ function AddProducts() {
           {mode === 'one' ? (
             <AdminProductForm key={store.id} businessId={store.id} storeName={store.name} />
           ) : (
-            bulkTarget && <BulkProductUpload key={store.id} target={bulkTarget} productsHref="/admin/products" storeName={store.name} />
+            bulkTarget && <BulkProductUpload key={store.id} target={bulkTarget} productsHref={`/admin/businesses/${store.id}?tab=products`} storeName={store.name} />
           )}
         </>
       )}

@@ -182,8 +182,22 @@ export const ADMIN_GUIDE: GuideBook = {
       slug: 'businesses',
       group: 'Sellers and events',
       title: 'Businesses',
-      summary: 'Seeing which stores are set up, and approving or suspending a store.',
+      summary: 'Everything about a store in one place, which stores are set up, and approving or suspending a store.',
       sections: [
+        {
+          heading: 'A store’s page',
+          blocks: [
+            { p: 'Click any store on **Businesses** to open its page. Everything about that store lives there:' },
+            { terms: [
+              { term: 'Overview', meaning: 'Setup progress (what’s stopping it selling), numbers, the owner’s contact details, how customers pay it, its storefront, domain and pickup address.' },
+              { term: 'Products', meaning: 'Every product, hidden ones included. Click one for its photos, prices and description.' },
+              { term: 'Orders', meaning: 'All its orders, filterable. Click one for the customer, delivery or pickup, and items.' },
+              { term: 'Payments', meaning: 'Transfers waiting for the seller to confirm, every shopper payment, and what it has paid Shelflyd.' },
+              { term: 'Team, Events', meaning: 'Who helps run the store, and the event markets it applied to.' },
+            ] },
+            { p: '**Open storefront** shows the shop as customers see it, and **Add products** adds products for the owner.' },
+          ],
+        },
         {
           heading: 'Reading the list',
           blocks: [
@@ -221,7 +235,7 @@ export const ADMIN_GUIDE: GuideBook = {
           heading: 'How to',
           blocks: [
             { steps: [
-              'On **Businesses**, click **Add products** next to the store. (Or go to **Products → Add products for a store** and search for it.)',
+              'On **Businesses**, click **Add products** next to the store, or open the store and click **Add products** at the top.',
               'Choose **Upload a spreadsheet** for many products, or **Add one product**.',
               'For a spreadsheet: upload the seller’s price list (Excel or CSV, using the template’s column names), fix anything marked in red, then click **Add products**. Photos can be links in a **Photos** column (shown straight from the site they’re on) or added per row.',
             ] },
@@ -359,8 +373,7 @@ export const ADMIN_GUIDE: GuideBook = {
           blocks: [
             { terms: [
               { term: 'Users', meaning: 'Search by name, email or phone. **Staff** marks admins. No actions.' },
-              { term: 'Products', meaning: 'Every product, 20 per page. Shows the store’s number, not its name. No actions.' },
-              { term: 'Orders', meaning: 'Every order, 20 per page. No actions.' },
+              { term: 'A store’s products and orders', meaning: 'Open the store from **Businesses**: its **Products** and **Orders** tabs show everything, with details for each.' },
             ] },
           ],
         },
