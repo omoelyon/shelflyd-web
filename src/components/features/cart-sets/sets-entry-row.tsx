@@ -2,7 +2,7 @@
 
 import { Layers } from 'lucide-react';
 import { useSetsVariant } from '@/lib/cart-sets';
-import { BuildSetButton } from './set-builder-dialog';
+import { BuildSetButton } from './build-set-button';
 
 /** Quiet prompt on a store page: for shoppers ordering the same combo for a team or event. Design 2 only. */
 export default function SetsEntryRow({ businessId, businessName }: { businessId: number; businessName?: string }) {

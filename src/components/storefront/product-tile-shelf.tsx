@@ -18,6 +18,7 @@ import type { Product } from '@/types';
 import { useCartDrawer } from './cart-drawer-store';
 import { SfLink } from './sf-link';
 import { useStorefront } from './storefront-context';
+import { localStorePath } from '@/lib/storefront/url';
 
 const NEW_FOR_DAYS = 14;
 
@@ -47,7 +48,7 @@ export default function ProductTileShelf({ product, className, style }: { produc
   const done = () => {
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1400);
-    toast.success(`${product.name} added`, { action: { label: 'View cart', onClick: () => router.push(`/storefront/${slug}/cart`) } });
+    toast.success(`${product.name} added`, { action: { label: 'View cart', onClick: () => router.push(localStorePath(slug, `/storefront/${slug}/cart`)) } });
     if (design.pages.cart.style === 'drawer') useCartDrawer.getState().setOpen(true);
   };
 
@@ -66,7 +67,7 @@ export default function ProductTileShelf({ product, className, style }: { produc
     e.stopPropagation();
     if (preview) return;
     if (!oneUnit || !buyable || !unit) {
-      router.push(href);   // several sizes or units: the shopper chooses on the product page
+      router.push(localStorePath(slug, href));   // several sizes or units: the shopper chooses on the product page
       return;
     }
     if (isAuthenticated) {

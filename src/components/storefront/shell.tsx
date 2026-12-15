@@ -2,13 +2,17 @@
 
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { themeCssVars } from '@/lib/storefront/design';
-import CartDrawer from './cart-drawer';
+import dynamic from 'next/dynamic';
 import StoreAssistant from './assistant/store-assistant';
-import PromoPopup from './promo-popup';
 import StorefrontFooter from './footer';
 import StorefrontHeader from './header';
 import { exitPreview, useStorefront } from './storefront-context';
 import { useApplyDesignTheme } from './use-apply-design-theme';
+
+// Separate downloads, fetched after the page is up and only for stores that use them: the slide-in cart (with its
+// lines, set tools and sheet) and the promo popup (with its dialog). Neither is needed to show the page.
+const CartDrawer = dynamic(() => import('./cart-drawer'), { ssr: false });
+const PromoPopup = dynamic(() => import('./promo-popup'), { ssr: false });
 
 interface ShellProps {
   totalItems: number;
@@ -56,9 +60,9 @@ export default function StorefrontShell({ totalItems, isAuthenticated, children 
       <StorefrontHeader totalItems={totalItems} isAuthenticated={isAuthenticated} />
       <main className="flex-1">{children}</main>
       <StorefrontFooter />
-      <CartDrawer />
+      {design.pages.cart.style === 'drawer' && !preview && <CartDrawer />}
       <StoreAssistant />
-      <PromoPopup />
+      {(design.promo.enabled || preview) && <PromoPopup />}
     </div>
   );
 }

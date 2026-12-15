@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ShoppingCart, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { SfLink as Link } from '@/components/storefront/sf-link';
 import {
   CartLinesList,
   CartMessage,

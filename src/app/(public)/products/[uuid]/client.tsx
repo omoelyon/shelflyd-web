@@ -19,7 +19,7 @@ import { ShoppingCart, ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BuildSetButton } from '@/components/features/cart-sets/set-builder-dialog';
+import { BuildSetButton } from '@/components/features/cart-sets/build-set-button';
 import ProductGallery from '@/components/features/products/product-gallery';
 import QuantityField from '@/components/ui/quantity-field';
 import { defaultUnit, formatMoney } from '@/lib/money';

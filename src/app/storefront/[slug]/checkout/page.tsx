@@ -22,6 +22,7 @@ import PickupStationPicker from '@/components/features/checkout/pickup-station-p
 import PaymentMethodPicker, { type PaymentMethod } from '@/components/features/checkout/payment-method-picker';
 import { pickupApi } from '@/lib/api/pickup';
 import { useRouter } from 'next/navigation';
+import { localStorePath } from '@/lib/storefront/url';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -96,7 +97,7 @@ function StorefrontCheckoutContent({ slug }: { slug: string }) {
       }),
     onSuccess: (result) => {
       if (result.payment_type === 'transfer') {
-        router.push(`/storefront/${slug}/payment/transfer?reference=${encodeURIComponent(result.reference)}`);
+        router.push(localStorePath(slug, `/storefront/${slug}/payment/transfer?reference=${encodeURIComponent(result.reference)}`));
         return;
       }
       toast.success('Redirecting to payment...');

@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { ArrowLeft, LogOut, Package, ShoppingCart, Store, UserCircle } from 'lucide-react';
+import { ArrowLeft, LogOut, Package, ShoppingCart, UserCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +20,7 @@ import { APP_DOMAIN, appUrl } from '@/lib/storefront/url';
 import { useChangePulse } from './use-change-pulse';
 import { useHydrated } from './use-hydrated';
 import { SfLink } from './sf-link';
+import StoreLogo from './store-logo';
 import { loginHref } from '@/lib/auth-redirect';
 import { useActivePage, useNavPages, useStorefront } from './storefront-context';
 
@@ -33,10 +33,6 @@ interface HeaderProps {
 function Brand() {
   const { slug, info, isLoading, design } = useStorefront();
   const primary = design.theme.primary;
-  const logo = info?.logo;
-  const fallbackLogo = info
-    ? `https://ui-avatars.com/api/?name=${encodeURIComponent(info.name)}&background=${primary.replace('#', '')}&color=fff&size=256&bold=true&format=png`
-    : null;
   return (
     <SfLink href={`/storefront/${slug}`} className="flex min-w-0 items-center gap-3">
       {isLoading ? (
@@ -46,20 +42,7 @@ function Brand() {
         </>
       ) : (
         <>
-          {logo || fallbackLogo ? (
-            <Image
-              src={logo ?? fallbackLogo!}
-              alt={info?.name ?? ''}
-              width={36}
-              height={36}
-              className="rounded-lg object-cover shadow-sm"
-              unoptimized
-            />
-          ) : (
-            <div className="h-9 w-9 rounded-lg flex items-center justify-center shadow-sm" style={{ backgroundColor: primary }}>
-              <Store className="h-5 w-5" style={{ color: readableTextOn(primary) }} />
-            </div>
-          )}
+          <StoreLogo logo={info?.logo} name={info?.name} primary={primary} size={36} className="rounded-lg shadow-sm" />
           <span className="truncate whitespace-nowrap font-bold text-lg text-(color:--sf-ink)" style={{ fontFamily: 'var(--sf-heading-font, var(--font-manrope))' }}>
             {info?.name}
           </span>

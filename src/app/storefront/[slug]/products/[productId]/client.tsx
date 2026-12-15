@@ -4,7 +4,7 @@ import { use } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '@/lib/api/storefront';
 import { Skeleton } from '@/components/ui/skeleton';
-import Link from 'next/link';
+import { SfLink as Link } from '@/components/storefront/sf-link';
 import ProductDetail from '@/components/storefront/product-detail';
 
 interface Props {

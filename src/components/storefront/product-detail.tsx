@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import QuantityField from '@/components/ui/quantity-field';
 import { cn, formatStatus, getApiError } from '@/lib/utils';
-import { BuildSetButton } from '@/components/features/cart-sets/set-builder-dialog';
+import { BuildSetButton } from '@/components/features/cart-sets/build-set-button';
 import ProductGallery from '@/components/features/products/product-gallery';
 import { productImages } from '@/lib/product-images';
 import { defaultUnit, formatMoney } from '@/lib/money';
@@ -26,6 +26,7 @@ import { stagger } from './motion';
 import { SfLink } from './sf-link';
 import { useStorefront } from './storefront-context';
 import ShareButton from './share-button';
+import { localStorePath } from '@/lib/storefront/url';
 
 /**
  * The body of a storefront product page: photo, name, status, unit and price, quantity, note and the add-to-cart
@@ -67,7 +68,7 @@ export default function ProductDetail({ product }: { product: Product }) {
     setJustAdded(true);
     if (addedTimer.current) window.clearTimeout(addedTimer.current);
     addedTimer.current = window.setTimeout(() => setJustAdded(false), 1600);
-    toast.success('Added to cart!', { action: { label: 'View Cart', onClick: () => router.push(`/storefront/${slug}/cart`) } });
+    toast.success('Added to cart!', { action: { label: 'View Cart', onClick: () => router.push(localStorePath(slug, `/storefront/${slug}/cart`)) } });
     setNote('');
     // With the slide-in cart, show the shopper what they just added.
     if (design.pages.cart.style === 'drawer' && !preview) useCartDrawer.getState().setOpen(true);

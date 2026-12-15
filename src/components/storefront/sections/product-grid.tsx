@@ -8,6 +8,7 @@ import ProductTileCompact from '../product-tile-compact';
 import ProductTilePortrait from '../product-tile-portrait';
 import ProductTileShelf from '../product-tile-shelf';
 import { useStorefront } from '../storefront-context';
+import { useStoreHref } from '../sf-link';
 
 export type ProductLook = 'grid' | 'portrait' | 'compact' | 'shelf';
 
@@ -29,6 +30,7 @@ export const productSkeletonHeight = (look: ProductLook) => (look === 'portrait'
  */
 export function ProductTile({ product, look, index = 0 }: { product: Product; look: ProductLook; index?: number }) {
   const { slug, preview } = useStorefront();
+  const storeHref = useStoreHref();
   const motion = { className: 'sf-rise', style: { '--sf-i': index } as CSSProperties };
   if (look === 'portrait') return <ProductTilePortrait product={product} {...motion} />;
   if (look === 'compact') return <ProductTileCompact product={product} {...motion} />;
@@ -36,7 +38,7 @@ export function ProductTile({ product, look, index = 0 }: { product: Product; lo
   return (
     <ProductCard
       product={product}
-      href={`/storefront/${slug}/products/${product.id}`}
+      href={storeHref(`/storefront/${slug}/products/${product.id}`)}
       onLinkClick={preview ? (e) => e.preventDefault() : undefined}
       {...motion}
     />

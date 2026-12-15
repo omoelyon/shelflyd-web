@@ -21,6 +21,7 @@ import type { Product } from '@/types';
 import type { AssistantCartLine, CheckoutQuote, ProposedLine } from '@/types/assistant';
 import { SfLink } from '../sf-link';
 import { useStorefront } from '../storefront-context';
+import { localStorePath } from '@/lib/storefront/url';
 
 // ─── Adding to the cart (guest or signed in), shared by the cards ───────────────
 
@@ -282,7 +283,7 @@ export function CheckoutCard({ initial, cart }: { initial: CheckoutQuote; cart: 
       // and paying by bank transfer.
       const stations = delivering ? [] : await pickupApi.forStore(slug).catch(() => []);
       if ((fresh.courierOnly && delivering) || stations.length > 0 || info?.bankTransfer) {
-        window.location.assign(`/storefront/${slug}/checkout?cartId=${fresh.cartId}`);
+        window.location.assign(localStorePath(slug, `/storefront/${slug}/checkout?cartId=${fresh.cartId}`));
         return;
       }
       const result = await cartApi.checkout({

@@ -7,7 +7,14 @@ import { Button } from '@/components/ui/button';
 import QuantityField from '@/components/ui/quantity-field';
 import { cn } from '@/lib/utils';
 import { splitCart, useSetsVariant, type SetView } from '@/lib/cart-sets';
-import { BuildSetButton, SetBuilderDialog } from '@/components/features/cart-sets/set-builder-dialog';
+import dynamic from 'next/dynamic';
+import { BuildSetButton } from '@/components/features/cart-sets/build-set-button';
+
+// Only needed when a shopper edits a set: downloaded then, not with every cart.
+const SetBuilderDialog = dynamic(
+  () => import('@/components/features/cart-sets/set-builder-dialog').then((m) => m.SetBuilderDialog),
+  { ssr: false },
+);
 import type { CartProduct, CartResponse } from '@/types';
 import MakeSetDialog from './make-set-dialog';
 import SetCard from './set-card';
@@ -85,6 +92,9 @@ export default function CartLines({
   const [selectError, setSelectError] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
   const [builderEditing, setBuilderEditing] = useState<SetView | null>(null);
+  // Mounted from the first edit on (so it downloads then, and can still animate closed).
+  const [builderUsed, setBuilderUsed] = useState(false);
+  if (builderEditing !== null && !builderUsed) setBuilderUsed(true);
 
   // Removing a line: it fades and slides out first, then the removal is sent. If the removal fails the line comes back.
   const [leaving, setLeaving] = useState<Set<string>>(new Set());
@@ -340,7 +350,7 @@ export default function CartLines({
         />
       )}
 
-      {design2 && (
+      {design2 && builderUsed && (
         <SetBuilderDialog
           businessId={cart.businessId}
           businessName={businessName}

@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Layers, Minus, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { productsApi } from '@/lib/api/products';
-import { useCartSetsActions, useSetsVariant, type SetItemInput } from '@/lib/cart-sets';
+import { useCartSetsActions, type SetItemInput } from '@/lib/cart-sets';
 import { cn, getApiError } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -348,57 +348,6 @@ function Builder({ businessId, businessName, onOpenChange, editing, initialItem 
               : `Add ${sets || 0} ${sets === 1 ? 'set' : 'sets'} to cart${resolved.length >= 2 && sets > 0 ? ` · ${money(perSetPrice * sets)}` : ''}`}
         </Button>
       </div>
-    </>
-  );
-}
-
-export interface BuildSetButtonProps {
-  businessId: number;
-  businessName?: string;
-  /** How loudly the entry point shows itself. */
-  appearance?: 'link' | 'outline';
-  className?: string;
-  label?: string;
-  /** Start with this item already in the set. */
-  initialItem?: { productId: number; unitId: number };
-}
-
-/** Design 2's entry point. Renders nothing unless Design 2 is switched on. */
-export function BuildSetButton({
-  businessId,
-  businessName,
-  appearance = 'link',
-  className,
-  label = 'Build a set',
-  initialItem,
-}: BuildSetButtonProps) {
-  const { design2 } = useSetsVariant();
-  const [open, setOpen] = useState(false);
-  if (!design2) return null;
-  return (
-    <>
-      {appearance === 'outline' ? (
-        <Button type="button" variant="outline" className={cn('gap-2', className)} onClick={() => setOpen(true)}>
-          <Layers className="h-4 w-4" aria-hidden="true" />
-          {label}
-        </Button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={cn('inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[color:var(--sf-accent-text,#0058be)] hover:underline', className)}
-        >
-          <Layers className="h-4 w-4" aria-hidden="true" />
-          {label}
-        </button>
-      )}
-      <SetBuilderDialog
-        businessId={businessId}
-        businessName={businessName}
-        open={open}
-        onOpenChange={setOpen}
-        initialItem={initialItem}
-      />
     </>
   );
 }

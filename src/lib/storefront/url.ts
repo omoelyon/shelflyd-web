@@ -26,6 +26,27 @@ export function storefrontUrl(slug: string, path = '', customDomain?: string | n
   return `https://${slug}.${STOREFRONT_DOMAIN}${path}`;
 }
 
+/** Whether this page is open on a store's own address (acme.shelflyd.shop or a custom domain). Browser only. */
+export function onStoreAddress(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return !isOneSiteHost(host) && !isMainSiteHost(host);
+}
+
+/**
+ * A link inside a store as this address writes it. Store pages build links as /storefront/<slug>/cart, which is right
+ * on localhost and staging; on the store's own address it becomes /cart, so a click goes straight to the page instead
+ * of through a redirect first. Browser only: elsewhere (and before the page has loaded) it returns `href` unchanged.
+ */
+export function localStorePath(slug: string, href: string): string {
+  if (!onStoreAddress()) return href;
+  const prefix = `/storefront/${slug}`;
+  if (href === prefix) return '/';
+  if (href.startsWith(`${prefix}/`)) return href.slice(prefix.length);
+  if (href.startsWith(`${prefix}?`)) return `/${href.slice(prefix.length)}`;
+  return href;
+}
+
 /** The main marketplace domain (shelflyd.com). Override with NEXT_PUBLIC_APP_DOMAIN. */
 export const APP_DOMAIN = (process.env.NEXT_PUBLIC_APP_DOMAIN ?? 'shelflyd.com').toLowerCase();
 

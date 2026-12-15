@@ -11,8 +11,8 @@ import { getApiError } from '@/lib/utils';
 import { isAxiosError } from 'axios';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(
-    () =>
+  const [queryClient] = useState(() => {
+    const client =
       new QueryClient({
         queryCache: new QueryCache({
           onError: (error, query) => {
@@ -29,8 +29,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             retry: 1,
           },
         },
-      })
-  );
+      });
+    // A store page arrives from the page cache with its data inside, and that page is rebuilt whenever the seller
+    // changes something, so the data is current even when the page is a few minutes old. Trust it for 10 minutes
+    // instead of re-asking the API on every view.
+    client.setQueryDefaults(['storefront'], { staleTime: 10 * 60 * 1000 });
+    return client;
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
