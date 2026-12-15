@@ -25,6 +25,7 @@ import QuantityField from '@/components/ui/quantity-field';
 import { defaultUnit, formatMoney } from '@/lib/money';
 import { marketplaceViewPath, useTrackProductView } from '@/lib/use-track-product-view';
 import { productImages } from '@/lib/product-images';
+import ShareButton from '@/components/storefront/share-button';
 
 interface Props {
   params: Promise<{ uuid: string }>;
@@ -139,7 +140,10 @@ export default function ProductDetailPage({ params }: Props) {
               {product.status === 'OUT_OF_STOCK' ? 'Sold out' : formatStatus(product.status)}
             </Badge>
           </div>
-          <h1 className="text-3xl font-bold">{product.name}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-3xl font-bold">{product.name}</h1>
+            <ShareButton title={product.name} text={`${product.name} on Shelflyd`} />
+          </div>
           {product.description && (
             <p className="text-muted-foreground mt-2">{product.description}</p>
           )}

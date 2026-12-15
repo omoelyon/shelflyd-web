@@ -25,6 +25,7 @@ import { useCartDrawer } from './cart-drawer-store';
 import { stagger } from './motion';
 import { SfLink } from './sf-link';
 import { useStorefront } from './storefront-context';
+import ShareButton from './share-button';
 
 /**
  * The body of a storefront product page: photo, name, status, unit and price, quantity, note and the add-to-cart
@@ -140,7 +141,11 @@ export default function ProductDetail({ product }: { product: Product }) {
           {product.status === 'OUT_OF_STOCK' ? 'Sold out' : formatStatus(product.status)}
         </Badge>
       </div>
-      <h1 className="text-3xl font-bold">{product.name}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-3xl font-bold">{product.name}</h1>
+        {/* Not inside the editor's preview: there's no public link to share yet. */}
+        {!preview && <ShareButton title={product.name} text={info?.name ? `${product.name} at ${info.name}` : product.name} />}
+      </div>
       {product.description && <p className="text-muted-foreground mt-2">{product.description}</p>}
     </div>
   );

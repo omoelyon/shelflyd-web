@@ -1,3 +1,4 @@
+import { canOptimizeImage } from '@/lib/image';
 import type { Metadata } from 'next';
 import { normalizeDesign } from '@/lib/storefront/design';
 import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
@@ -38,8 +39,16 @@ export function siteUrlFor(slug: string, info: StorefrontInfo | null): string {
 }
 
 /** The branded share card drawn for a store (or for one of its products), used when no photo is available. */
-export function shareCardUrl(siteUrl: string, slug: string, productId?: string): string {
-  return `${siteUrl}/api/og/store/${encodeURIComponent(slug)}${productId ? `?product=${encodeURIComponent(productId)}` : ''}`;
+export function shareCardUrl(siteUrl: string, slug: string, productId?: string, version?: string): string {
+  const query = productId ? `?product=${encodeURIComponent(productId)}${version ? `&v=${version}` : ''}` : '';
+  return `${siteUrl}/api/og/store/${encodeURIComponent(slug)}${query}`;
+}
+
+/** A short code that changes when what the card shows changes, so apps that cache previews fetch the new one. */
+function cardVersion(...parts: (string | number | null | undefined)[]): string {
+  let h = 5381;
+  for (const ch of parts.map((p) => String(p ?? '')).join('|')) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+  return h.toString(36);
 }
 
 /** The cheapest sensible price to show for a product: its base unit, else the first one. */
@@ -106,10 +115,14 @@ export function productMetadata(slug: string, info: StorefrontInfo, product: Pro
   const lead = [price ? `${price.text} / ${price.unit}` : null, status, info.name].filter(Boolean).join(' · ');
   const detail = product.description?.trim();
   const photo = product.images?.[0] || product.image || '';
+  // Our card (photo, name, price, store) as a small JPEG; a photo on another website is used as it is.
+  const ownPhotoOrNone = !photo || canOptimizeImage(photo);
   return metadataFor({
     title: `${product.name} · ${info.name}`,
     description: clip(detail ? `${lead}. ${detail}` : lead, 200),
-    image: photo.startsWith('https://') ? photo : shareCardUrl(siteUrl, slug, String(product.id)),
+    image: ownPhotoOrNone || !photo.startsWith('https://')
+      ? shareCardUrl(siteUrl, slug, String(product.id), cardVersion(photo, product.name, price?.plain, price?.unit, info.name, info.logo))
+      : photo,
     imageAlt: product.name,
     url: `${siteUrl}/products/${product.id}`,
     siteName: info.name,
