@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { setSetsVariant, useSetsVariant, type SetsVariant } from '@/lib/cart-sets';
+import { setSetsVariant, useSetsVariantChoice, type SetsVariant } from '@/lib/cart-sets';
 import { cn } from '@/lib/utils';
 
 const OPTIONS: { value: SetsVariant; label: string }[] = [
@@ -17,7 +17,8 @@ const OPTIONS: { value: SetsVariant; label: string }[] = [
  * It sits on the left edge as a small collapsed tab so it never covers a page's own buttons.
  */
 export default function SetsVariantBadge() {
-  const { variant, overridden } = useSetsVariant();
+  // Mounted on every page: reads only the tester's choice, so it never fetches the platform's feature list.
+  const { variant, overridden } = useSetsVariantChoice();
   const [open, setOpen] = useState(false);
   if (!overridden) return null;
   const current = OPTIONS.find((o) => o.value === variant)?.label ?? variant;

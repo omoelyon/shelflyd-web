@@ -339,7 +339,8 @@
 }
 
 @keyframes sf-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  /* 0.01, not 0: browsers ignore fully invisible elements when timing the main image (LCP). */
+  from { opacity: 0.01; transform: translate3d(0, 14px, 0); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes sf-fade {

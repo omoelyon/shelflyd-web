@@ -9,6 +9,14 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+/**
+ * No stores are built ahead of time; returning an empty list lets each store's pages be built on their first visit and
+ * then kept and served from the cache (refreshed in the background, or at once when the seller changes something).
+ */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const info = await fetchStore(slug);

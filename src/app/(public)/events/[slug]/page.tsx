@@ -10,6 +10,11 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+/** Built on its first visit, then cached and refreshed in the background (see lib/server-queries). */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const canonical = `${MARKETPLACE_URL}/events/${slug}`;

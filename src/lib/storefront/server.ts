@@ -1,4 +1,5 @@
 import { canOptimizeImage } from '@/lib/image';
+import { CATALOG_TTL, storeTags } from '@/lib/server-queries';
 import type { Metadata } from 'next';
 import { normalizeDesign } from '@/lib/storefront/design';
 import { STOREFRONT_DOMAIN } from '@/lib/storefront/url';
@@ -10,10 +11,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 export const FALLBACK_TITLE = 'Shelflyd store';
 export const FALLBACK_DESCRIPTION = 'Shop online with Shelflyd.';
 
-/** The published store details. Never throws: a failure just means generic metadata. Reused for a minute because crawlers hit it often. */
+/** The published store details. Never throws: a failure just means generic metadata. Same request (and kept copy) as the page's own, so it's fetched once. */
 export async function fetchStore(slug: string): Promise<StorefrontInfo | null> {
   try {
-    const res = await fetch(`${API_URL}/storefront/${encodeURIComponent(slug)}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_URL}/storefront/${encodeURIComponent(slug)}`, { next: { revalidate: CATALOG_TTL, tags: storeTags.info(slug) } });
     if (!res.ok) return null;
     return (await res.json()) as StorefrontInfo;
   } catch {
@@ -25,7 +26,7 @@ export async function fetchStore(slug: string): Promise<StorefrontInfo | null> {
 export async function fetchProduct(slug: string, productId: string): Promise<Product | null> {
   if (!/^\d+$/.test(productId)) return null;
   try {
-    const res = await fetch(`${API_URL}/storefront/${encodeURIComponent(slug)}/products/${productId}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_URL}/storefront/${encodeURIComponent(slug)}/products/${productId}`, { next: { revalidate: CATALOG_TTL, tags: storeTags.catalog(slug) } });
     if (!res.ok) return null;
     return (await res.json()) as Product;
   } catch {

@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { cn } from '@/lib/utils';
 import { readableTextOn } from '@/lib/storefront/design';
 import { useCartDrawer } from './cart-drawer-store';
+import { APP_DOMAIN, appUrl } from '@/lib/storefront/url';
 import { useChangePulse } from './use-change-pulse';
 import { useHydrated } from './use-hydrated';
 import { SfLink } from './sf-link';
@@ -236,6 +237,7 @@ export default function StorefrontHeader({ totalItems, isAuthenticated }: Header
   const { design } = useStorefront();
   const { variant, sticky } = design.header;
   const scrolled = useScrolled(sticky);
+  const hydrated = useHydrated();
   const bar = cn(
     // The shadow and glass fade between "resting" and "scrolled" instead of snapping.
     'z-50 border-b border-(color:--sf-line)/60 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
@@ -266,7 +268,9 @@ export default function StorefrontHeader({ totalItems, isAuthenticated }: Header
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <SfLink
-            href="/businesses"
+            // A plain "/businesses" would stay inside the store on its own address (a 404 there); appUrl points at the
+            // marketplace. Absolute until hydrated so the server and first browser render agree.
+            href={hydrated ? appUrl('/businesses') : `https://${APP_DOMAIN}/businesses`}
             className="flex items-center gap-1 text-xs text-(color:--sf-ink-muted) hover:text-(color:--sf-ink) transition-colors mr-1"
             title="Back to marketplace"
             aria-label="Back to marketplace"

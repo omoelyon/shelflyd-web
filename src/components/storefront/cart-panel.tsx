@@ -32,7 +32,7 @@ export function useStorefrontCart(slug: string, enabled = true) {
   const addGuestItem = useGuestCartStore((s) => s.addItem);
 
   const { data: info } = useQuery({
-    queryKey: ['storefront', slug],
+    queryKey: ['storefront', slug, null],
     queryFn: () => storefrontApi.getInfo(slug),
     enabled,
   });

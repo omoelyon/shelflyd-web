@@ -10,14 +10,39 @@ import type { PublicEvent } from '@/lib/api/events';
  * under exactly the keys the page uses in the browser, so the browser carries on from it without asking again.
  *
  * Only public, shopper-facing data, never anything signed-in: one person's details must never end up in another's page.
- * Always fresh (no stored copies here); if the API is slow or fails, the page simply loads it in the browser as before.
+ *
+ * Answers are kept (Next's data cache) for a few minutes, each labelled with the store it belongs to, so a store's
+ * pages can be cached whole and served without asking the API on every visit. When a seller changes something the
+ * API calls /api/revalidate with that store's labels and only that store's pages are rebuilt (see storeTags). If the
+ * API is slow or fails, the page simply loads it in the browser as before.
  */
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 const enc = encodeURIComponent;
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+/** How long a kept answer counts as fresh. Seller changes don't wait for it: they clear their store's labels at once. */
+export const CATALOG_TTL = 300;
+
+/**
+ * The labels on a store's kept answers. Every label starts with the store, so one store's data can never be served
+ * or cleared for another. `stores` covers every store at once (platform-wide switches).
+ */
+export const storeTags = {
+  info: (slug: string) => ['stores', `store:${slug}`],
+  catalog: (slug: string) => ['stores', `store:${slug}:catalog`],
+};
+const MARKET_TAGS = ['market'];
+const EVENT_TTL = 60;
+
+/** Gives up after `ms` (the page then loads that part in the browser). Not an AbortSignal: that would stop Next sharing one request between metadata, layout and page. */
+function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${label}: timed out`)), ms); });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function getJson<T>(path: string, tags: string[], revalidate = CATALOG_TTL): Promise<T> {
+  const res = await withTimeout(fetch(`${API_URL}${path}`, { next: { revalidate, tags } }), 4000, path);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return (await res.json()) as T;
 }
@@ -31,7 +56,7 @@ export function serverQueryClient(): QueryClient {
 export const dehydrated = (qc: QueryClient): DehydratedState => dehydrate(qc);
 
 /** The published store, once per render however many layouts and pages ask. */
-export const storeInfo = cache((slug: string) => getJson<StorefrontInfo>(`/storefront/${enc(slug)}`));
+export const storeInfo = cache((slug: string) => getJson<StorefrontInfo>(`/storefront/${enc(slug)}`, storeTags.info(slug)));
 
 // ─── Storefront ──────────────────────────────────────────────────────────────
 
@@ -49,20 +74,20 @@ async function prefetchSections(qc: QueryClient, slug: string, sections: Storefr
     if (section.type === 'products') {
       jobs.push(qc.prefetchQuery({
         queryKey: ['storefront', slug, 'products', 0, null],
-        queryFn: () => getJson(`/storefront/${enc(slug)}/products?page=0&size=20`),
+        queryFn: () => getJson(`/storefront/${enc(slug)}/products?page=0&size=20`, storeTags.catalog(slug)),
       }));
     } else if (section.type === 'featured' && section.props.productIds.length > 0) {
       const ids = section.props.productIds.join(',');
       jobs.push(qc.prefetchQuery({
         queryKey: ['storefront', slug, 'featured', ids],
-        queryFn: () => getJson(`/storefront/${enc(slug)}/products/featured?ids=${enc(ids)}`),
+        queryFn: () => getJson(`/storefront/${enc(slug)}/products/featured?ids=${enc(ids)}`, storeTags.catalog(slug)),
       }));
     } else if (section.type === 'categories' || section.type === 'collections') {
       categories = true;
     }
   }
   if (categories) {
-    jobs.push(qc.prefetchQuery({ queryKey: ['storefront', slug, 'categories'], queryFn: () => getJson(`/storefront/${enc(slug)}/categories`) }));
+    jobs.push(qc.prefetchQuery({ queryKey: ['storefront', slug, 'categories'], queryFn: () => getJson(`/storefront/${enc(slug)}/categories`, storeTags.catalog(slug)) }));
   }
   await Promise.all(jobs);
 }
@@ -83,27 +108,27 @@ export function prefetchStoreProduct(qc: QueryClient, slug: string, productId: s
   if (!/^\d+$/.test(productId)) return Promise.resolve();
   return qc.prefetchQuery({
     queryKey: ['storefront', slug, 'product', Number(productId)],
-    queryFn: () => getJson(`/storefront/${enc(slug)}/products/${productId}`),
+    queryFn: () => getJson(`/storefront/${enc(slug)}/products/${productId}`, storeTags.catalog(slug)),
   });
 }
 
 // ─── Marketplace ─────────────────────────────────────────────────────────────
 
 export const prefetchCategories = (qc: QueryClient) =>
-  qc.prefetchQuery({ queryKey: ['categories'], queryFn: () => getJson('/categories') });
+  qc.prefetchQuery({ queryKey: ['categories'], queryFn: () => getJson('/categories', MARKET_TAGS) });
 
 export const prefetchBusinesses = (qc: QueryClient) =>
-  qc.prefetchQuery({ queryKey: ['businesses'], queryFn: () => getJson('/businesses') });
+  qc.prefetchQuery({ queryKey: ['businesses'], queryFn: () => getJson('/businesses', MARKET_TAGS) });
 
 /** The first page of the marketplace's products, optionally in one category (?category=Drinks). */
 export const prefetchMarketplaceProducts = (qc: QueryClient, category: string) =>
   qc.prefetchQuery({
     queryKey: ['products', 0, category],
-    queryFn: () => getJson(`/products?page=0&size=15${category ? `&category=${enc(category)}` : ''}`),
+    queryFn: () => getJson(`/products?page=0&size=15${category ? `&category=${enc(category)}` : ''}`, MARKET_TAGS),
   });
 
 export const prefetchMarketplaceProduct = (qc: QueryClient, uuid: string) =>
-  qc.prefetchQuery({ queryKey: ['product', uuid], queryFn: () => getJson(`/products/${enc(uuid)}`) });
+  qc.prefetchQuery({ queryKey: ['product', uuid], queryFn: () => getJson(`/products/${enc(uuid)}`, MARKET_TAGS) });
 
 /** A store's page on the marketplace: the list of stores it's found in, then the store's first page of products. */
 export async function prefetchMarketplaceStore(qc: QueryClient, uuid: string) {
@@ -112,7 +137,7 @@ export async function prefetchMarketplaceStore(qc: QueryClient, uuid: string) {
   if (!store) return;
   await qc.prefetchQuery({
     queryKey: ['products', 'business', store.id],
-    queryFn: () => getJson(`/businesses/${store.id}/products?page=0&size=15`),
+    queryFn: () => getJson(`/businesses/${store.id}/products?page=0&size=15`, MARKET_TAGS),
   });
 }
 
@@ -120,7 +145,7 @@ export async function prefetchMarketplaceStore(qc: QueryClient, uuid: string) {
 
 /** An event's market, once per render; null when there's no such live event (a 404), so the page can say "not found". */
 export const eventInfo = cache(async (slug: string): Promise<PublicEvent | null> => {
-  const res = await fetch(`${API_URL}/events/${enc(slug)}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+  const res = await withTimeout(fetch(`${API_URL}/events/${enc(slug)}`, { next: { revalidate: EVENT_TTL, tags: ['events', `event:${slug}`] } }), 4000, `/events/${slug}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`/events/${slug}: ${res.status}`);
   return (await res.json()) as PublicEvent;
@@ -137,7 +162,7 @@ export async function prefetchEvent(qc: QueryClient, slug: string) {
     qc.setQueryData(['event', slug], event);
     await qc.prefetchInfiniteQuery({
       queryKey: eventProductsKey(slug),
-      queryFn: () => getJson(`/events/${enc(slug)}/products?page=0&size=24`),
+      queryFn: () => getJson(`/events/${enc(slug)}/products?page=0&size=24`, ['events', `event:${slug}`], EVENT_TTL),
       initialPageParam: 0,
     });
     return event;

@@ -35,7 +35,10 @@ export default function StorefrontShell({ totalItems, isAuthenticated, children 
     return () => meta.remove();
   }, [previewing]);
 
-  const scoped = preview ? (themeCssVars(design.theme) as CSSProperties) : undefined;
+  // Also on the live site: the store's colours, radius and fonts are then in the server's HTML, so the page doesn't
+  // first paint in Shelflyd's defaults and switch once JavaScript runs. (The hook above still sets them on <html>
+  // too, for dialogs and sheets that render outside this frame.)
+  const scoped = preview || info ? (themeCssVars(design.theme) as CSSProperties) : undefined;
   return (
     <div
       className="sf-root min-h-screen flex flex-col bg-(color:--sf-bg) text-foreground"

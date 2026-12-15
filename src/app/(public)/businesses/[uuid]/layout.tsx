@@ -9,6 +9,11 @@ interface Props {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
 
+/** Built on its first visit, then cached and refreshed in the background (see lib/server-queries). */
+export function generateStaticParams() {
+  return [];
+}
+
 /** A store opened on the marketplace: shared like the store itself, and search engines are pointed at the store's own site. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { uuid } = await params;

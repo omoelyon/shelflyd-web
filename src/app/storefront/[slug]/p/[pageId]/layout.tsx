@@ -6,6 +6,11 @@ interface Props {
   params: Promise<{ slug: string; pageId: string }>;
 }
 
+/** Each extra page is built on its first visit and then cached, like the store's other pages. */
+export function generateStaticParams() {
+  return [];
+}
+
 /** A shared extra page (About, Delivery…) is titled with the page and the store. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, pageId } = await params;

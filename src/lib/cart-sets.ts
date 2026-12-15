@@ -52,7 +52,8 @@ export function setSetsVariant(variant: SetsVariant | null) {
   window.dispatchEvent(new Event(SETS_VARIANT_EVENT));
 }
 
-export function useSetsVariant() {
+/** Only the tester's chosen design (from ?sets=…), without asking whether sets are switched on. */
+export function useSetsVariantChoice() {
   const [state, setState] = useState<{ variant: SetsVariant; overridden: boolean }>({
     variant: DEFAULT_VARIANT,
     overridden: false,
@@ -67,6 +68,11 @@ export function useSetsVariant() {
       window.removeEventListener('storage', sync);
     };
   }, []);
+  return state;
+}
+
+export function useSetsVariant() {
+  const state = useSetsVariantChoice();
   // Shelflyd can switch sets off (for everyone or one store); sets already in a cart still show, but no new ones.
   const on = useFeatureOn('BUILD_A_SET');
   return {
