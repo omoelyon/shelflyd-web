@@ -25,8 +25,9 @@ export const paymentsApi = {
    * The fees the buyer pays on top of `amount` (items + delivery): the platform service fee
    * (a percentage of `items`, the items subtotal alone) and the payment processor's fee.
    */
-  getProcessingFee: async (amount: number, items?: number): Promise<ProcessingFeeQuote> => {
-    const res = await apiClient.get('/payments/processing-fee', { params: { amount, items } });
+  getProcessingFee: async (amount: number, items?: number, businessId?: number): Promise<ProcessingFeeQuote> => {
+    // businessId: a store that pays the fees itself gets a zero quote (the customer pays just the order).
+    const res = await apiClient.get('/payments/processing-fee', { params: { amount, items, businessId } });
     return res.data;
   },
 

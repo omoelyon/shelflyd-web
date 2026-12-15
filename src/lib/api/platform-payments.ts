@@ -3,7 +3,7 @@ import apiClient from './client';
 /** A seller paying Shelflyd (website build, domain, AI credit) by bank transfer. */
 export interface PlatformPaymentView {
   reference: string;
-  purpose: 'SHOP_BUILD' | 'DOMAIN' | 'AI_CREDIT';
+  purpose: 'SHOP_BUILD' | 'DOMAIN' | 'AI_CREDIT' | 'REFUND_REPAYMENT';
   description: string;
   amount: number;
   status: 'AWAITING_RECEIPT' | 'AWAITING_CONFIRMATION' | 'CONFIRMED' | 'REJECTED';

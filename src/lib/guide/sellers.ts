@@ -227,7 +227,7 @@ export const SELLER_GUIDE: GuideBook = {
         {
           heading: 'Card payments',
           blocks: [
-            { p: 'Card, bank app and USSD payments through Paystack are coming. When they’re switched on, you’ll add a **Payout account** under **Settings**, and Shelflyd will send your share of each card payment to it automatically. Customers pay a small service fee on card payments; you get the full price of your items and your delivery fee.' },
+            { p: 'Card, bank app and USSD payments through Paystack are coming. When they’re switched on, you’ll add a **Payout account** under **Settings**, and Shelflyd will send your share of each card payment to it automatically. Shelflyd takes nothing from your orders. Paystack charges a small fee on each card payment, and you choose who pays it under **Settings → Card payment fees**: your customers (added at checkout, so you get your full price) or you (customers pay exactly your price, and the fee comes out of what you get).' },
           ],
         },
       ],
@@ -344,6 +344,7 @@ export const SELLER_GUIDE: GuideBook = {
           blocks: [
             { p: 'You can cancel while an order is still Processing. Open it, click **Cancel order**, then **Cancel order and refund**. The items go back into stock and the customer is emailed.' },
             { warn: 'For orders paid by bank transfer, you refund the customer yourself: transfer their money back from your bank. Shelflyd can’t refund money it never received.' },
+            { p: 'For orders paid by card, the customer is refunded automatically. If your share of that payment was already paid into your bank, you repay the refund, including Paystack’s card fee (Paystack keeps it on a refund): it comes out of your next card sales on its own. Anything still owed after 14 days must be paid by transfer, and your store takes no new orders until it is. You can see what’s owed under **Payments → Refund repayments**.' },
           ],
         },
         {
@@ -628,7 +629,7 @@ export const SELLER_GUIDE: GuideBook = {
           heading: 'What Shelflyd costs',
           blocks: [
             { p: 'Shelflyd is free for now: no monthly fee, and no fee on bank transfer sales. You only pay for extras you choose: Build with AI, a domain, and AI credit beyond the free starter credit.' },
-            { p: 'If Shelflyd introduces a monthly plan, it will appear under **Settings → Subscription**.' },
+            { p: 'If Shelflyd starts charging for a plan, it will appear under **Settings → Subscription**.' },
           ],
         },
       ],

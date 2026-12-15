@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { cn, getApiError } from '@/lib/utils';
 
 const naira = (n: number) => `₦${Math.round(n).toLocaleString('en-NG')}`;
-const PURPOSE: Record<string, string> = { SHOP_BUILD: 'AI website build', DOMAIN: 'Domain', AI_CREDIT: 'AI credit' };
+const PURPOSE: Record<string, string> = { SHOP_BUILD: 'AI website build', DOMAIN: 'Domain', AI_CREDIT: 'AI credit', REFUND_REPAYMENT: 'Refund repayment' };
 const TABS = [
   { key: 'awaiting', label: 'To confirm' },
   { key: 'unpaid', label: 'No receipt yet' },

@@ -92,8 +92,8 @@ export default function CheckoutPage({ params }: Props) {
   // option has been chosen).
   const itemsSubtotal = cart?.totalCost ?? 0;
   const { data: feeQuote, isFetching: feeLoading } = useQuery({
-    queryKey: ['processing-fee', feeBase, itemsSubtotal],
-    queryFn: () => paymentsApi.getProcessingFee(feeBase, itemsSubtotal),
+    queryKey: ['processing-fee', feeBase, itemsSubtotal, cart?.businessId],
+    queryFn: () => paymentsApi.getProcessingFee(feeBase, itemsSubtotal, cart?.businessId),
     enabled: feeBase > 0,
     retry: false,
   });
@@ -166,7 +166,7 @@ export default function CheckoutPage({ params }: Props) {
                 )}
               </div>
             )}
-            {!byTransfer && feeBase > 0 && (
+            {!byTransfer && feeBase > 0 && (feeLoading || !feeQuote || feeQuote.processingFee > 0) && (
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>
                   Payment processing fee

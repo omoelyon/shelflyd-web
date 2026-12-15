@@ -8,7 +8,7 @@ export const subscriptionApi = {
     return res.data;
   },
 
-  /** Owner: start a Paystack checkout for one month of the plan */
+  /** Owner: start a Paystack checkout for one period of the plan (a quarter by default) */
   pay: async (): Promise<SubscriptionCheckout> => {
     const res = await apiClient.post('/business/subscription/pay');
     return res.data;

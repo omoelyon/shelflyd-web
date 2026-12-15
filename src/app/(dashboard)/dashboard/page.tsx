@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { businessesApi } from '@/lib/api/businesses';
 import { subscriptionApi } from '@/lib/api/subscription';
 import { transfersApi } from '@/lib/api/transfers';
+import { refundRepaymentsApi } from '@/lib/api/refund-repayments';
 import { payoutApi } from '@/lib/api/payout';
 import { useThemeStore } from '@/stores/theme.store';
 import { useAuthStore } from '@/stores/auth.store';
@@ -66,6 +67,7 @@ export default function DashboardPage() {
   const { data: awaitingTransfers = 0 } = useQuery({ queryKey: ['transfers-count'], queryFn: transfersApi.count, enabled: money && features.BANK_TRANSFER !== false });
   const { data: bankTransfer } = useQuery({ queryKey: ['bank-transfer'], queryFn: transfersApi.settings, enabled: isOwner, retry: false });
   const { data: payoutAccount } = useQuery({ queryKey: ['payout-account'], queryFn: payoutApi.getAccount, enabled: isOwner && !transferOnly, retry: false });
+  const { data: repayments } = useQuery({ queryKey: ['refund-repayments'], queryFn: refundRepaymentsApi.mine, enabled: money, retry: false });
 
   useEffect(() => {
     if (business) loadFromBusiness(business);
@@ -76,6 +78,14 @@ export default function DashboardPage() {
   const canBePaid = setupStatus?.steps.find((s) => s.key === 'payout')?.done !== false;
 
   const tasks: Task[] = [];
+  // A refund the store owes back: overdue first of all (the store is paused until it's paid).
+  if (repayments && repayments.overdue > 0) {
+    tasks.push({ key: 'repayment', text: `Pay ${naira(repayments.overdue)} refund repayment`, hint: 'Your store takes no new orders until it’s paid',
+      href: repayments.payReference ? `/dashboard/pay/${repayments.payReference}` : '/dashboard/payments#repayments' });
+  } else if (repayments && repayments.owed > 0) {
+    tasks.push({ key: 'repayment', text: `${naira(repayments.owed)} from a refund is being repaid`, hint: 'Taken from your next card sales',
+      href: '/dashboard/payments#repayments' });
+  }
   if (stats && stats.processingOrders - stats.readyForPickupOrders > 0) {
     const n = stats.processingOrders - stats.readyForPickupOrders;
     tasks.push({ key: 'orders', text: `${n} order${n === 1 ? '' : 's'} to prepare`, href: '/dashboard/orders' });

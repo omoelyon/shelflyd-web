@@ -29,6 +29,7 @@ const PAGE_HELP: Record<string, string> = {
   '/dashboard/settings': '/guide/sellers/settings',
   '/dashboard/settings/payout': '/guide/sellers/get-paid',
   '/dashboard/settings/bank-transfer': '/guide/sellers/get-paid',
+  '/dashboard/settings/card-fees': '/guide/sellers/get-paid',
   '/dashboard/settings/delivery': '/guide/sellers/delivery-and-pickup',
   '/dashboard/settings/pickup': '/guide/sellers/delivery-and-pickup',
   '/dashboard/settings/domain': '/guide/sellers/custom-domain',

@@ -111,6 +111,17 @@ export const ADMIN_GUIDE: GuideBook = {
             { p: 'There are no cancel or refund buttons in the admin yet. Ask the developer if an order needs cancelling or a failed refund needs retrying.' },
           ],
         },
+        {
+          heading: 'Refund repayments',
+          blocks: [
+            { p: 'Paystack takes a card refund from Shelflyd’s balance, even when the store’s share was already paid out. So the store owes back the full amount refunded, Paystack’s fee included (Paystack keeps its fee on a refund). Shelflyd charges no fee of its own on orders and bears none of the refund.' },
+            { list: [
+              'It’s taken automatically from the store’s share of its next card sales.',
+              'Anything still owed after 14 days is asked for by transfer (it appears on **Platform payments** as “Refund repayment”), and the store takes no new orders until you confirm it.',
+              'Each store’s **Payments** tab shows what it owes and how it was repaid. **Write off** clears what’s left if Shelflyd decides to bear it.',
+            ] },
+          ],
+        },
       ],
     },
     {

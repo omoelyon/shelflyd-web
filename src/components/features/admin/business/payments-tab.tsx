@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { refundRepaymentsApi, type RefundDebt } from '@/lib/api/refund-repayments';
+import { DebtList } from '@/components/features/refunds/refund-repayments-card';
+import { getApiError } from '@/lib/utils';
 import { FileText } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import StatusBadge from '@/components/ui/status-badge';
@@ -14,7 +21,7 @@ import { Pager } from './products-tab';
 const when = (s: string | null | undefined) =>
   s ? new Date(s).toLocaleString('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 
-const PURPOSE: Record<string, string> = { SHOP_BUILD: 'Build with AI', AI_CREDIT: 'AI credit', DOMAIN: 'Domain' };
+const PURPOSE: Record<string, string> = { SHOP_BUILD: 'Build with AI', AI_CREDIT: 'AI credit', DOMAIN: 'Domain', REFUND_REPAYMENT: 'Refund repayment' };
 const PLATFORM_STATUS: Record<string, { label: string; tone: string }> = {
   AWAITING_RECEIPT: { label: 'No receipt yet', tone: 'bg-(--d-muted-bg) text-(--d-ink-3)' },
   AWAITING_CONFIRMATION: { label: 'To confirm', tone: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' },
@@ -56,6 +63,8 @@ export default function PaymentsTab({ businessId }: { businessId: number }) {
 
   return (
     <div className="space-y-8">
+      <RefundDebts businessId={businessId} />
+
       <Section title="Transfers waiting for the seller" hint="Shoppers who paid the store’s account and sent a receipt. The seller confirms these, not Shelflyd.">
         {transfers.isLoading ? <Skeleton className="h-20 rounded-2xl" /> : !transfers.data?.length ? (
           <Empty>Nothing waiting.</Empty>
@@ -137,5 +146,71 @@ export default function PaymentsTab({ businessId }: { businessId: number }) {
         )}
       </Section>
     </div>
+  );
+}
+
+/**
+ * Refunds this store owes Shelflyd back: Paystack refunds card payments from Shelflyd's balance after the store's share
+ * was paid out, and the store repays its part from its next card sales (or by transfer once overdue).
+ */
+function RefundDebts({ businessId }: { businessId: number }) {
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({ queryKey: ['admin-store-debts', businessId], queryFn: () => refundRepaymentsApi.adminForStore(businessId) });
+  const [waiving, setWaiving] = useState<RefundDebt | null>(null);
+  const [note, setNote] = useState('');
+  const waive = useMutation({
+    mutationFn: () => refundRepaymentsApi.adminWaive(businessId, waiving!.id, note.trim()),
+    onSuccess: () => {
+      toast.success('Written off.');
+      setWaiving(null);
+      setNote('');
+      void qc.invalidateQueries({ queryKey: ['admin-store-debts', businessId] });
+    },
+    onError: (e) => toast.error(getApiError(e, 'We couldn’t write this off.')),
+  });
+
+  if (isLoading || !data || data.debts.length === 0) return null;
+  return (
+    <Section title="Owed to Shelflyd from refunds"
+      hint="Card refunds Shelflyd paid after the store’s share was paid out. Repaid from its next card sales; overdue amounts are asked for by transfer and the store is paused until paid.">
+      <div className="flex flex-wrap gap-4 text-sm">
+        <span className="text-(--d-ink)">Still owed: <strong className="tabular-nums">{formatNaira(data.owed)}</strong></span>
+        {data.overdue > 0 && <span className="font-medium text-red-700 dark:text-red-300">Overdue: {formatNaira(data.overdue)} (store paused)</span>}
+        {data.payReference && <span className="text-(--d-muted)">Transfer request {data.payReference}{data.payStatus === 'AWAITING_CONFIRMATION' ? ': receipt to check on Platform payments' : ''}</span>}
+      </div>
+      <DebtList summary={data} action={(d) => d.status === 'OPEN' && (
+        <Button type="button" size="sm" variant="outline" onClick={() => { setWaiving(d); setNote(''); }}>Write off</Button>
+      )} />
+      {data.recoveries.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-(--d-accent)">Repayment history ({data.recoveries.length})</summary>
+          <ul className="mt-2 space-y-1 text-(--d-ink-2)">
+            {data.recoveries.map((r, i) => (
+              <li key={`${r.reference}-${r.debtId}-${i}`}>
+                {formatNaira(r.amount)} · {r.source === 'SALE' ? 'from a card sale' : 'by transfer'} · <span className="font-mono text-xs">{r.reference}</span> · {when(r.at)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <Dialog open={!!waiving} onOpenChange={(o) => { if (!o) setWaiving(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Write off {waiving ? formatNaira(waiving.remaining) : ''}?</DialogTitle>
+            <DialogDescription>The store won’t have to repay what’s left of this refund; Shelflyd bears it. This can’t be undone.</DialogDescription>
+          </DialogHeader>
+          <label htmlFor="waive-note" className="text-sm font-medium text-(--d-ink)">Why</label>
+          <Textarea id="waive-note" rows={3} maxLength={250} value={note} onChange={(e) => setNote(e.target.value)}
+            placeholder="e.g. Shelflyd's mistake; goodwill after a courier problem" />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setWaiving(null)}>Cancel</Button>
+            <Button type="button" disabled={!note.trim() || waive.isPending} onClick={() => waive.mutate()}>
+              {waive.isPending ? 'Writing off…' : 'Write off'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Section>
   );
 }

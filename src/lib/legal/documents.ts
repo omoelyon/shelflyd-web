@@ -53,7 +53,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: 'Buying on Shelflyd',
         blocks: [
-          { p: 'Prices are set by sellers and shown in Naira. Checkout shows the full amount before you pay, including any delivery fee and, for online payments, the Shelflyd service fee and payment processing fee.' },
+          { p: 'Prices are set by sellers and shown in Naira. Checkout shows the full amount before you pay, including any delivery fee and, for card payments where the seller has chosen to pass it on, the payment processor’s fee.' },
           { p: 'You can pay online through Paystack, or, where a store offers it, by bank transfer directly to the seller’s account followed by uploading your receipt. A bank-transfer order only goes ahead once the seller confirms the money has arrived.' },
           { p: 'Your order is confirmed when payment is confirmed. Delivery, pickup and returns are covered in our Shipping Policy and Returns & Refunds Policy, which form part of these terms.' },
         ],
@@ -65,16 +65,19 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
             'Sellers must provide true information about themselves and their business, and keep their payout and bank-transfer details accurate.',
             'Sellers are responsible for their listings (descriptions, photos, prices, stock), for the quality and legality of what they sell, for fulfilling orders, and for handling returns and refunds as set out in our policies.',
             'Sellers must follow our Acceptable Use Policy and all applicable Nigerian laws, including consumer protection, tax and food safety rules where relevant.',
-            'Online payments are split through Paystack: the seller’s share is settled by Paystack to the seller’s own bank account, and Shelflyd receives only its fees. Bank transfers go straight to the seller. Shelflyd does not hold sellers’ money and does not provide wallets or stored balances.',
+            'Online payments are split through Paystack: the seller’s share is settled by Paystack to the seller’s own bank account, and Shelflyd receives only what covers the payment processor’s fee (plus any refund repayment the seller owes, see below). Shelflyd charges no fee on orders. Bank transfers go straight to the seller. Shelflyd does not hold sellers’ money and does not provide wallets or stored balances.',
             'Sellers must only confirm a bank transfer once the money has actually arrived in their account.',
+            'Refunds of online payments: when an order paid online is cancelled or refunded, Shelflyd refunds the shopper in full through Paystack. If the seller’s share has already been settled to them, the seller owes Shelflyd the full amount refunded, including the payment processor’s fee (which the processor keeps on a refund). The amount owed is deducted automatically from the seller’s share of their next online payments until it is repaid. Anything still owed 14 days after the refund must be paid to Shelflyd by bank transfer, and the seller’s store will not take new orders until it is paid.',
+            'Refunds of bank transfers: the money is in the seller’s own account, so the seller refunds the shopper directly. Sellers who don’t may have their store paused or suspended.',
           ] },
         ],
       },
       {
         heading: 'Fees',
         blocks: [
-          { p: 'Shoppers paying online pay a service fee and the payment processor’s fee, both shown at checkout. Shelflyd does not charge a fee on bank transfers made directly to sellers.' },
+          { p: 'Shelflyd charges no fee on orders. On card payments, the payment processor (Paystack) charges a fee: each seller chooses whether it’s added at checkout, where it’s shown before you pay, or paid by the seller. There are no fees on bank transfers made directly to sellers.' },
           { p: 'Sellers may pay for optional services such as a Shelflyd plan, AI credit, the AI shop builder or a custom domain. Prices are shown before you pay. Fees already paid are non-refundable except where these terms or the law say otherwise.' },
+          { p: 'AI credit can only be used for Shelflyd’s own AI tools (the seller’s business assistant and the shopping assistant on the seller’s store). Only sellers can buy it. It has no cash value and can’t be withdrawn, exchanged for cash or transferred to anyone else.' },
         ],
       },
       {
@@ -296,7 +299,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: 'How refunds are paid',
         blocks: [
-          { p: 'Refunds go back the way you paid: online payments to the original card or account through Paystack, bank transfers by transfer from the seller. Delivery fees are refunded when the problem was the seller’s fault. The Shelflyd service fee is refunded when the whole order is refunded.' },
+          { p: 'Refunds go back the way you paid: online payments to the original card or account through Paystack, bank transfers by transfer from the seller. Delivery fees are refunded when the problem was the seller’s fault. Any card processing fee you paid is refunded when the whole order is refunded.' },
         ],
       },
       {

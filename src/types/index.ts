@@ -849,6 +849,8 @@ export interface Subscription {
   enforced: boolean;
   /** False while Shelflyd is free: no plan, card or payment applies. */
   billingEnabled?: boolean;
+  /** Months one payment covers (3 = quarterly). */
+  periodMonths?: number;
 }
 
 export interface SubscriptionCheckout {

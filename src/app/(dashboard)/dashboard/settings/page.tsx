@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Store, MapPin, Landmark, CalendarClock, Paintbrush, Globe, FileText, Truck, Wallet, Sparkles, ChevronRight } from 'lucide-react';
+import { Store, MapPin, Landmark, CalendarClock, Paintbrush, Globe, FileText, Truck, Wallet, Sparkles, ChevronRight, Percent } from 'lucide-react';
 import { useMyFeatures } from '@/lib/features';
 import { useDomainState } from '@/components/features/domains/use-store-domain';
 import Link from 'next/link';
@@ -82,6 +82,7 @@ export default function SettingsPage() {
     { href: '/dashboard/settings/pickup', icon: MapPin, title: 'Pickup points', text: 'Places customers can collect orders', show: canSettings },
     { href: '/dashboard/settings/bank-transfer', icon: Landmark, title: 'Bank transfer', text: 'The account customers pay into', show: isOwner && features.BANK_TRANSFER !== false },
     { href: '/dashboard/settings/payout', icon: Wallet, title: 'Payout account', text: 'Where online payments are settled', show: isOwner && features.ONLINE_PAYMENTS !== false },
+    { href: '/dashboard/settings/card-fees', icon: Percent, title: 'Card payment fees', text: 'Whether your customers or you pay the card fee', show: isOwner },
     { href: '/dashboard/settings/invoicing', icon: FileText, title: 'Invoicing and tax', text: 'Details shown on receipts and invoices', show: can('INVOICING_MANAGE') },
     { href: '/dashboard/settings/ai', icon: Sparkles, title: 'AI assistant and credit', text: 'Order by chat, Ask AI and your credit', show: isOwner },
     { href: '/dashboard/settings/subscription', icon: CalendarClock, title: 'Subscription', text: 'Your Shelflyd plan', show: isOwner },

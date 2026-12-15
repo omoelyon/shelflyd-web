@@ -1,15 +1,21 @@
 import { z } from 'zod';
 import { MAX_PRODUCT_IMAGES } from '@/lib/product-images';
 
+// Emails are trimmed and lowercased before checking: "Ade@Gmail.com " is the same account as ade@gmail.com.
+const emailField = z.string().trim().toLowerCase().email('Invalid email address');
+// Names: letters (any language), spaces, hyphens and apostrophes, like "Ade-Ola", "Mary Jane" or "O'Brien".
+const nameField = (required: string) => z.string().trim().min(1, required).max(60, 'Keep it under 60 characters')
+  .regex(/^[\p{L}][\p{L}\p{M} .'’-]*$/u, 'Use letters, spaces, hyphens or apostrophes');
+
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: emailField,
   password: z.string().min(1, 'Password is required'),
 });
 
 export const registerSchema = z.object({
-  firstName: z.string().min(1, 'First name is required').regex(/^[a-zA-Z]+$/, 'Letters only'),
-  lastName: z.string().min(1, 'Last name is required').regex(/^[a-zA-Z]+$/, 'Letters only'),
-  email: z.string().email('Invalid email address'),
+  firstName: nameField('First name is required'),
+  lastName: nameField('Last name is required'),
+  email: emailField,
   password: z
     .string()
     .min(8, 'Minimum 8 characters')

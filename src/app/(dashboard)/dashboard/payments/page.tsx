@@ -14,6 +14,7 @@ import { CreditCard, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getApiError } from '@/lib/utils';
+import RefundRepaymentsCard from '@/components/features/refunds/refund-repayments-card';
 
 export default function DashboardPaymentsPage() {
   const [page, setPage] = useState(0);
@@ -49,6 +50,8 @@ export default function DashboardPaymentsPage() {
             : `${data?.totalElements ?? 0} total transactions`
         }
       />
+
+      <RefundRepaymentsCard />
 
       {isLoading ? (
         <div className="space-y-2">

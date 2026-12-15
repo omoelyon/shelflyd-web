@@ -142,8 +142,8 @@ function SubscriptionContent() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>There’s no monthly fee. You don’t need to add a card or pay anything, and your storefront stays live.</p>
-          <p>Your customers still pay through Paystack as usual, and your earnings go to your payout account.</p>
+          <p>There’s no subscription fee. You don’t need to add a card or pay anything, and your storefront stays live.</p>
+          <p>Your customers pay you directly, by bank transfer into your account (or by card, when card payments are on).</p>
           <p>
             The AI shopping and business assistants are separate: they run on AI credit you buy under{' '}
             <a href="/dashboard/settings/ai" className="font-medium text-(--d-accent) underline-offset-2 hover:underline">AI assistant &amp; credit</a>.
@@ -153,12 +153,16 @@ function SubscriptionContent() {
     );
   }
 
+  // How long one payment lasts: a quarter by default.
+  const months = sub.periodMonths ?? 1;
+  const period = months === 3 ? { unit: 'quarter', label: 'quarterly' } : months === 12 ? { unit: 'year', label: 'yearly' }
+    : months <= 1 ? { unit: 'month', label: 'monthly' } : { unit: `${months} months`, label: `every ${months} months` };
   const style = stateStyle[sub.state];
   const paying = payMutation.isPending || verifyMutation.isPending;
   const payLabel =
     sub.state === 'TRIAL' || sub.state === 'ACTIVE'
-      ? `Pay now / Extend one month (${naira(sub.priceNaira)})`
-      : `Pay ${naira(sub.priceNaira)} for a month`;
+      ? `Pay now / Extend one ${period.unit} (${naira(sub.priceNaira)})`
+      : `Pay ${naira(sub.priceNaira)} for a ${period.unit}`;
 
   return (
     <div className="space-y-6">
@@ -177,7 +181,7 @@ function SubscriptionContent() {
             <span className="text-sm font-medium">{keyDate(sub)}</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            {naira(sub.priceNaira)} per month. Your first month is free.
+            {naira(sub.priceNaira)} per {period.unit}. Your first month is free.
             {(sub.state === 'TRIAL' || sub.state === 'ACTIVE' || sub.state === 'GRACE') && sub.daysLeft > 0
               ? ` ${sub.daysLeft} day${sub.daysLeft === 1 ? '' : 's'} left.`
               : ''}
@@ -220,8 +224,8 @@ function SubscriptionContent() {
                   <p className="text-sm font-medium">Automatic renewal</p>
                   <p className="text-xs text-muted-foreground">
                     {sub.autoRenew
-                      ? 'We charge this card each month when your plan ends.'
-                      : 'Turned off — you will need to pay each month yourself.'}
+                      ? `We charge this card each ${period.unit} when your plan ends.`
+                      : `Turned off — you will need to pay each ${period.unit} yourself.`}
                   </p>
                 </div>
                 <Switch
@@ -271,7 +275,7 @@ function SubscriptionContent() {
                 {sub.charges.map((c) => (
                   <TableRow key={c.reference}>
                     <TableCell className="whitespace-nowrap">{formatDate(c.createdAt)}</TableCell>
-                    <TableCell>{c.kind === 'CARD_SETUP' ? 'Card verification (refunded)' : 'Monthly subscription'}</TableCell>
+                    <TableCell>{c.kind === 'CARD_SETUP' ? 'Card verification (refunded)' : `Subscription (${period.label})`}</TableCell>
                     <TableCell className="text-right tabular-nums">{naira(c.amountNaira)}</TableCell>
                     <TableCell className="text-right">
                       <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', chargeStatusStyle[c.status])}>
