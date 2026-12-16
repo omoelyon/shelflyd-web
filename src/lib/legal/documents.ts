@@ -1,8 +1,8 @@
 /**
  * Shelflyd's policies, as shown at /legal/<slug>. Plain-language drafts written from how the platform actually works
  * (sellers ship and handle returns, card payments split to the seller through Paystack, bank transfers go straight to
- * the seller, no wallets). Bracketed placeholders like [COMPANY LEGAL NAME] must be filled in, and the text reviewed
- * by a Nigerian lawyer, before these pages are linked publicly.
+ * the seller, no wallets). Company details are Elward Technology Ltd's (CAC RC 10040845). Have a Nigerian lawyer
+ * review the text; change UPDATED whenever the terms change.
  */
 
 export type LegalBlock = { p: string } | { list: string[] };
@@ -21,9 +21,9 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-const COMPANY = '[COMPANY LEGAL NAME]';
-const SUPPORT = '[SUPPORT EMAIL]';
-const UPDATED = '[EFFECTIVE DATE]';
+const COMPANY = 'Elward Technology Ltd';
+const SUPPORT = 'adeolae53@gmail.com';
+const UPDATED = '16 December 2026';
 
 export const LEGAL_DOCUMENTS: LegalDocument[] = [
   {
@@ -35,7 +35,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: 'Who we are',
         blocks: [
-          { p: `Shelflyd is operated by ${COMPANY}, a company registered in Nigeria (RC [RC NUMBER]) at [REGISTERED ADDRESS] ("Shelflyd", "we", "us"). Shelflyd is an online marketplace: independent businesses ("sellers") open stores on Shelflyd and sell directly to shoppers.` },
+          { p: `Shelflyd is operated by ${COMPANY}, a company registered in Nigeria (RC 10040845) at 49, Funsho Kinoshi Street, Ago-Palaceway, Okota, Lagos State, Nigeria ("Shelflyd", "we", "us"). Shelflyd is an online marketplace: independent businesses ("sellers") open stores on Shelflyd and sell directly to shoppers.` },
           { p: 'When you buy on Shelflyd, your contract for the goods is with the seller, not with Shelflyd. We provide the platform, process online payments through our payment partner, and help when something goes wrong.' },
         ],
       },
@@ -117,7 +117,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: 'Who is responsible',
         blocks: [
-          { p: `${COMPANY} is the data controller for personal data processed on Shelflyd. We process personal data in line with the Nigeria Data Protection Act 2023. Contact our data protection lead at [PRIVACY EMAIL].` },
+          { p: `${COMPANY} is the data controller for personal data processed on Shelflyd. We process personal data in line with the Nigeria Data Protection Act 2023. Contact our data protection lead at ${SUPPORT}.` },
           { p: 'When you buy from a seller, the seller also receives the details needed to fulfil your order and is responsible for how they use them.' },
         ],
       },
@@ -164,13 +164,13 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         heading: 'How long we keep it',
         blocks: [
-          { p: 'We keep account data while your account is open. Order, payment and tax records are kept for at least six years for legal and accounting reasons. AI conversations are kept for [RETENTION PERIOD] unless you ask us to delete them earlier.' },
+          { p: 'We keep account data while your account is open. Order, payment and tax records are kept for at least six years for legal and accounting reasons. AI conversations are kept for 12 months unless you ask us to delete them earlier.' },
         ],
       },
       {
         heading: 'Your rights',
         blocks: [
-          { p: `You can ask to access, correct or delete your personal data, to object to or restrict how we use it, or to receive a copy in a portable format. Email [PRIVACY EMAIL]. You can also complain to the Nigeria Data Protection Commission.` },
+          { p: `You can ask to access, correct or delete your personal data, to object to or restrict how we use it, or to receive a copy in a portable format. Email ${SUPPORT}. You can also complain to the Nigeria Data Protection Commission.` },
         ],
       },
       {
