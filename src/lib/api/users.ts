@@ -18,6 +18,11 @@ export interface AdminUserRow {
   admin: boolean;
   /** ISO timestamp */
   createdAt: string | null;
+  /** Blocked for now after too many wrong passwords (lifts by itself after 15 minutes). */
+  signInLocked: boolean;
+  /** ISO timestamp; set while staff have suspended the account. */
+  suspendedAt: string | null;
+  suspendedReason: string | null;
 }
 
 export const adminUsersApi = {
@@ -26,4 +31,9 @@ export const adminUsersApi = {
     const res = await apiClient.get('/admin/users', { params: { page, size, ...(q.trim() ? { q: q.trim() } : {}) } });
     return res.data;
   },
+  /** Lets someone locked out by wrong passwords sign in again straight away. */
+  unlockSignIn: async (id: number): Promise<AdminUserRow> => (await apiClient.post(`/admin/users/${id}/unlock-sign-in`)).data,
+  /** Stops them signing in and ends their sessions, until lifted. */
+  suspend: async (id: number, reason: string): Promise<AdminUserRow> => (await apiClient.post(`/admin/users/${id}/suspend`, { reason })).data,
+  unsuspend: async (id: number): Promise<AdminUserRow> => (await apiClient.post(`/admin/users/${id}/unsuspend`)).data,
 };
