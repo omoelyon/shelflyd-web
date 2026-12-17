@@ -16,7 +16,7 @@ import {
   Wallet,
   Paintbrush,
   Boxes,
-  Landmark, Sparkles, ArrowDownToLine, CalendarDays } from 'lucide-react';
+  Landmark, Sparkles, ArrowDownToLine, CalendarDays, CalendarCheck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { transfersApi } from '@/lib/api/transfers';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exa
   { href: '/dashboard/storefront', label: 'Storefront', icon: Paintbrush, needs: ['STOREFRONT_MANAGE'] as Permission[] },
   { href: '/dashboard/shop-builder', label: 'Build with AI', icon: Sparkles, ownerOnly: true },
   { href: '/dashboard/orders',    label: 'Orders',    icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
+  { href: '/dashboard/bookings',  label: 'Bookings',  icon: CalendarCheck, needs: ['BOOKINGS_MANAGE'] as Permission[] },
   { href: '/dashboard/payments',  label: 'Payments',  icon: CreditCard, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/transfers', label: 'Transfers', icon: ArrowDownToLine, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/earnings',  label: 'Earnings',  icon: Wallet, needs: ['FINANCE_VIEW'] as Permission[] },
@@ -58,7 +59,9 @@ export default function DashboardSidebar() {
       (!item.needs || !access || can(...item.needs)) &&
       // Build with AI only when Shelflyd has the shop builder on for this store.
       !(item.href === '/dashboard/shop-builder' && features.SHOP_BUILDER === false) &&
-      !(item.href === '/dashboard/transfers' && features.BANK_TRANSFER === false),
+      !(item.href === '/dashboard/transfers' && features.BANK_TRANSFER === false) &&
+      // Bookings only for stores Shelflyd has switched them on for (piloted store by store).
+      !(item.href === '/dashboard/bookings' && features.SERVICE_BOOKINGS !== true),
   );
   // Transfers waiting for the seller to check their bank: shown as a count on the menu item.
   const showTransfers = items.some((i) => i.href === '/dashboard/transfers');

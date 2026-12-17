@@ -224,3 +224,111 @@ export const LOCATION_LABEL: Record<LocationMode, string> = {
   AT_CUSTOMER: 'At your place',
   ONLINE: 'Online',
 };
+
+// ─── The owner's side ───────────────────────────────────────────────────────
+
+export interface DayHours {
+  open: boolean;
+  from: string;
+  to: string;
+}
+
+export interface Hours {
+  days: Record<string, DayHours>;
+}
+
+export const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export const DAY_LABEL: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+
+export interface BookingSettings {
+  hours: Hours;
+  bufferMinutes: number;
+  minNoticeMinutes: number;
+  maxDaysAhead: number;
+  cancelCutoffHours: number;
+  slotStepMinutes: number;
+  paymentPlan: 'FULL' | 'DEPOSIT';
+  depositType: 'PERCENT' | 'FIXED' | null;
+  depositValue: number | null;
+  allowPayInFull: boolean;
+  beforeYouCome: string | null;
+}
+
+export interface StaffView extends StaffMember {
+  hours: Hours | null;
+}
+
+export interface SaveStaff {
+  name: string;
+  role?: string;
+  photo?: string;
+  bio?: string;
+  hours?: Hours | null;
+}
+
+export interface SaveService {
+  name: string;
+  description?: string;
+  group?: string;
+  images: string[];
+  locationMode: LocationMode;
+  kind: 'APPOINTMENT' | 'CLASS';
+  capacity?: number | null;
+  hidden: boolean;
+  paymentPlan: 'FULL' | 'DEPOSIT' | null;
+  depositType: 'PERCENT' | 'FIXED' | null;
+  depositValue: number | null;
+  questions: string[];
+  options: { id?: number; name: string; staffId: number | null; durationMinutes: number; price: number }[];
+  addons: { id?: number; name: string; durationMinutes: number; price: number }[];
+}
+
+export interface TimeOffView {
+  id: number;
+  staffId: number | null;
+  start: string;
+  end: string;
+  reason: string | null;
+}
+
+export const sellerBookingsApi = {
+  calendar: async (from: string, to: string): Promise<BookingView[]> => (await apiClient.get('/business/bookings', { params: { from, to } })).data,
+  complete: async (id: number): Promise<BookingView> => (await apiClient.post(`/business/bookings/${id}/complete`)).data,
+  noShow: async (id: number): Promise<BookingView> => (await apiClient.post(`/business/bookings/${id}/no-show`)).data,
+  balanceReceived: async (id: number): Promise<BookingView> => (await apiClient.post(`/business/bookings/${id}/balance-received`)).data,
+  cancel: async (id: number, reason?: string): Promise<BookingView> => (await apiClient.post(`/business/bookings/${id}/cancel`, { reason: reason || undefined })).data,
+  reschedule: async (id: number, start: string): Promise<BookingView> => (await apiClient.post(`/business/bookings/${id}/reschedule`, { start })).data,
+  settings: async (): Promise<BookingSettings> => (await apiClient.get('/business/bookings/settings')).data,
+  saveSettings: async (s: BookingSettings): Promise<BookingSettings> => (await apiClient.put('/business/bookings/settings', s)).data,
+  services: async (): Promise<BookableService[]> => (await apiClient.get('/business/bookings/services')).data,
+  createService: async (s: SaveService): Promise<BookableService> => (await apiClient.post('/business/bookings/services', s)).data,
+  updateService: async (id: number, s: SaveService): Promise<BookableService> => (await apiClient.put(`/business/bookings/services/${id}`, s)).data,
+  deleteService: async (id: number): Promise<void> => { await apiClient.delete(`/business/bookings/services/${id}`); },
+  sessions: async (serviceId: number): Promise<ClassSession[]> => (await apiClient.get(`/business/bookings/services/${serviceId}/sessions`)).data,
+  addSession: async (serviceId: number, body: { start: string; durationMinutes: number; capacity?: number; staffId?: number | null }): Promise<ClassSession> =>
+    (await apiClient.post(`/business/bookings/services/${serviceId}/sessions`, body)).data,
+  cancelSession: async (serviceId: number, sessionId: number): Promise<void> => { await apiClient.delete(`/business/bookings/services/${serviceId}/sessions/${sessionId}`); },
+  staff: async (): Promise<StaffView[]> => (await apiClient.get('/business/bookings/staff')).data,
+  addStaff: async (s: SaveStaff): Promise<StaffView> => (await apiClient.post('/business/bookings/staff', s)).data,
+  updateStaff: async (id: number, s: SaveStaff): Promise<StaffView> => (await apiClient.put(`/business/bookings/staff/${id}`, s)).data,
+  removeStaff: async (id: number): Promise<void> => { await apiClient.delete(`/business/bookings/staff/${id}`); },
+  timeOff: async (): Promise<TimeOffView[]> => (await apiClient.get('/business/bookings/time-off')).data,
+  addTimeOff: async (body: { staffId: number | null; start: string; end: string; reason?: string }): Promise<TimeOffView> =>
+    (await apiClient.post('/business/bookings/time-off', body)).data,
+  removeTimeOff: async (id: number): Promise<void> => { await apiClient.delete(`/business/bookings/time-off/${id}`); },
+};
+
+/** A Lagos date and time ("2026-12-19", "14:30") as an ISO instant (Lagos is UTC+1 all year). */
+export function lagosToIso(date: string, time: string): string {
+  return new Date(`${date}T${time}:00+01:00`).toISOString();
+}
+
+/** An instant as its Lagos date ("2026-12-19"). */
+export function lagosDate(iso: string | Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(typeof iso === 'string' ? new Date(iso) : iso);
+}
+
+/** An instant as its Lagos time of day ("14:30"). */
+export function lagosClock(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Lagos' }).format(new Date(iso));
+}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  CalendarCheck,
   LayoutDashboard,
   Package,
   Boxes,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMyAccess } from '@/hooks/use-my-access';
+import { useMyFeatures } from '@/lib/features';
 import type { Permission } from '@/types/team';
 
 const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exact?: boolean; needs?: Permission[] }[] = [
@@ -20,6 +22,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exa
   { href: '/dashboard/products',  label: 'Products', icon: Package },
   { href: '/dashboard/inventory', label: 'Stock',    icon: Boxes },
   { href: '/dashboard/orders',    label: 'Orders',   icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
+  { href: '/dashboard/bookings',  label: 'Bookings', icon: CalendarCheck, needs: ['BOOKINGS_MANAGE'] as Permission[] },
   { href: '/dashboard/analytics', label: 'Insights', icon: BarChart3, needs: ['FINANCE_VIEW'] as Permission[] },
   // Finance has no tab here (it is linked from Insights); short labels so seven items still fit on a 360px screen; the page itself is titled "Storefront".
   { href: '/dashboard/storefront', label: 'Store',    icon: Paintbrush, needs: ['STOREFRONT_MANAGE'] as Permission[] },
@@ -30,7 +33,9 @@ export default function DashboardMobileNav() {
   const pathname = usePathname();
 
   const { access, can } = useMyAccess();
-  const items = navItems.filter((item) => !item.needs || !access || can(...item.needs));
+  const { features } = useMyFeatures();
+  const items = navItems.filter((item) => (!item.needs || !access || can(...item.needs))
+    && !(item.href === '/dashboard/bookings' && features.SERVICE_BOOKINGS !== true));
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
@@ -64,7 +69,8 @@ export default function DashboardMobileNav() {
               )}
             >
               <Icon className={cn('h-5 w-5 transition-transform duration-300 ease-(--ease-spring)', active && '-translate-y-0.5 scale-110')} />
-              <span className="max-w-full truncate text-[10px] font-semibold tracking-normal leading-none mt-0.5">
+              {/* Eight tabs (with Bookings) leave about 44px each on a small phone: a touch smaller so labels fit. */}
+              <span className={cn('max-w-full truncate font-semibold leading-none mt-0.5', items.length > 7 ? 'text-[9px] tracking-tight' : 'text-[10px] tracking-normal')}>
                 {label}
               </span>
             </Link>
