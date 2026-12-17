@@ -50,8 +50,35 @@ export interface CheckoutQuote {
   problem: string | null;
 }
 
+/** A service the assistant shows (kept small: the booking page loads the full details). */
+export interface AssistantService {
+  id: number;
+  name: string;
+  group: string | null;
+  image: string | null;
+  kind: 'APPOINTMENT' | 'CLASS';
+  fromPrice: number | null;
+  minDuration: number;
+  maxDuration: number;
+  /** The next open time, ISO, or null when fully booked. */
+  next: string | null;
+}
+
+/** Open times for one service and option (appointments), or class dates with seats left (classes). */
+export interface TimesCardData {
+  type: 'times';
+  serviceId: number;
+  serviceName: string;
+  optionId?: number;
+  optionName?: string | null;
+  days?: { date: string; times: string[] }[];
+  sessions?: { sessionId: number; start: string; seatsLeft: number }[];
+}
+
 export type AssistantCard =
   | { type: 'products'; products: Product[] }
+  | { type: 'services'; services: AssistantService[] }
+  | TimesCardData
   | { type: 'replies'; options: string[] }
   | { type: 'cart'; lines: ProposedLine[]; total: number }
   | CheckoutQuote;

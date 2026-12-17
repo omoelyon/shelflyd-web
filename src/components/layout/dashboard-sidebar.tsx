@@ -16,7 +16,7 @@ import {
   Wallet,
   Paintbrush,
   Boxes,
-  Landmark, Sparkles, ArrowDownToLine, CalendarDays, CalendarCheck } from 'lucide-react';
+  Landmark, Sparkles, ArrowDownToLine, CalendarDays, CalendarCheck, Contact } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { transfersApi } from '@/lib/api/transfers';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exa
   { href: '/dashboard/shop-builder', label: 'Build with AI', icon: Sparkles, ownerOnly: true },
   { href: '/dashboard/orders',    label: 'Orders',    icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
   { href: '/dashboard/bookings',  label: 'Bookings',  icon: CalendarCheck, needs: ['BOOKINGS_MANAGE'] as Permission[] },
+  { href: '/dashboard/clients',   label: 'Clients',   icon: Contact, needs: ['ORDERS_VIEW'] as Permission[] },
   { href: '/dashboard/payments',  label: 'Payments',  icon: CreditCard, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/transfers', label: 'Transfers', icon: ArrowDownToLine, needs: ['FINANCE_VIEW'] as Permission[] },
   { href: '/dashboard/earnings',  label: 'Earnings',  icon: Wallet, needs: ['FINANCE_VIEW'] as Permission[] },

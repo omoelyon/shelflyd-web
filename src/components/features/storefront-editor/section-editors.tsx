@@ -20,6 +20,9 @@ import type {
   SocialsSection,
   StorefrontSection,
   TestimonialsSection,
+  ServicesSection,
+  TeamSection,
+  JoinSection,
 } from '@/lib/storefront/design';
 import { Field, Segmented, ToggleRow } from './controls';
 import ImageField from './image-field';
@@ -499,6 +502,74 @@ function Collections({ section, onChange }: EditorProps<CollectionsSection>) {
   );
 }
 
+function Services({ section, onChange }: EditorProps<ServicesSection>) {
+  const { props } = section;
+  const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
+  return (
+    <div className="space-y-3">
+      <Segmented
+        label="Services style"
+        value={section.variant}
+        onChange={(variant) => onChange({ ...section, variant })}
+        options={[
+          { value: 'list', label: 'List', hint: 'Rows with price and length' },
+          { value: 'tiles', label: 'Photo tiles', hint: 'A photo of your work on each' },
+        ]}
+      />
+      <Field label="Title" counter={count(props.title, LIMITS.sectionTitle)}>
+        {(id) => <Input id={id} value={props.title} maxLength={LIMITS.sectionTitle} onChange={(e) => set({ title: e.target.value })} placeholder="Book an appointment" />}
+      </Field>
+      <Field label="Text (optional)" counter={count(props.text, LIMITS.sectionText)}>
+        {(id) => <Textarea id={id} rows={2} value={props.text} maxLength={LIMITS.sectionText} onChange={(e) => set({ text: e.target.value })} />}
+      </Field>
+      <ToggleRow
+        label="Show the next open time"
+        control={<Switch aria-label="Show the next open time" checked={props.showNext} onCheckedChange={(showNext) => set({ showNext })} />}
+      />
+      <p className="text-xs text-muted-foreground">Your services, prices and photos come from Bookings › Services.</p>
+    </div>
+  );
+}
+
+function Team({ section, onChange }: EditorProps<TeamSection>) {
+  const { props } = section;
+  const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
+  return (
+    <div className="space-y-3">
+      <Field label="Title" counter={count(props.title, LIMITS.sectionTitle)}>
+        {(id) => <Input id={id} value={props.title} maxLength={LIMITS.sectionTitle} onChange={(e) => set({ title: e.target.value })} placeholder="Meet the team" />}
+      </Field>
+      <Field label="Text (optional)" counter={count(props.text, LIMITS.sectionText)}>
+        {(id) => <Textarea id={id} rows={2} value={props.text} maxLength={LIMITS.sectionText} onChange={(e) => set({ text: e.target.value })} />}
+      </Field>
+      <p className="text-xs text-muted-foreground">Names, photos and roles come from Bookings › Team. It stays hidden until you add someone.</p>
+    </div>
+  );
+}
+
+function Join({ section, onChange }: EditorProps<JoinSection>) {
+  const { props } = section;
+  const set = (patch: Partial<typeof props>) => onChange({ ...section, props: { ...props, ...patch } });
+  return (
+    <div className="space-y-3">
+      <Field label="Heading" counter={count(props.heading, LIMITS.joinHeading)}>
+        {(id) => <Input id={id} value={props.heading} maxLength={LIMITS.joinHeading} onChange={(e) => set({ heading: e.target.value })} placeholder="Join the list" />}
+      </Field>
+      <Field label="Text" counter={count(props.text, LIMITS.sectionText)}>
+        {(id) => <Textarea id={id} rows={2} value={props.text} maxLength={LIMITS.sectionText} onChange={(e) => set({ text: e.target.value })} />}
+      </Field>
+      <Field label="Button label" counter={count(props.buttonLabel, LIMITS.buttonLabel)}>
+        {(id) => <Input id={id} value={props.buttonLabel} maxLength={LIMITS.buttonLabel} onChange={(e) => set({ buttonLabel: e.target.value })} placeholder="Join" />}
+      </Field>
+      <ToggleRow
+        label="Also ask for a phone number"
+        control={<Switch aria-label="Also ask for a phone number" checked={props.askPhone} onCheckedChange={(askPhone) => set({ askPhone })} />}
+      />
+      <p className="text-xs text-muted-foreground">People who join show under Clients in your dashboard, where you can download the list.</p>
+    </div>
+  );
+}
+
 /** The fields for one section, chosen by its type. `pageHasProducts` tells the chips editor whether it has something to filter. */
 export default function SectionEditor({ section, onChange, pageHasProducts = true }: EditorProps<StorefrontSection> & { pageHasProducts?: boolean }) {
   switch (section.type) {
@@ -530,5 +601,11 @@ export default function SectionEditor({ section, onChange, pageHasProducts = tru
       return <Socials section={section} onChange={onChange} />;
     case 'collections':
       return <Collections section={section} onChange={onChange} />;
+    case 'services':
+      return <Services section={section} onChange={onChange} />;
+    case 'team':
+      return <Team section={section} onChange={onChange} />;
+    case 'join':
+      return <Join section={section} onChange={onChange} />;
   }
 }

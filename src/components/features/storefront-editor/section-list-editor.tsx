@@ -21,7 +21,8 @@ import {
   Share2,
   Star,
   Tags,
-  Trash2, LayoutPanelTop } from 'lucide-react';
+  Trash2, LayoutPanelTop, CalendarCheck, Users, MailPlus } from 'lucide-react';
+import { useMyFeatures } from '@/lib/features';
 import { Button } from '@/components/ui/button';
 import {
   SECTION_BLURB,
@@ -58,6 +59,9 @@ const ICONS: Record<SectionType, ComponentType<{ className?: string }>> = {
   cta: MousePointerClick,
   socials: Share2,
   collections: LayoutPanelTop,
+  services: CalendarCheck,
+  team: Users,
+  join: MailPlus,
 };
 
 interface Props {
@@ -74,7 +78,9 @@ export default function SectionListEditor({ design, onChange, page = 'home' }: P
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [addedId, setAddedId] = useState<string | null>(null);
-  const addable = addableTypes(design, page);
+  const { features } = useMyFeatures();
+  // Services and Team only make sense for stores that take bookings.
+  const addable = addableTypes(design, page, features.SERVICE_BOOKINGS === true);
   const { leaving, leave } = useLeaving<string>();
 
   // Reordering: rows glide to their new place (FLIP) and the moved row flashes, instead of swapping instantly.

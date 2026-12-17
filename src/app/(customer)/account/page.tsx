@@ -12,6 +12,7 @@ import { useMyBusiness } from '@/hooks/use-my-business';
 import { useReorder } from '@/hooks/use-reorder';
 import { User, ShoppingBag, ChevronRight, Store, RotateCcw, Sparkles, LayoutDashboard } from 'lucide-react';
 import Link from 'next/link';
+import MyBookings from '@/components/features/bookings/my-bookings';
 import { displayOrderStatus } from '@/lib/order-status';
 import { orderStatusColors } from '@/lib/constants/status-colors';
 import type { Business } from '@/types';
@@ -156,6 +157,8 @@ export default function AccountPage() {
           )}
         </CardContent>
       </Card>
+
+      <MyBookings />
 
       {/* Recent Orders */}
       <Card>

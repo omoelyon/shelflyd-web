@@ -19,6 +19,9 @@ import Info from './sections/info';
 import Products from './sections/products';
 import Socials from './sections/socials';
 import Testimonials from './sections/testimonials';
+import Services from './sections/services';
+import Team from './sections/team';
+import Join from './sections/join';
 
 type Registry = { [K in SectionType]: ComponentType<{ section: Extract<StorefrontSection, { type: K }> }> };
 
@@ -38,6 +41,9 @@ const REGISTRY: Registry = {
   cta: Cta,
   socials: Socials,
   collections: Collections,
+  services: Services,
+  team: Team,
+  join: Join,
 };
 
 /** Sections that sit at the very top of a page: they are on screen at once, so they are never scroll-revealed. */

@@ -8,7 +8,8 @@ import { storefrontApi } from '@/lib/api/storefront';
 
 /**
  * The storefront home page is whatever sections the business's design lists (Classic: a hero and the products).
- * A store that takes bookings also shows its services first (see ServicesBlock), only when it lists some.
+ * A store that takes bookings also shows its services first (see ServicesBlock), only when it lists some, unless the
+ * owner placed a Services section themselves.
  */
 export default function StorefrontHomePage() {
   const { slug, design } = useStorefront();
@@ -23,10 +24,12 @@ export default function StorefrontHomePage() {
   const hasProducts = productSection && (firstPage?.content?.length ?? 0) > 0;
   // Services go under the store's hero (its welcome), above everything else.
   const heroFirst = sections[0]?.type === 'hero' && !sections[0].hidden;
+  // Once the owner adds a Services section in the editor, it goes where they put it (or stays hidden if they hid it).
+  const placed = sections.some((s) => s.type === 'services');
   return (
     <div className="pb-10">
       {heroFirst && <SectionList sections={sections.slice(0, 1)} />}
-      <ServicesBlock hasProducts={hasProducts} />
+      {!placed && <ServicesBlock hasProducts={hasProducts} />}
       <div id="shop">
         <SectionList sections={heroFirst ? sections.slice(1) : sections} />
       </div>

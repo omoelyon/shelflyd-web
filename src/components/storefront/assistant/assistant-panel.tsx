@@ -6,14 +6,17 @@ import { Sparkles, SquarePen, X } from 'lucide-react';
 import { assistantApi, streamChat } from '@/lib/api/assistant';
 import { useAuthStore } from '@/stores/auth.store';
 import { useGuestCartStore } from '@/stores/guest-cart.store';
-import type { AssistantCartLine, ChatRequestBody, CheckoutQuote, ProposedLine } from '@/types/assistant';
+import type { AssistantCartLine, AssistantService, ChatRequestBody, CheckoutQuote, ProposedLine, TimesCardData } from '@/types/assistant';
 import type { Product } from '@/types';
 import { useAiChat, type AnyCard, type ChatTransport } from '@/components/features/ai-chat/use-ai-chat';
 import { ChatView, QuickReplies } from '@/components/features/ai-chat/chat-view';
 import { useStorefront } from '../storefront-context';
 import { CartCard, CheckoutCard, ProductsCard } from './assistant-cards';
+import { ServicesCard, TimesCard } from './booking-cards';
 
 const STARTERS = ['What’s popular?', 'What can I get for ₦5,000?', 'Do you deliver?', 'Show me everything'];
+/** For stores that take bookings: booking questions first. */
+const BOOKING_STARTERS = ['When can I book?', 'What services do you offer?', 'What’s popular?', 'Do you deliver?'];
 
 /** The chat itself, loaded only when a shopper opens the assistant (see store-assistant.tsx). */
 export default function AssistantPanel({ slug, businessId, onClose }: { slug: string; businessId: number; onClose: () => void }) {
@@ -96,6 +99,10 @@ export default function AssistantPanel({ slug, businessId, onClose }: { slug: st
               return <CartCard lines={card.lines as ProposedLine[]} total={card.total as number} onCheckout={openCheckout} />;
             case 'checkout':
               return <CheckoutCard initial={card as unknown as CheckoutQuote} cart={cartLines} />;
+            case 'services':
+              return <ServicesCard services={card.services as AssistantService[]} onNavigate={closeOnPhone} />;
+            case 'times':
+              return <TimesCard card={card as unknown as TimesCardData} onNavigate={closeOnPhone} />;
             default:
               return null;
           }
@@ -128,7 +135,7 @@ function Welcome({ onPick }: { onPick: (text: string) => void }) {
           Tell me what you need, your budget, or how many people you’re buying for. I’ll find it in {info?.name ?? 'the store'}, put your order together and get you to checkout.
         </p>
       </div>
-      <QuickReplies options={STARTERS} onPick={onPick} />
+      <QuickReplies options={info?.features?.SERVICE_BOOKINGS === true ? BOOKING_STARTERS : STARTERS} onPick={onPick} />
     </div>
   );
 }

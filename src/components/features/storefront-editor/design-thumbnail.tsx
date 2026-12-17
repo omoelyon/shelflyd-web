@@ -215,6 +215,38 @@ function Block({ section, design }: { section: StorefrontSection; design: Storef
         </div>
       );
     }
+    case 'services':
+      return (
+        <div style={{ margin: '8px 6px 0', ...card, padding: 0, overflow: 'hidden' }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 5px', borderTop: i ? `1px solid ${tone.line}` : undefined }}>
+              <div style={{ flex: 1 }}><Lines color={ink} widths={[70, 40]} /></div>
+              <div style={{ width: 12, height: 5, borderRadius: r, background: primary }} />
+            </div>
+          ))}
+        </div>
+      );
+    case 'team':
+      return (
+        <div style={{ padding: '8px 6px 0', display: 'flex', justifyContent: 'center', gap: 6 }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <div style={{ width: 14, height: 14, borderRadius: 14, background: tone.surface, border: `1px solid ${tone.line}` }} />
+              <div style={{ width: 12, height: 2, background: tone.ink, borderRadius: 1, opacity: 0.7 }} />
+            </div>
+          ))}
+        </div>
+      );
+    case 'join':
+      return (
+        <div style={{ margin: '8px 6px 0', background: primary, borderRadius: r + 2, padding: '7px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+          <div style={{ width: '40%', height: 4, background: readableTextOn(primary), borderRadius: 2 }} />
+          <div style={{ display: 'flex', gap: 2, width: '70%' }}>
+            <div style={{ flex: 1, height: 6, background: '#fff', borderRadius: r }} />
+            <div style={{ width: 14, height: 6, background: readableTextOn(primary), borderRadius: r, opacity: 0.9 }} />
+          </div>
+        </div>
+      );
     case 'info':
       return (
         <div style={{ margin: '6px 6px 0', ...card, padding: 5, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>

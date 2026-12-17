@@ -48,6 +48,20 @@ interface Draft {
 
 const draftKey = (slug: string, id: number) => `sf-booking:${slug}:${id}`;
 
+/** A time chosen before arriving (the assistant's time chips), checked against the service; {} when there's none. */
+function pickedInLink(service: BookableService): Draft {
+  if (typeof window === 'undefined') return {};
+  const params = new URLSearchParams(window.location.search);
+  const session = Number(params.get('session'));
+  if (service.kind === 'CLASS' && Number.isInteger(session) && session > 0) return { sessionId: session, time: undefined };
+  const at = params.get('at');
+  const option = Number(params.get('option'));
+  if (service.kind !== 'CLASS' && at && !Number.isNaN(Date.parse(at)) && service.options.some((o) => o.id === option)) {
+    return { optionId: option, addonIds: [], time: at }; // kept exactly as the slots API wrote it, so it matches the time list
+  }
+  return {};
+}
+
 /**
  * Booking a service, in three steps on one page so nothing chosen is lost going back: who and what (artist or
  * option, extras), when (open times, or a class date), then details and paying. The running price and length stay
@@ -88,15 +102,26 @@ function Flow({ service, preview }: { service: BookableService; preview: boolean
   const isClass = service.kind === 'CLASS';
   const needsChoice = !isClass && (service.options.length > 1 || service.addons.length > 0);
 
-  // Restore what the customer had filled in before signing in (kept for this tab only).
+  // Restore what the customer had filled in before signing in (kept for this tab only), and take a time picked in
+  // the store's assistant (?option=…&at=… or ?session=…) as already chosen.
   const [draft, setDraft] = useState<Draft>(() => {
+    let saved: Draft = {};
     try {
-      const saved = typeof window === 'undefined' ? null : sessionStorage.getItem(draftKey(slug, service.id));
-      return saved ? (JSON.parse(saved) as Draft) : {};
+      const raw = typeof window === 'undefined' ? null : sessionStorage.getItem(draftKey(slug, service.id));
+      saved = raw ? (JSON.parse(raw) as Draft) : {};
     } catch {
-      return {};
+      saved = {};
     }
+    return { ...saved, ...pickedInLink(service) };
   });
+  useEffect(() => {
+    // The picked time now lives in the draft: drop it from the address so going back or reloading doesn't re-apply it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('at') || url.searchParams.has('session') || url.searchParams.has('option')) {
+      ['at', 'session', 'option'].forEach((k) => url.searchParams.delete(k));
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
   const update = (patch: Draft) => setDraft((d) => ({ ...d, ...patch }));
   useEffect(() => {
     try {

@@ -24,7 +24,7 @@ import {
   type StorefrontDesign,
   type StorefrontSection,
   type StorefrontSeo,
-  type TestimonialsSection, PROMO_LIMITS, type StorefrontPromo } from './design';
+  type TestimonialsSection, type ServicesSection, type TeamSection, type JoinSection, PROMO_LIMITS, type StorefrontPromo } from './design';
 
 /**
  * Pure editing logic for the storefront editor: building sections and pages, changing their order, checking a
@@ -51,7 +51,13 @@ export const MAX_PER_TYPE: Record<SectionType, number> = {
   cta: 3,
   socials: 1,
   collections: 2,
+  services: 1,
+  team: 1,
+  join: 1,
 };
+
+/** Sections that show the store's bookings; offered only to stores that take bookings. */
+export const BOOKING_SECTIONS: readonly SectionType[] = ['services', 'team'];
 
 export const SECTION_LABEL: Record<SectionType, string> = {
   announcement: 'Announcement bar',
@@ -68,6 +74,9 @@ export const SECTION_LABEL: Record<SectionType, string> = {
   cta: 'Call to action',
   socials: 'Social links',
   collections: 'Collections',
+  services: 'Services',
+  team: 'Team',
+  join: 'Join the list',
 };
 
 export const SECTION_BLURB: Record<SectionType, string> = {
@@ -85,6 +94,9 @@ export const SECTION_BLURB: Record<SectionType, string> = {
   cta: 'A coloured band with a message and a button.',
   socials: 'Links to your Instagram, Facebook, TikTok, X or YouTube.',
   collections: 'Up to 4 big tiles (New in, Best sellers…), each with a photo and a button.',
+  services: 'What customers can book, with prices, lengths and the next open time.',
+  team: 'The people customers can book, with their photos.',
+  join: 'Visitors leave their email to hear about offers and new dates. See them under Clients.',
 };
 
 /** Text limits (characters / counts), identical to the server's. */
@@ -122,6 +134,8 @@ export const LIMITS = {
   testimonialName: 60,
   ctaHeading: 80,
   ctaText: 200,
+  sectionText: 200,
+  joinHeading: 80,
   socialUrl: 200,
   pageTitle: 40,
   cartMessage: 160,
@@ -206,6 +220,23 @@ export function newSection(type: SectionType): StorefrontSection {
       const s: CollectionsSection = { id, type, variant: 'tiles', props: { title: '', items: [tile('New in'), tile('Best sellers'), tile('Gift ideas')] } };
       return s;
     }
+    case 'services': {
+      const s: ServicesSection = { id, type, variant: 'list', props: { title: 'Book an appointment', text: '', showNext: true } };
+      return s;
+    }
+    case 'team': {
+      const s: TeamSection = { id, type, variant: 'row', props: { title: 'Meet the team', text: '' } };
+      return s;
+    }
+    case 'join': {
+      const s: JoinSection = {
+        id,
+        type,
+        variant: 'band',
+        props: { heading: 'Join the list', text: 'Be first to hear about offers and new dates.', buttonLabel: 'Join', askPhone: false },
+      };
+      return s;
+    }
   }
 }
 
@@ -224,9 +255,11 @@ export function countOfType(d: StorefrontDesign, type: SectionType, page: PageKe
 }
 
 /** Section types that can still be added to a page (under their per-type limit and the page limit). */
-export function addableTypes(d: StorefrontDesign, page: PageKey = 'home'): SectionType[] {
+export function addableTypes(d: StorefrontDesign, page: PageKey = 'home', bookings = false): SectionType[] {
   if (sectionsOf(d, page).length >= MAX_SECTIONS) return [];
-  return (Object.keys(MAX_PER_TYPE) as SectionType[]).filter((t) => countOfType(d, t, page) < MAX_PER_TYPE[t]);
+  return (Object.keys(MAX_PER_TYPE) as SectionType[])
+    .filter((t) => bookings || !BOOKING_SECTIONS.includes(t))
+    .filter((t) => countOfType(d, t, page) < MAX_PER_TYPE[t]);
 }
 
 /**
@@ -308,6 +341,12 @@ export function sectionSummary(s: StorefrontSection): string {
     }
     case 'collections':
       return `${{ tiles: 'Photo tiles', panels: 'Panels', circles: 'Circles' }[s.variant]} · ${count(s.props.items.length, 'collection')}`;
+    case 'services':
+      return `${s.variant === 'tiles' ? 'Photo tiles' : 'List'}${s.props.showNext ? ' · next open times' : ''}`;
+    case 'team':
+      return s.props.title.trim() || 'Meet the team';
+    case 'join':
+      return `${s.props.heading.trim() || 'Join the list'}${s.props.askPhone ? ' · email and phone' : ' · email'}`;
   }
 }
 
@@ -476,6 +515,15 @@ function sectionProblem(s: StorefrontSection, where: string): string | null {
       }
       return t(s.props.title, LIMITS.sectionTitle, 'the title');
     }
+    case 'services':
+    case 'team':
+      return t(s.props.title, LIMITS.sectionTitle, 'the title') ?? t(s.props.text, LIMITS.sectionText, 'the text');
+    case 'join':
+      return (
+        t(s.props.heading, LIMITS.joinHeading, 'the heading') ??
+        t(s.props.text, LIMITS.sectionText, 'the text') ??
+        t(s.props.buttonLabel, LIMITS.buttonLabel, 'the button label')
+      );
   }
 }
 

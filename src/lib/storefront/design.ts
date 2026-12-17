@@ -199,6 +199,30 @@ export interface SocialsSection extends SectionBase {
   props: { title: string; instagram: string; facebook: string; tiktok: string; x: string; youtube: string };
 }
 
+/**
+ * The store's bookable services (stores that take bookings). list: grouped rows with price and length. tiles: photo
+ * cards. showNext adds each service's next open time.
+ */
+export interface ServicesSection extends SectionBase {
+  type: 'services';
+  variant: 'list' | 'tiles';
+  props: { title: string; text: string; showNext: boolean };
+}
+
+/** The people customers can book, from the store's Team in Bookings. */
+export interface TeamSection extends SectionBase {
+  type: 'team';
+  variant: 'row';
+  props: { title: string; text: string };
+}
+
+/** "Join the list": visitors leave their email (and phone, if asked) to hear about offers and new dates. */
+export interface JoinSection extends SectionBase {
+  type: 'join';
+  variant: 'band';
+  props: { heading: string; text: string; buttonLabel: string; askPhone: boolean };
+}
+
 export type StorefrontSection =
   | AnnouncementSection
   | HeroSection
@@ -213,7 +237,10 @@ export type StorefrontSection =
   | TestimonialsSection
   | CtaSection
   | SocialsSection
-  | CollectionsSection;
+  | CollectionsSection
+  | ServicesSection
+  | TeamSection
+  | JoinSection;
 export type SectionType = StorefrontSection['type'];
 
 export interface StorefrontDesign {
@@ -555,6 +582,29 @@ function normalizeSection(raw: unknown, index: number): StorefrontSection | null
                 .filter((i) => i.title || i.image)
                 .slice(0, 4)
             : [],
+        },
+      };
+    case 'services':
+      return {
+        id,
+        hidden,
+        type: 'services',
+        variant: oneOf(s.variant, ['list', 'tiles'] as const, 'list'),
+        props: { title: str(props.title, 'Book an appointment'), text: str(props.text), showNext: bool(props.showNext, true) },
+      };
+    case 'team':
+      return { id, hidden, type: 'team', variant: 'row', props: { title: str(props.title, 'Meet the team'), text: str(props.text) } };
+    case 'join':
+      return {
+        id,
+        hidden,
+        type: 'join',
+        variant: 'band',
+        props: {
+          heading: str(props.heading, 'Join the list'),
+          text: str(props.text),
+          buttonLabel: str(props.buttonLabel, 'Join'),
+          askPhone: bool(props.askPhone, false),
         },
       };
     default:
