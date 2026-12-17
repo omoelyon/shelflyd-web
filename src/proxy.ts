@@ -112,8 +112,9 @@ async function resolveCustomDomain(host: string): Promise<ResolvedDomain | null>
 function storefrontResponse(request: NextRequest, slug: string): NextResponse | null {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/auth') || pathname.startsWith('/api') || pathname.startsWith('/account')) return null;
-  // The app's own files (icons, manifest, share images) are the same everywhere: serve them as they are rather than
-  // looking for them inside the store, where they don't exist (that was a 404 on every store's first load).
+  // The app's own files (icons, manifest, share images, the offline service worker and its offline page) are the same
+  // everywhere: serve them as they are rather than looking for them inside the store, where they don't exist (that
+  // was a 404 on every store's first load, and the service worker couldn't install on store addresses).
   if (APP_FILE.test(pathname)) return NextResponse.next();
   const url = request.nextUrl.clone();
   // Storefront pages link to each other as /storefront/<slug>/... . On the storefront's own domain that prefix is
@@ -127,7 +128,7 @@ function storefrontResponse(request: NextRequest, slug: string): NextResponse | 
   return NextResponse.rewrite(url);
 }
 
-const APP_FILE = /^\/(manifest\.json|icons\/[\w.-]+|og\/[\w.-]+)$/;
+const APP_FILE = /^\/(manifest\.json|sw\.js|offline|icons\/[\w.-]+|og\/[\w.-]+)$/;
 
 /** On a seller's own domain: sign-in and account pages move to shelflyd.com (the hand-back page stays). */
 function customDomainSignIn(request: NextRequest, host: string): NextResponse | null {
