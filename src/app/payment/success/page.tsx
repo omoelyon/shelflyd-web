@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle, Clock, XCircle } from 'lucide-react';
@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { paymentsApi } from '@/lib/api/payments';
 import { businessesApi } from '@/lib/api/businesses';
+import { bookingsApi } from '@/lib/api/bookings';
+import { storefrontUrl } from '@/lib/storefront/url';
 
 function SuccessContent() {
   const params = useSearchParams();
@@ -175,7 +177,68 @@ function SuccessContent() {
 export default function PaymentSuccessPage() {
   return (
     <Suspense>
-      <SuccessContent />
+      <Router />
     </Suspense>
+  );
+}
+
+/** Booking payments ("BK…") go to the booking's own page on the store; everything else is an order. */
+function Router() {
+  const params = useSearchParams();
+  const ref = params.get('reference') ?? params.get('ref') ?? '';
+  return ref.startsWith('BK') ? <BookingReturn reference={ref} /> : <SuccessContent />;
+}
+
+/**
+ * Back from paying for a booking: confirm the payment with the gateway, then open the booking on the store's own
+ * page ("You're booked"). If the customer isn't signed in on this address, the email we sent has the same link.
+ */
+function BookingReturn({ reference }: { reference: string }) {
+  const { data, isError, refetch, isFetching } = useQuery({
+    queryKey: ['booking-return', reference],
+    queryFn: async () => {
+      await paymentsApi.resync(reference).catch(() => {});
+      return bookingsApi.byPayment(reference);
+    },
+    retry: 1,
+  });
+  useEffect(() => {
+    if (data?.booking.status === 'CONFIRMED') {
+      window.location.replace(storefrontUrl(data.storeSlug, `/booking/${data.manageToken}?new=1`));
+    }
+  }, [data]);
+
+  const confirmed = data?.booking.status === 'CONFIRMED';
+  const cancelled = data?.booking.status === 'CANCELLED';
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
+      <Card className="max-w-md w-full text-center">
+        <CardContent className="pt-10 pb-8 space-y-4">
+          {cancelled ? (
+            <>
+              <h1 className="text-2xl font-bold">That time was taken</h1>
+              <p className="text-muted-foreground">Someone booked it while your payment was going through, so we&apos;ve refunded you in full. Please pick another time.</p>
+              <a href={storefrontUrl(data!.storeSlug)} className={cn(buttonVariants(), 'w-full')}>Back to {data!.storeName}</a>
+            </>
+          ) : isError ? (
+            <>
+              <h1 className="text-2xl font-bold">Payment received</h1>
+              <p className="text-muted-foreground">We&apos;re confirming your booking. Check your email for the details and a link to manage it.</p>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-center"><Clock className="h-10 w-10 text-muted-foreground" /></div>
+              <h1 className="text-2xl font-bold">{confirmed ? 'Opening your booking…' : 'Confirming your payment…'}</h1>
+              {!confirmed && (
+                <button type="button" onClick={() => refetch()} disabled={isFetching} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
+                  {isFetching ? 'Checking…' : 'Check again'}
+                </button>
+              )}
+            </>
+          )}
+          <div className="bg-muted rounded-lg px-4 py-3 text-sm text-muted-foreground font-mono">Reference: {reference}</div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

@@ -9,6 +9,7 @@ export type FeatureKey =
   | 'COURIER_DELIVERY'
   | 'BUILD_A_SET'
   | 'PROMO_POPUP'
+  | 'SERVICE_BOOKINGS'
   | 'BANK_TRANSFER'
   | 'ONLINE_PAYMENTS'
   | 'PAYSTACK'
