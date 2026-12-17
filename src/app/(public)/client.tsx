@@ -92,18 +92,21 @@ export default function LandingPage() {
             with secure payments and pickup or delivery built in.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <Link
-              href="/businesses"
-              className="inline-flex items-center justify-center gap-2 h-12 px-8 rounded-lg font-semibold text-base bg-[#0058be] text-white hover:bg-[#0058be]/90 shadow-lg shadow-[#0058be]/30 transition-all"
-            >
-              Browse Businesses <ArrowRight className="h-4 w-4" />
-            </Link>
+          {/* Selling is the main call to action: first, solid and larger. Browsing is the quieter second choice. */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 justify-center pt-2">
             <Link
               href={sellHref}
-              className="inline-flex items-center justify-center h-12 px-8 rounded-lg font-semibold text-base bg-white/10 text-white border border-white/20 hover:bg-white/15 backdrop-blur-sm transition-all"
+              className="group inline-flex w-full sm:w-auto items-center justify-center gap-2.5 h-14 px-10 rounded-xl font-bold text-lg bg-[#3b82f6] text-white hover:bg-[#2f74e6] shadow-xl shadow-[#3b82f6]/35 ring-1 ring-white/20 transition-all hover:-translate-y-0.5"
             >
+              <Store className="h-5 w-5" aria-hidden="true" />
               {sellLabel}
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/businesses"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 h-12 px-6 rounded-lg font-medium text-base text-white/80 hover:text-white hover:bg-white/10 transition-all"
+            >
+              Browse businesses
             </Link>
           </div>
 
