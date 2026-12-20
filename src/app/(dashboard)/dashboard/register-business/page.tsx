@@ -1,11 +1,12 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { CharCount } from '@/components/ui/char-count';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { businessesApi } from '@/lib/api/businesses';
-import { registerBusinessSchema, type RegisterBusinessFormValues } from '@/lib/validations';
+import { registerBusinessSchema, BUSINESS_DESCRIPTION_MAX, type RegisterBusinessFormValues } from '@/lib/validations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,10 +27,12 @@ export default function RegisterBusinessPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<RegisterBusinessFormValues>({
     resolver: zodResolver(registerBusinessSchema),
   });
+  const description = useWatch({ control, name: 'description' });
 
   const { data: platform } = usePlatformFeatures();
   const { mutate, isPending } = useMutation({
@@ -113,8 +116,13 @@ export default function RegisterBusinessPage() {
                 id="description"
                 placeholder="Tell customers what your business is about..."
                 rows={4}
+                aria-invalid={!!errors.description}
                 {...register('description')}
               />
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-xs text-destructive">{errors.description?.message}</p>
+                <CharCount value={description} max={BUSINESS_DESCRIPTION_MAX} className="shrink-0" />
+              </div>
             </div>
 
             <Button

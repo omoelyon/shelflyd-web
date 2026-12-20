@@ -1,10 +1,11 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
+import { CharCount } from '@/components/ui/char-count';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '@/lib/api/settings';
-import { updateSettingsSchema, type UpdateSettingsFormValues } from '@/lib/validations';
+import { updateSettingsSchema, BUSINESS_DESCRIPTION_MAX, type UpdateSettingsFormValues } from '@/lib/validations';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -23,14 +24,16 @@ export default function BrandIdentityForm({ business }: Props) {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isDirty },
   } = useForm<UpdateSettingsFormValues>({
     resolver: zodResolver(updateSettingsSchema),
     defaultValues: {
       name: business.name,
-      description: business.description,
+      description: business.description ?? '',
     },
   });
+  const description = useWatch({ control, name: 'description' });
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: UpdateSettingsFormValues) =>
@@ -58,7 +61,12 @@ export default function BrandIdentityForm({ business }: Props) {
           {...register('description')}
           placeholder="Tell customers about your business..."
           rows={4}
+          aria-invalid={!!errors.description}
         />
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs text-destructive">{errors.description?.message}</p>
+          <CharCount value={description} max={BUSINESS_DESCRIPTION_MAX} className="shrink-0" />
+        </div>
       </div>
 
       <Button

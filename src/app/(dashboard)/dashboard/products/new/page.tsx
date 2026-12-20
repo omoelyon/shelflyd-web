@@ -10,7 +10,8 @@ import { toast } from 'sonner';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, Store } from 'lucide-react';
 import { productsApi } from '@/lib/api/products';
 import { categoriesApi } from '@/lib/api/categories';
-import { quickProductSchema, type QuickProductFormValues } from '@/lib/validations';
+import { quickProductSchema, PRODUCT_DESCRIPTION_MAX, type QuickProductFormValues } from '@/lib/validations';
+import { CharCount } from '@/components/ui/char-count';
 import { getApiError } from '@/lib/utils';
 import { useMyBusiness } from '@/hooks/use-my-business';
 import PageHeader from '@/components/ui/page-header';
@@ -348,7 +349,10 @@ export default function NewProductPage() {
                   aria-invalid={!!errors.description}
                   {...register('description')}
                 />
-                {errors.description && <p className="text-xs text-destructive">{errors.description.message}</p>}
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-xs text-destructive">{errors.description?.message}</p>
+                  <CharCount value={description} max={PRODUCT_DESCRIPTION_MAX} className="shrink-0" />
+                </div>
               </div>
             </section>
 

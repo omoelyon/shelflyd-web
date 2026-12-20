@@ -32,9 +32,15 @@ export const registerSchema = z.object({
   sector: z.string().optional(),
 });
 
+/** Longest descriptions, in characters (the server and database use the same limits). */
+export const PRODUCT_DESCRIPTION_MAX = 1000;
+export const BUSINESS_DESCRIPTION_MAX = 500;
+const productDescription = z.string().max(PRODUCT_DESCRIPTION_MAX, 'Keep the description to 1,000 characters or fewer');
+const businessDescription = z.string().max(BUSINESS_DESCRIPTION_MAX, 'Keep the description to 500 characters or fewer');
+
 export const registerBusinessSchema = z.object({
   name: z.string().min(1, 'Business name is required').max(60, 'Keep the business name to 60 characters or fewer'),
-  description: z.string().optional(),
+  description: businessDescription.optional(),
   slug: z
     .string()
     .min(3, 'Slug must be at least 3 characters')
@@ -47,7 +53,7 @@ export const registerBusinessSchema = z.object({
 
 export const updateSettingsSchema = z.object({
   name: z.string().min(1, 'Name is required').optional(),
-  description: z.string().optional(),
+  description: businessDescription.optional(),
   themeColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'Must be a valid hex color (e.g. #16a34a)')
@@ -63,7 +69,7 @@ export const themeColorSchema = z.object({
 export const createProductSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   type: z.string().optional(),
-  description: z.string().optional(),
+  description: productDescription.optional(),
   category: z.number().optional(),
   /** Photos in order, cover first. The edit form sends them only when the seller changed them. */
   images: z.array(z.string().url('Must be a valid URL')).max(MAX_PRODUCT_IMAGES).optional(),
@@ -72,7 +78,7 @@ export const createProductSchema = z.object({
 
 export const quickProductSchema = z.object({
   name: z.string().trim().min(1, 'Give your product a name'),
-  description: z.string().max(500, 'Keep the description under 500 characters').optional(),
+  description: productDescription.optional(),
   category: z.number().optional(),
   images: z.array(z.string().url('Must be a valid URL')).max(MAX_PRODUCT_IMAGES).optional(),
   unitName: z.string().trim().min(1, 'Say how it is sold, like Bag or Kg'),

@@ -32,7 +32,7 @@ export const COLUMNS: { field: DraftField; title: string; hint: string; required
   { field: 'stock', title: 'In stock', hint: 'How many you have. Blank if you don’t count.', aliases: ['instock', 'stock', 'quantity', 'qty', 'available', 'stockquantity'] },
   { field: 'cost', title: 'Cost price', hint: 'What one costs you. Only you see it.', aliases: ['costprice', 'cost', 'whatitcostsyou', 'buyingprice', 'unitcost'] },
   { field: 'category', title: 'Category', hint: 'E.g. Cakes. New ones are created.', aliases: ['category', 'categories', 'type', 'group'] },
-  { field: 'description', title: 'Description', hint: 'Up to 500 characters.', aliases: ['description', 'details', 'about', 'desc'] },
+  { field: 'description', title: 'Description', hint: 'Up to 1,000 characters.', aliases: ['description', 'details', 'about', 'desc'] },
 ];
 
 /** The optional Photos column: links to photos online, used as they are. */

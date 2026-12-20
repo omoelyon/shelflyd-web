@@ -28,9 +28,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useForm, useWatch, Controller } from 'react-hook-form';
+import { CharCount } from '@/components/ui/char-count';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   createProductSchema,
+  PRODUCT_DESCRIPTION_MAX,
   addPriceSchema,
   type CreateProductFormValues,
   type AddPriceFormValues,
@@ -124,6 +126,7 @@ export default function DashboardProductsPage() {
 
   // The edited product's stock, to warn when the status says "in stock" but nothing is left to sell.
   const editStatus = useWatch({ control: controlEdit, name: 'status' });
+  const editDescription = useWatch({ control: controlEdit, name: 'description' });
   const { data: editInventory } = useQuery({
     queryKey: ['inventory', editProduct?.id],
     queryFn: () => inventoryApi.get(editProduct!.id),
@@ -370,7 +373,11 @@ export default function DashboardProductsPage() {
 
       <div className="space-y-1.5">
         <Label className="text-sm font-medium text-(--d-ink)">Description</Label>
-        <Textarea placeholder="Describe the product…" {...reg('description')} rows={2} />
+        <Textarea placeholder="Describe the product…" {...reg('description')} rows={3} aria-invalid={!!errs.description} />
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs text-destructive">{errs.description?.message}</p>
+          <CharCount value={editDescription} max={PRODUCT_DESCRIPTION_MAX} className="shrink-0" />
+        </div>
       </div>
 
       {/* Photos */}

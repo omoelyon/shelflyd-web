@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { CharCount } from '@/components/ui/char-count';
+import { PRODUCT_DESCRIPTION_MAX } from '@/lib/validations';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -59,7 +61,7 @@ export default function AdminProductForm({ businessId, storeName }: { businessId
     if (!form.unit.trim()) next.unit = 'Say how it’s sold, like Piece or Kg';
     if (stock !== null && (Number.isNaN(stock) || stock < 0)) next.stock = 'Enter 0 or more, or leave blank';
     if (cost !== null && (Number.isNaN(cost) || cost < 0)) next.cost = 'Enter 0 or more, or leave blank';
-    if (form.description.length > 500) next.description = 'Keep it under 500 characters';
+    if (form.description.length > PRODUCT_DESCRIPTION_MAX) next.description = 'Keep it to 1,000 characters or fewer';
     setErrors(next);
     if (Object.keys(next).length) return;
     save.mutate({
@@ -118,7 +120,8 @@ export default function AdminProductForm({ businessId, storeName }: { businessId
         </div>
         <div>
           <Label htmlFor="ap-description">Description (optional)</Label>
-          <Textarea id="ap-description" className={field} rows={3} value={form.description} onChange={set('description')} maxLength={500} />
+          <Textarea id="ap-description" className={field} rows={3} value={form.description} onChange={set('description')} maxLength={PRODUCT_DESCRIPTION_MAX} />
+          <CharCount value={form.description} max={PRODUCT_DESCRIPTION_MAX} />
           {error('description')}
         </div>
       </div>
