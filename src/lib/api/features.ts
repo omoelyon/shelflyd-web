@@ -10,6 +10,7 @@ export type FeatureKey =
   | 'BUILD_A_SET'
   | 'PROMO_POPUP'
   | 'SERVICE_BOOKINGS'
+  | 'CUSTOM_ORDERS'
   | 'BANK_TRANSFER'
   | 'ONLINE_PAYMENTS'
   | 'PAYSTACK'

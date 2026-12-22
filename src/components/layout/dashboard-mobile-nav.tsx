@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import {
   CalendarCheck,
   LayoutDashboard,
+  Scissors,
   Package,
   Boxes,
   ShoppingBag,
@@ -23,6 +24,7 @@ const navItems: { href: string; label: string; icon: typeof LayoutDashboard; exa
   { href: '/dashboard/inventory', label: 'Stock',    icon: Boxes },
   { href: '/dashboard/orders',    label: 'Orders',   icon: ShoppingBag, needs: ['ORDERS_VIEW'] as Permission[] },
   { href: '/dashboard/bookings',  label: 'Bookings', icon: CalendarCheck, needs: ['BOOKINGS_MANAGE'] as Permission[] },
+  { href: '/dashboard/custom-orders', label: 'Jobs', icon: Scissors, needs: ['CUSTOM_ORDERS_MANAGE'] as Permission[] },
   { href: '/dashboard/analytics', label: 'Insights', icon: BarChart3, needs: ['FINANCE_VIEW'] as Permission[] },
   // Finance has no tab here (it is linked from Insights); short labels so seven items still fit on a 360px screen; the page itself is titled "Storefront".
   { href: '/dashboard/storefront', label: 'Store',    icon: Paintbrush, needs: ['STOREFRONT_MANAGE'] as Permission[] },
@@ -34,8 +36,11 @@ export default function DashboardMobileNav() {
 
   const { access, can } = useMyAccess();
   const { features } = useMyFeatures();
-  const items = navItems.filter((item) => (!item.needs || !access || can(...item.needs))
-    && !(item.href === '/dashboard/bookings' && features.SERVICE_BOOKINGS !== true));
+  const allowed = navItems.filter((item) => (!item.needs || !access || can(...item.needs))
+    && !(item.href === '/dashboard/bookings' && features.SERVICE_BOOKINGS !== true)
+    && !(item.href === '/dashboard/custom-orders' && features.CUSTOM_ORDERS !== true));
+  // Nine tabs don't fit a small phone: with both bookings and custom orders on, Stock gives way (it stays in the menu).
+  const items = allowed.length > 8 ? allowed.filter((i) => i.href !== '/dashboard/inventory') : allowed;
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
