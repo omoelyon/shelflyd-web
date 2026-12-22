@@ -49,6 +49,9 @@ export default function TrackOrder({ token }: { token: string }) {
 
   const current = o.stages.find((s) => s.current);
   const depositDue = !o.depositPaidAt && Number(o.deposit) > 0;
+  // Aso-ebi outfits are often paid in full to join: then it's "the payment", not a deposit.
+  const upfrontInFull = Number(o.deposit) > 0 && Number(o.deposit) >= Number(o.total);
+  const dueWord = upfrontInFull ? 'payment' : depositDue ? 'deposit' : 'balance';
   const payingWhat: 'DEPOSIT' | 'BALANCE' = depositDue ? 'DEPOSIT' : 'BALANCE';
   const amountDue = depositDue ? Number(o.deposit) : Number(o.balance);
   const heading = o.status === 'CANCELLED' ? 'This order was cancelled'
@@ -59,6 +62,7 @@ export default function TrackOrder({ token }: { token: string }) {
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 pb-16 pt-6 sm:pt-10">
       <div>
+        {o.group && <p className="mb-1 inline-flex rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs font-semibold text-violet-800 dark:text-violet-300">Aso-ebi{o.packageName ? ` · ${o.packageName}` : ''}</p>}
         <p className="text-sm text-muted-foreground">Order {o.code} · {o.title}</p>
         <h1 className="mt-1 text-balance text-2xl font-bold sm:text-3xl">{heading}</h1>
         {(o.readyBy || o.neededBy) && o.status !== 'CANCELLED' && (
@@ -70,6 +74,13 @@ export default function TrackOrder({ token }: { token: string }) {
         )}
         {o.cancelReason && <p className="mt-2 text-sm text-muted-foreground">{o.cancelReason}</p>}
       </div>
+
+      {o.measureHow === 'VISIT' && o.measurements.length === 0 && o.status === 'ACTIVE' && (
+        <p className="flex items-start gap-2.5 rounded-2xl bg-sky-500/10 p-4 text-sm text-sky-900 dark:text-sky-200">
+          <Ruler className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          You chose to be measured in person. Contact {o.storeName} to agree a time.
+        </p>
+      )}
 
       {!o.accepted && o.status === 'SENT' && (
         <section className="space-y-3 rounded-3xl border border-border p-5">
@@ -133,21 +144,21 @@ export default function TrackOrder({ token }: { token: string }) {
           <h2 className="font-bold">Payment</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">Total</dt><dd className="tabular-nums">{formatMoney(o.total)}</dd></div>
-            {Number(o.deposit) > 0 && (
+            {Number(o.deposit) > 0 && !upfrontInFull && (
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Deposit{o.depositPaidAt ? ` · received ${dayOf(o.depositPaidAt)}` : ''}</dt>
                 <dd className={cn('tabular-nums', o.depositPaidAt && 'font-semibold text-emerald-700 dark:text-emerald-400')}>{formatMoney(o.deposit)}{o.depositPaidAt ? ' ✓' : ''}</dd>
               </div>
             )}
             <div className="flex justify-between border-t border-dashed border-border pt-2 text-[15px] font-bold">
-              <dt>{o.balancePaidAt ? 'Paid in full' : o.depositPaidAt || Number(o.deposit) === 0 ? 'Balance before collection' : 'Still to pay'}</dt><dd className="tabular-nums">{formatMoney(o.balance)}</dd>
+              <dt>{o.balancePaidAt || (upfrontInFull && o.depositPaidAt) ? 'Paid in full' : o.depositPaidAt || Number(o.deposit) === 0 ? 'Balance before collection' : 'Still to pay'}</dt><dd className="tabular-nums">{formatMoney(o.balance)}</dd>
             </div>
           </dl>
           {!o.balancePaidAt && amountDue > 0 && (
             o.bank ? (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-muted/60 p-4 text-sm leading-relaxed">
-                  <p>Transfer <strong>{formatMoney(amountDue)}</strong>{depositDue ? ' (deposit)' : ''} to:</p>
+                  <p>Transfer <strong>{formatMoney(amountDue)}</strong>{depositDue && !upfrontInFull ? ' (deposit)' : ''} to:</p>
                   <p className="mt-1 flex flex-wrap items-center gap-2"><strong>{o.bank.bankName}</strong> · <span className="tabular-nums">{o.bank.accountNumber}</span><CopyNumber value={o.bank.accountNumber} /></p>
                   {o.bank.accountName && <p>Account name: {o.bank.accountName}</p>}
                   <p>Reference: <strong>{o.code}</strong></p>
@@ -158,7 +169,7 @@ export default function TrackOrder({ token }: { token: string }) {
                 ) : (
                   <button type="button" disabled={paid.isPending} onClick={() => paid.mutate(payingWhat)}
                     className="h-12 w-full rounded-xl bg-foreground font-semibold text-background disabled:opacity-60">
-                    {paid.isPending ? 'Sending…' : `I've sent the ${depositDue ? 'deposit' : 'balance'}`}
+                    {paid.isPending ? 'Sending…' : `I've sent the ${dueWord}`}
                   </button>
                 )}
               </div>
@@ -212,14 +223,14 @@ function Details({ o }: { o: TrackedOrder }) {
         <div><dt className="text-xs text-muted-foreground">Fabric</dt><dd>{o.fabricBy === 'CUSTOMER' ? 'You bring the fabric' : `${o.storeName} supplies the fabric`}{o.fabricNote ? ` · ${o.fabricNote}` : ''}</dd></div>
         <div className="flex gap-6">
           <div><dt className="text-xs text-muted-foreground">Total</dt><dd className="font-semibold tabular-nums">{formatMoney(o.total)}</dd></div>
-          {Number(o.deposit) > 0 && <div><dt className="text-xs text-muted-foreground">Deposit to start</dt><dd className="font-semibold tabular-nums">{formatMoney(o.deposit)}</dd></div>}
+          {Number(o.deposit) > 0 && Number(o.deposit) < Number(o.total) && <div><dt className="text-xs text-muted-foreground">Deposit to start</dt><dd className="font-semibold tabular-nums">{formatMoney(o.deposit)}</dd></div>}
         </div>
       </dl>
     </div>
   );
 }
 
-function CopyNumber({ value }: { value: string }) {
+export function CopyNumber({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button type="button" aria-label="Copy account number" onClick={async () => {

@@ -1,6 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { CustomOrder } from '@/lib/api/custom-orders';
 
@@ -70,5 +72,16 @@ export function Avatar({ name }: { name: string }) {
     <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-(--d-accent-soft) font-semibold text-(--d-accent)">
       {name.split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase()}
     </span>
+  );
+}
+
+export function CopyButton({ text, label = 'Copy link' }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button type="button" className={secondaryBtn} onClick={async () => {
+      try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { toast.error('Copy didn’t work. Select the link instead.'); }
+    }}>
+      {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />} {copied ? 'Copied' : label}
+    </button>
   );
 }

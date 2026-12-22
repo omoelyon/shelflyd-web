@@ -127,6 +127,14 @@ export interface CustomOrder {
   cancelledAt: string | null;
   cancelReason: string | null;
   late: boolean;
+  /** Set when this is a guest's outfit in an aso-ebi group. */
+  groupId: number | null;
+  groupLabel: string | null;
+  packageName: string | null;
+  measureHow: MeasureHow | null;
+  guestLocation: string | null;
+  /** Whether the order has measurements saved with it (the list views leave the sets out). */
+  measured: boolean;
 }
 
 export interface SaveOrder {
@@ -177,9 +185,15 @@ export interface TrackedOrder {
   stages: OrderStage[];
   updates: OrderUpdate[];
   measurements: MeasureSet[];
-  bank: { bankName: string | null; accountNumber: string; accountName: string | null; note: string | null } | null;
+  bank: BankDetails | null;
   cancelReason: string | null;
+  /** The aso-ebi group this outfit belongs to, if any. */
+  group: string | null;
+  packageName: string | null;
+  measureHow: MeasureHow | null;
 }
+
+export type BankDetails = { bankName: string | null; accountNumber: string; accountName: string | null; note: string | null };
 
 export const customOrdersApi = {
   board: async (): Promise<CustomOrder[]> => (await apiClient.get('/business/custom-orders')).data,
@@ -204,6 +218,149 @@ export const customOrdersApi = {
   paid: async (token: string, what: 'DEPOSIT' | 'BALANCE'): Promise<TrackedOrder> => (await apiClient.post(`/custom-orders/track/${token}/paid`, { what })).data,
   mine: async (): Promise<TrackedOrder[]> => (await apiClient.get('/custom-orders/mine')).data,
 };
+
+// ─── Aso-ebi ────────────────────────────────────────────────────────────────
+
+/** How a guest gives their measurements: saved ones, measured themselves, or in person. */
+export type MeasureHow = 'SAVED' | 'SELF' | 'VISIT';
+
+export interface AsoEbiPackage {
+  key: string;
+  name: string;
+  note: string | null;
+  price: number;
+  fabricByStore: boolean;
+}
+
+export interface AsoEbiStats {
+  joined: number;
+  expected: number | null;
+  paid: number;
+  toConfirm: number;
+  measured: number;
+  waitingToMeasure: number;
+  fabricYards: number | null;
+  due: number;
+  received: number;
+}
+
+export interface AsoEbiGroup {
+  id: number;
+  code: string;
+  status: 'OPEN' | 'CLOSED';
+  open: boolean;
+  joinUrl: string;
+  coordinatorUrl: string;
+  label: string;
+  title: string;
+  groupName: string | null;
+  styleNotes: string | null;
+  photos: string[];
+  eventDate: string | null;
+  joinBy: string | null;
+  readyBy: string | null;
+  coordinatorName: string | null;
+  coordinatorPhone: string | null;
+  expectedCount: number | null;
+  garments: string[];
+  packages: AsoEbiPackage[];
+  payPercent: number;
+  fabricYardsEach: number | null;
+  collectNote: string | null;
+  stats: AsoEbiStats;
+  stages: string[];
+  guests: CustomOrder[];
+  createdAt: string | null;
+}
+
+export interface SaveGroup {
+  title: string;
+  groupName?: string;
+  styleNotes?: string;
+  photos: string[];
+  eventDate?: string | null;
+  joinBy?: string | null;
+  readyBy?: string | null;
+  coordinatorName?: string;
+  coordinatorPhone?: string;
+  expectedCount?: number | null;
+  garments: string[];
+  packages: { name: string; note?: string; price: number; fabricByStore: boolean }[];
+  payPercent: number;
+  fabricYardsEach?: number | null;
+  collectNote?: string;
+}
+
+export interface PublicGroup {
+  code: string;
+  storeName: string;
+  storeSlug: string;
+  storeLogo: string | null;
+  label: string;
+  title: string;
+  groupName: string | null;
+  styleNotes: string | null;
+  photos: string[];
+  eventDate: string | null;
+  joinBy: string | null;
+  readyBy: string | null;
+  coordinatorFirstName: string | null;
+  joined: number;
+  expectedCount: number | null;
+  packages: AsoEbiPackage[];
+  payPercent: number;
+  forms: { name: string; fields: string[] }[];
+  bank: BankDetails | null;
+  collectNote: string | null;
+  open: boolean;
+  closedReason: string | null;
+}
+
+export interface JoinGroup {
+  name: string;
+  phone: string;
+  email?: string;
+  location?: string;
+  packageKey: string;
+  measureHow: MeasureHow;
+  personId?: number | null;
+  sets?: SaveSet[];
+}
+
+export interface CoordinatorView {
+  storeName: string;
+  storeSlug: string;
+  storeLogo: string | null;
+  label: string;
+  eventDate: string | null;
+  joinBy: string | null;
+  joinUrl: string;
+  expectedCount: number | null;
+  joined: number;
+  paid: number;
+  open: boolean;
+  guests: { name: string; packageName: string | null; joinedAt: string | null; paid: boolean; saidPaid: boolean; measured: boolean; cancelled: boolean }[];
+}
+
+export const asoEbiApi = {
+  list: async (): Promise<AsoEbiGroup[]> => (await apiClient.get('/business/aso-ebi')).data,
+  one: async (id: number): Promise<AsoEbiGroup> => (await apiClient.get(`/business/aso-ebi/${id}`)).data,
+  create: async (body: SaveGroup): Promise<AsoEbiGroup> => (await apiClient.post('/business/aso-ebi', body)).data,
+  update: async (id: number, body: SaveGroup): Promise<AsoEbiGroup> => (await apiClient.put(`/business/aso-ebi/${id}`, body)).data,
+  setOpen: async (id: number, open: boolean): Promise<AsoEbiGroup> => (await apiClient.post(`/business/aso-ebi/${id}/status`, { open })).data,
+  moveAll: async (id: number, stage: string, paidOnly: boolean): Promise<AsoEbiGroup> => (await apiClient.post(`/business/aso-ebi/${id}/stage`, { stage, paidOnly })).data,
+  remind: async (id: number): Promise<{ emailed: number; withoutEmail: number }> => (await apiClient.post(`/business/aso-ebi/${id}/remind`)).data,
+
+  // Public: the guests' join link and the coordinator's link.
+  group: async (token: string): Promise<PublicGroup> => (await apiClient.get(`/aso-ebi/${token}`)).data,
+  join: async (token: string, body: JoinGroup): Promise<TrackedOrder> => (await apiClient.post(`/aso-ebi/${token}/join`, body)).data,
+  coordinator: async (token: string): Promise<CoordinatorView> => (await apiClient.get(`/aso-ebi/coordinator/${token}`)).data,
+};
+
+/** The path part of a link the API built (it may point at another host), for moving within the app. */
+export function pathOf(url: string): string {
+  try { return new URL(url).pathname; } catch { return url; }
+}
 
 // ─── Shared helpers ─────────────────────────────────────────────────────────
 

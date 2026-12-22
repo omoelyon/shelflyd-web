@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { Suspense, use, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Copy, Mail, MessageCircle, Pencil, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Check, Mail, MessageCircle, Pencil, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import PageHeader from '@/components/ui/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import ProductImagesField from '@/components/features/products/product-images-field';
 import OrderForm from '@/components/features/custom-orders/order-form';
 import SetCard from '@/components/features/custom-orders/set-card';
-import { Card, Chip, Field, inputCls, orderChips, primaryBtn, secondaryBtn } from '@/components/features/custom-orders/ui';
+import { Card, Chip, CopyButton, Field, inputCls, orderChips, primaryBtn, secondaryBtn } from '@/components/features/custom-orders/ui';
 import { customOrdersApi, dayOf, shortDay, waNumber, type CustomOrder, type SaveOrder } from '@/lib/api/custom-orders';
 import { canOptimizeImage } from '@/lib/image';
 import { formatMoney } from '@/lib/money';
@@ -70,7 +70,7 @@ function OrderDetail({ id }: { id: number }) {
 
   return (
     <div className="max-w-5xl space-y-5">
-      <Link href="/dashboard/custom-orders" className="inline-flex items-center gap-1 text-sm font-semibold text-(--d-accent)"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Job board</Link>
+      <Link href={o.groupId ? `/dashboard/custom-orders/aso-ebi/${o.groupId}` : '/dashboard/custom-orders'} className="inline-flex items-center gap-1 text-sm font-semibold text-(--d-accent)"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {o.groupId ? 'Aso-ebi group' : 'Job board'}</Link>
       <PageHeader title={`${o.customerName} · ${o.title}`} subtitle={`${o.code}${o.readyBy ? ` · ready by ${shortDay(o.readyBy)}` : ''}${o.neededBy ? ` · needed ${shortDay(o.neededBy)}` : ''}`}
         badge={<span className="flex flex-wrap gap-1.5">{orderChips(o).map((c) => <Chip key={c.label} tone={c.tone}>{c.label}</Chip>)}</span>} />
 
@@ -176,6 +176,11 @@ function OrderDetail({ id }: { id: number }) {
               {o.designNotes && <div><dt className="text-xs text-(--d-muted)">Design notes</dt><dd className="whitespace-pre-line">{o.designNotes}</dd></div>}
               <div><dt className="text-xs text-(--d-muted)">Fabric</dt><dd>{o.fabricBy === 'CUSTOMER' ? 'Customer brings it' : 'You supply it'}{o.fabricNote ? ` · ${o.fabricNote}` : ''}</dd></div>
               <div><dt className="text-xs text-(--d-muted)">Customer</dt><dd>{[o.customerName, o.customerPhone, o.customerEmail].filter(Boolean).join(' · ')}</dd></div>
+              {o.groupId && (
+                <div><dt className="text-xs text-(--d-muted)">Aso-ebi</dt><dd>
+                  {[o.packageName, o.guestLocation, o.measureHow === 'SAVED' ? 'Shared saved measurements' : o.measureHow === 'SELF' ? 'Measured themself: check at fitting' : o.measureHow === 'VISIT' ? 'Coming to be measured' : null].filter(Boolean).join(' · ')}
+                </dd></div>
+              )}
               {o.cancelReason && <div><dt className="text-xs text-(--d-muted)">Why it was cancelled</dt><dd>{o.cancelReason}</dd></div>}
             </dl>
             {!open || justMade ? null : <CopyButton text={o.trackUrl} label="Copy tracking link" />}
@@ -195,17 +200,6 @@ function Row({ label, value, good }: { label: string; value: string; good?: bool
       <dt className="text-(--d-muted)">{label}</dt>
       <dd className={cn('tabular-nums', good && 'font-semibold text-emerald-700 dark:text-emerald-300')}>{value}{good ? ' ✓' : ''}</dd>
     </div>
-  );
-}
-
-function CopyButton({ text, label = 'Copy link' }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button type="button" className={secondaryBtn} onClick={async () => {
-      try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { toast.error('Copy didn’t work. Select the link instead.'); }
-    }}>
-      {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />} {copied ? 'Copied' : label}
-    </button>
   );
 }
 

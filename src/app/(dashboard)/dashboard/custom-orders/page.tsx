@@ -120,6 +120,7 @@ function JobCard({ order: o }: { order: CustomOrder }) {
       </div>
       <p className="text-[13px] leading-snug text-(--d-ink-3)">{o.title}</p>
       <div className="flex flex-wrap gap-1.5">
+        {o.groupId && <Chip tone="group">Aso-ebi</Chip>}
         {orderChips(o).map((c) => <Chip key={c.label} tone={c.tone}>{c.label}</Chip>)}
       </div>
     </Link>

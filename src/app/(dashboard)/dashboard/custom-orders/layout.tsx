@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 const TABS = [
   { href: '/dashboard/custom-orders', label: 'Job board', exact: true },
+  { href: '/dashboard/custom-orders/aso-ebi', label: 'Aso-ebi' },
   { href: '/dashboard/custom-orders/measurements', label: 'Measurements' },
   { href: '/dashboard/custom-orders/settings', label: 'Stages and forms' },
 ];
