@@ -135,6 +135,10 @@ export interface CustomOrder {
   guestLocation: string | null;
   /** Whether the order has measurements saved with it (the list views leave the sets out). */
   measured: boolean;
+  /** Set when ordered from one of the store's made-to-measure styles. */
+  styleId: number | null;
+  rush: boolean;
+  rushFee: number | null;
 }
 
 export interface SaveOrder {
@@ -157,6 +161,10 @@ export interface SaveOrder {
 export interface OrderSettings {
   stages: string[];
   depositPercent: number;
+  /** Outfits a week by ready date; null = no limit. Left out when saving = keep as it is. */
+  weeklyCapacity?: number | null;
+  rushPercent?: number;
+  rushMinDays?: number;
 }
 
 export interface TrackedOrder {
@@ -191,6 +199,8 @@ export interface TrackedOrder {
   group: string | null;
   packageName: string | null;
   measureHow: MeasureHow | null;
+  rush: boolean;
+  rushFee: number | null;
 }
 
 export type BankDetails = { bankName: string | null; accountNumber: string; accountName: string | null; note: string | null };
@@ -356,6 +366,92 @@ export const asoEbiApi = {
   join: async (token: string, body: JoinGroup): Promise<TrackedOrder> => (await apiClient.post(`/aso-ebi/${token}/join`, body)).data,
   coordinator: async (token: string): Promise<CoordinatorView> => (await apiClient.get(`/aso-ebi/coordinator/${token}`)).data,
 };
+
+// ─── Made-to-measure styles ─────────────────────────────────────────────────
+
+export interface CustomStyle {
+  id: number;
+  name: string;
+  description: string | null;
+  photos: string[];
+  options: AsoEbiPackage[];
+  garments: string[];
+  workDays: number;
+  listed: boolean;
+  fromPrice: number;
+  /** The first date it can be ready, given the store's weekly capacity. */
+  earliest: string;
+}
+
+export interface SaveStyle {
+  name: string;
+  description?: string;
+  photos: string[];
+  options: { name: string; note?: string; price: number; fabricByStore: boolean }[];
+  garments: string[];
+  workDays: number;
+  listed: boolean;
+}
+
+export interface StyleTerms {
+  depositPercent: number;
+  rushPercent: number;
+  rushMinDays: number;
+  /** Today in the store's time zone, "2026-12-22". */
+  today: string;
+}
+
+export interface StyleOrder {
+  optionKey: string;
+  neededBy?: string | null;
+  name: string;
+  phone: string;
+  email?: string;
+  location?: string;
+  measureHow: MeasureHow;
+  personId?: number | null;
+  sets?: SaveSet[];
+  notes?: string;
+}
+
+export const stylesApi = {
+  mine: async (): Promise<CustomStyle[]> => (await apiClient.get('/business/custom-styles')).data,
+  capacity: async (): Promise<{ weekStart: string; booked: number; capacity: number | null }[]> => (await apiClient.get('/business/custom-styles/capacity')).data,
+  create: async (body: SaveStyle): Promise<CustomStyle> => (await apiClient.post('/business/custom-styles', body)).data,
+  update: async (id: number, body: SaveStyle): Promise<CustomStyle> => (await apiClient.put(`/business/custom-styles/${id}`, body)).data,
+  remove: async (id: number): Promise<void> => { await apiClient.delete(`/business/custom-styles/${id}`); },
+
+  // The store's page.
+  storeStyles: async (slug: string): Promise<{ storeName: string; terms: StyleTerms; styles: CustomStyle[] }> => (await apiClient.get(`/custom-styles/${slug}`)).data,
+  style: async (slug: string, id: number): Promise<{ storeName: string; storeSlug: string; terms: StyleTerms; style: CustomStyle; forms: { name: string; fields: string[] }[] }> =>
+    (await apiClient.get(`/custom-styles/${slug}/${id}`)).data,
+  order: async (slug: string, id: number, body: StyleOrder): Promise<TrackedOrder> => (await apiClient.post(`/custom-styles/${slug}/${id}/order`, body)).data,
+};
+
+/** Adds days to "2026-12-22". */
+export function addDays(ymd: string, n: number): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The same rule the server uses: with time to spare it's promised two days before they need it (never before the
+ * earliest date); sooner than the earliest needs a rush fee and the store's fewest rush days.
+ */
+export function quoteStyle(terms: StyleTerms, earliest: string, neededBy: string | null, price: number):
+  { possible: boolean; rush: boolean; readyBy: string | null; rushFee: number; problem: string | null } {
+  if (!neededBy) return { possible: true, rush: false, readyBy: earliest, rushFee: 0, problem: null };
+  if (neededBy >= earliest) {
+    const r = addDays(neededBy, -2);
+    return { possible: true, rush: false, readyBy: r < earliest ? earliest : r, rushFee: 0, problem: null };
+  }
+  const soonest = addDays(terms.today, Math.max(1, terms.rushMinDays));
+  if (terms.rushPercent <= 0) return { possible: false, rush: false, readyBy: null, rushFee: 0, problem: `The earliest it can be ready is ${shortDay(earliest)}.` };
+  if (neededBy < soonest) return { possible: false, rush: false, readyBy: null, rushFee: 0, problem: `That's too soon. The soonest, with a rush fee, is ${shortDay(soonest)}.` };
+  const r = addDays(neededBy, -1);
+  return { possible: true, rush: true, readyBy: r < soonest ? neededBy : r, rushFee: Math.round((price * terms.rushPercent) / 100), problem: null };
+}
 
 /** The path part of a link the API built (it may point at another host), for moving within the app. */
 export function pathOf(url: string): string {

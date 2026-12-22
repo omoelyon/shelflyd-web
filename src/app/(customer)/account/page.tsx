@@ -14,6 +14,7 @@ import { User, ShoppingBag, ChevronRight, Store, RotateCcw, Sparkles, LayoutDash
 import Link from 'next/link';
 import MyBookings from '@/components/features/bookings/my-bookings';
 import MyCustomOrders from '@/components/features/custom-orders/my-custom-orders';
+import ConfirmEmailCard from '@/components/features/account/confirm-email-card';
 import { displayOrderStatus } from '@/lib/order-status';
 import { orderStatusColors } from '@/lib/constants/status-colors';
 import type { Business } from '@/types';
@@ -42,6 +43,8 @@ export default function AccountPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       <h1 className="text-2xl font-bold text-[#091426]">My Account</h1>
+
+      {user && user.email && !user.emailVerifiedAt && <ConfirmEmailCard email={user.email} />}
 
       {/* Profile */}
       <Card>

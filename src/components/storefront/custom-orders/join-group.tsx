@@ -4,17 +4,17 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, Ruler, Users } from 'lucide-react';
+import { Check, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
-import { asoEbiApi, measurementsApi, shortDay, type MeasureHow, type PublicGroup, type SaveSet } from '@/lib/api/custom-orders';
-import { loginHref } from '@/lib/auth-redirect';
+import { asoEbiApi, shortDay, type PublicGroup } from '@/lib/api/custom-orders';
 import { canOptimizeImage } from '@/lib/image';
 import { formatMoney } from '@/lib/money';
 import { cn, getApiError } from '@/lib/utils';
 import { useAuthStore } from '@/stores/auth.store';
 import { SfLink, useStoreHref } from '../sf-link';
 import { useStorefront } from '../storefront-context';
+import MeasureChooser, { EMPTY_MEASURE, measurePayload, measureProblem, useSavedPeople, type MeasureState } from './measure-chooser';
 
 const field = 'h-12 w-full rounded-xl border border-border bg-background px-3 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
@@ -50,9 +50,8 @@ export default function JoinGroup({ token }: { token: string }) {
 function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
   const router = useRouter();
   const storeHref = useStoreHref();
-  const { isAuthenticated, user } = useAuthStore();
-  const { data: myPeople } = useQuery({ queryKey: ['my-measurements'], queryFn: measurementsApi.mine, enabled: isAuthenticated });
-  const withSets = (myPeople ?? []).filter((p) => p.latest.length > 0);
+  const { user } = useAuthStore();
+  const people = useSavedPeople();
 
   const [pkgKey, setPkgKey] = useState(g.packages.length === 1 ? g.packages[0].key : '');
   // null = not typed yet: show what we know from the account.
@@ -60,23 +59,13 @@ function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
   const [phone, setPhone] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [location, setLocation] = useState('');
-  const [how, setHow] = useState<MeasureHow | ''>('');
-  const [personIdx, setPersonIdx] = useState(0);
-  const [unit, setUnit] = useState<'IN' | 'CM'>('IN');
-  const [values, setValues] = useState<Record<string, Record<string, string>>>({});
+  const [measure, setMeasure] = useState<MeasureState>(EMPTY_MEASURE);
 
   const nameValue = name ?? (user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : '');
   const phoneValue = phone ?? user?.phone ?? '';
   const emailValue = email ?? user?.email ?? '';
   const pkg = g.packages.find((p) => p.key === pkgKey);
   const toPay = pkg ? Math.round((Number(pkg.price) * g.payPercent) / 100) : 0;
-  const chosenPerson = withSets[Math.min(personIdx, Math.max(0, withSets.length - 1))];
-
-  const sets: SaveSet[] = g.forms.map((f) => ({
-    garment: f.name,
-    unit,
-    values: f.fields.map((label) => ({ label, value: (values[f.name]?.[label] ?? '').trim() })).filter((v) => v.value),
-  })).filter((s) => s.values.length > 0);
 
   const join = useMutation({
     mutationFn: () => asoEbiApi.join(token, {
@@ -85,9 +74,7 @@ function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
       email: emailValue.trim() || undefined,
       location: location.trim() || undefined,
       packageKey: pkgKey,
-      measureHow: how as MeasureHow,
-      personId: how === 'SAVED' && chosenPerson ? (chosenPerson.latest[0]?.personId ?? chosenPerson.ids[0]) : undefined,
-      sets: how === 'SELF' ? sets : undefined,
+      ...measurePayload(measure, g.forms, people),
     }),
     onSuccess: (order) => {
       toast.success(`You're in. Pay ${formatMoney(order.deposit)} to confirm your place.`);
@@ -99,10 +86,7 @@ function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
   const missing = !pkg ? 'Choose a package'
     : !nameValue.trim() ? 'Add your name'
     : !phoneValue.trim() ? 'Add your phone number'
-    : !how ? 'Choose how you’ll give your measurements'
-    : how === 'SAVED' && !chosenPerson ? 'Choose saved measurements'
-    : how === 'SELF' && sets.length === 0 ? 'Fill in your measurements'
-    : null;
+    : measureProblem(measure, g.forms, people);
   const pct = g.expectedCount ? Math.min(100, Math.round((g.joined / g.expectedCount) * 100)) : null;
 
   return (
@@ -183,66 +167,7 @@ function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold">3. Your measurements</h2>
-            <div className="space-y-2" role="radiogroup" aria-label="How you'll give your measurements">
-              <Choice active={how === 'SAVED'} onClick={() => setHow('SAVED')} title="Use my saved measurements"
-                note={isAuthenticated ? (withSets.length ? withSets.map((p) => p.name).join(', ') : 'You have none saved on Shelflyd yet') : 'Measurements a tailor saved for you on Shelflyd'}
-                disabled={isAuthenticated && withSets.length === 0} />
-              <Choice active={how === 'SELF'} onClick={() => setHow('SELF')} title="Measure myself" note={g.forms.length ? g.forms.map((f) => f.name).join(', ') : 'With a tape measure'} disabled={g.forms.length === 0} />
-              <Choice active={how === 'VISIT'} onClick={() => setHow('VISIT')} title="I'll be measured in person" note={`Visit ${g.storeName} or agree a measuring visit`} />
-            </div>
-
-            {how === 'SAVED' && !isAuthenticated && (
-              <div className="rounded-2xl bg-muted/50 p-4 text-sm">
-                <p>Sign in to use measurements saved on Shelflyd. Your choices here will need filling in again.</p>
-                <a href={loginHref()} className="mt-2 inline-flex h-10 items-center rounded-xl bg-foreground px-4 font-semibold text-background">Sign in</a>
-              </div>
-            )}
-            {how === 'SAVED' && isAuthenticated && withSets.length > 0 && (
-              <div className="space-y-2">
-                {withSets.length > 1 && (
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Whose measurements">
-                    {withSets.map((p, i) => (
-                      <button key={p.ids.join('-')} type="button" role="radio" aria-checked={personIdx === i} onClick={() => setPersonIdx(i)}
-                        className={cn('h-10 rounded-full px-4 text-sm font-semibold', personIdx === i ? 'bg-foreground text-background' : 'border border-border')}>
-                        {p.name}{p.relation ? ` (${p.relation.toLowerCase()})` : ''}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {chosenPerson && (
-                  <p className="rounded-2xl bg-muted/50 p-4 text-sm">
-                    {chosenPerson.latest.map((s) => `${s.garment} (${s.takenBy})`).join(', ')}. {g.storeName} will be able to see these to sew for you; you can stop sharing later from your account.
-                  </p>
-                )}
-              </div>
-            )}
-            {how === 'SELF' && (
-              <div className="space-y-4 rounded-2xl border border-border p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">Measure over light clothing. It helps to have someone hold the tape.</p>
-                  <div className="flex shrink-0 rounded-lg border border-border p-0.5" role="radiogroup" aria-label="Unit">
-                    {(['IN', 'CM'] as const).map((u) => (
-                      <button key={u} type="button" role="radio" aria-checked={unit === u} onClick={() => setUnit(u)}
-                        className={cn('h-8 rounded-md px-3 text-xs font-semibold', unit === u ? 'bg-foreground text-background' : '')}>{u === 'IN' ? 'inches' : 'cm'}</button>
-                    ))}
-                  </div>
-                </div>
-                {g.forms.map((f) => (
-                  <fieldset key={f.name} className="space-y-2">
-                    <legend className="flex items-center gap-2 font-semibold"><Ruler className="h-4 w-4" aria-hidden="true" />{f.name}</legend>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {f.fields.map((label) => (
-                        <label key={label} className="block space-y-1 text-xs"><span className="text-muted-foreground">{label}</span>
-                          <input value={values[f.name]?.[label] ?? ''} inputMode="decimal" maxLength={8}
-                            onChange={(e) => setValues((v) => ({ ...v, [f.name]: { ...v[f.name], [label]: e.target.value } }))}
-                            className="h-11 w-full rounded-lg border border-border bg-background px-2.5 text-[15px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-primary" /></label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
-                <p className="text-xs text-muted-foreground">Leave out any you&apos;re not sure of. {g.storeName} can check them with you, and they&apos;re saved to your Shelflyd account for next time.</p>
-              </div>
-            )}
+            <MeasureChooser state={measure} onChange={setMeasure} forms={g.forms} people={people} storeName={g.storeName} />
           </section>
 
           <section className="space-y-3 rounded-3xl border border-border p-5">
@@ -265,12 +190,3 @@ function JoinForm({ g, token }: { g: PublicGroup; token: string }) {
   );
 }
 
-function Choice({ active, onClick, title, note, disabled }: { active: boolean; onClick: () => void; title: string; note: string; disabled?: boolean }) {
-  return (
-    <button type="button" role="radio" aria-checked={active} onClick={onClick} disabled={disabled}
-      className={cn('w-full rounded-2xl p-4 text-left disabled:opacity-50', active ? 'border-2 border-primary bg-primary/5' : 'border border-border')}>
-      <span className="block font-semibold">{title}</span>
-      <span className="block text-sm text-muted-foreground">{note}</span>
-    </button>
-  );
-}

@@ -9,11 +9,12 @@ import { customOrdersApi, measurementsApi, type MeasureTemplate } from '@/lib/ap
 import { Card, Field, inputCls, primaryBtn, secondaryBtn } from '@/components/features/custom-orders/ui';
 import { cn, getApiError } from '@/lib/utils';
 
-/** The store's stages (what customers see on their tracking page), its usual deposit, and its measurement forms. */
+/** The store's stages (what customers see on their tracking page), its usual deposit, weekly limit and rush terms, and its measurement forms. */
 export default function CustomOrderSettingsPage() {
   return (
     <div className="max-w-2xl space-y-5">
       <StagesCard />
+      <CapacityCard />
       <FormsCard />
     </div>
   );
@@ -61,6 +62,52 @@ function StagesCard() {
         <input value={pct} onChange={(e) => setPct(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" className={inputCls} />
       </Field>
       <button type="button" className={primaryBtn} disabled={save.isPending || stages.filter((s) => s.trim()).length < 2} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save stages'}</button>
+    </Card>
+  );
+}
+
+/** How many outfits a week, and whether customers can pay to have one sooner. */
+function CapacityCard() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ['custom-order-settings'], queryFn: customOrdersApi.settings });
+  const [cap, setCap] = useState('');
+  const [rush, setRush] = useState('');
+  const [rushDays, setRushDays] = useState('3');
+  const [loadedFrom, setLoadedFrom] = useState<typeof data>();
+  if (data && data !== loadedFrom) {
+    setLoadedFrom(data);
+    setCap(data.weeklyCapacity ? String(data.weeklyCapacity) : '');
+    setRush(data.rushPercent ? String(data.rushPercent) : '');
+    setRushDays(String(data.rushMinDays ?? 3));
+  }
+  const save = useMutation({
+    mutationFn: () => customOrdersApi.saveSettings({
+      stages: data!.stages,
+      depositPercent: data!.depositPercent,
+      weeklyCapacity: Number(cap) || 0,
+      rushPercent: Math.min(200, Number(rush) || 0),
+      rushMinDays: Math.min(60, Math.max(1, Number(rushDays) || 3)),
+    }),
+    onSuccess: (s) => { qc.setQueryData(['custom-order-settings'], s); qc.invalidateQueries({ queryKey: ['custom-capacity'] }); qc.invalidateQueries({ queryKey: ['custom-styles'] }); toast.success('Saved. Ready dates on your store use it now.'); },
+    onError: (e) => toast.error(getApiError(e, 'We couldn’t save it.')),
+  });
+  if (!data) return <Skeleton className="h-48 rounded-2xl" />;
+  return (
+    <Card title="Weekly limit and rush orders">
+      <p className="text-sm text-(--d-muted)">For styles customers order from your store. When a week is full, new orders get the next week&apos;s date.</p>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Outfits a week" hint="Leave empty for no limit">
+          <input value={cap} onChange={(e) => setCap(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" className={inputCls} placeholder="No limit" />
+        </Field>
+        <Field label="Rush fee (%)" hint="Leave empty for no rush orders">
+          <input value={rush} onChange={(e) => setRush(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" className={inputCls} placeholder="30" />
+        </Field>
+        <Field label="Fewest days for a rush">
+          <input value={rushDays} onChange={(e) => setRushDays(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" className={inputCls} />
+        </Field>
+      </div>
+      {Number(rush) > 0 && <p className="text-sm text-(--d-muted)">A customer who needs a ₦60,000 outfit sooner than your earliest date pays ₦{Math.round(60000 * Number(rush) / 100).toLocaleString('en-NG')} more, as long as it&apos;s at least {Math.max(1, Number(rushDays) || 3)} days away.</p>}
+      <button type="button" className={primaryBtn} disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save'}</button>
     </Card>
   );
 }

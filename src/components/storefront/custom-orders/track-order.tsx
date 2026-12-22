@@ -62,6 +62,7 @@ export default function TrackOrder({ token }: { token: string }) {
   return (
     <div className="mx-auto max-w-xl space-y-5 px-4 pb-16 pt-6 sm:pt-10">
       <div>
+        {o.rush && <p className="mb-1 mr-1.5 inline-flex rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:text-amber-200">Rush</p>}
         {o.group && <p className="mb-1 inline-flex rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs font-semibold text-violet-800 dark:text-violet-300">Aso-ebi{o.packageName ? ` · ${o.packageName}` : ''}</p>}
         <p className="text-sm text-muted-foreground">Order {o.code} · {o.title}</p>
         <h1 className="mt-1 text-balance text-2xl font-bold sm:text-3xl">{heading}</h1>
@@ -143,7 +144,7 @@ export default function TrackOrder({ token }: { token: string }) {
         <section className="space-y-3 rounded-3xl border border-border p-5">
           <h2 className="font-bold">Payment</h2>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-muted-foreground">Total</dt><dd className="tabular-nums">{formatMoney(o.total)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Total{o.rush && o.rushFee ? ` (includes ${formatMoney(o.rushFee)} rush fee)` : ''}</dt><dd className="tabular-nums">{formatMoney(o.total)}</dd></div>
             {Number(o.deposit) > 0 && !upfrontInFull && (
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Deposit{o.depositPaidAt ? ` · received ${dayOf(o.depositPaidAt)}` : ''}</dt>

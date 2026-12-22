@@ -176,6 +176,11 @@ function OrderDetail({ id }: { id: number }) {
               {o.designNotes && <div><dt className="text-xs text-(--d-muted)">Design notes</dt><dd className="whitespace-pre-line">{o.designNotes}</dd></div>}
               <div><dt className="text-xs text-(--d-muted)">Fabric</dt><dd>{o.fabricBy === 'CUSTOMER' ? 'Customer brings it' : 'You supply it'}{o.fabricNote ? ` · ${o.fabricNote}` : ''}</dd></div>
               <div><dt className="text-xs text-(--d-muted)">Customer</dt><dd>{[o.customerName, o.customerPhone, o.customerEmail].filter(Boolean).join(' · ')}</dd></div>
+              {(o.styleId || o.rush) && (
+                <div><dt className="text-xs text-(--d-muted)">Ordered from your store</dt><dd>
+                  {[o.packageName, o.rush && o.rushFee ? `rush fee ${formatMoney(o.rushFee)} included` : null, o.guestLocation, o.measureHow === 'SAVED' ? 'Shared saved measurements' : o.measureHow === 'SELF' ? 'Measured themself: check at fitting' : o.measureHow === 'VISIT' ? 'Coming to be measured' : null].filter(Boolean).join(' · ')}
+                </dd></div>
+              )}
               {o.groupId && (
                 <div><dt className="text-xs text-(--d-muted)">Aso-ebi</dt><dd>
                   {[o.packageName, o.guestLocation, o.measureHow === 'SAVED' ? 'Shared saved measurements' : o.measureHow === 'SELF' ? 'Measured themself: check at fitting' : o.measureHow === 'VISIT' ? 'Coming to be measured' : null].filter(Boolean).join(' · ')}

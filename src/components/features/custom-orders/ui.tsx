@@ -59,6 +59,7 @@ export function orderChips(o: CustomOrder): { tone: Tone; label: string }[] {
   const out: { tone: Tone; label: string }[] = [];
   if (o.status === 'CANCELLED') return [{ tone: 'neutral', label: 'Cancelled' }];
   if (o.late) out.push({ tone: 'bad', label: 'Late' });
+  if (o.rush) out.push({ tone: 'warn', label: 'Rush' });
   if (o.paidClaim) out.push({ tone: 'info', label: o.paidClaim === 'DEPOSIT' ? 'Says deposit sent' : 'Says balance sent' });
   if (o.status === 'SENT' && !o.acceptedAt) out.push({ tone: 'neutral', label: 'Waiting for customer' });
   if (!o.depositPaidAt && Number(o.deposit) > 0 && !o.paidClaim) out.push({ tone: 'warn', label: 'Deposit waiting' });

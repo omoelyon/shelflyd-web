@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authApi } from '@/lib/api/auth';
 import { usersApi } from '@/lib/api/users';
+import { verificationApi } from '@/lib/api/verification';
 import { useAuthStore } from '@/stores/auth.store';
 import { handOffToStore, storeHostParam } from '@/lib/store-handoff';
 import { mergeGuestCartIntoServer } from '@/lib/guest-cart-merge';
@@ -68,6 +69,8 @@ function RegisterForm() {
   const copy = COPY[seller ? 'seller' : 'shopper'];
   const { setUser } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
+  // After the account is made: confirm the email with a code before going on.
+  const [verify, setVerify] = useState<{ firstName: string; email: string; sendError: string | null } | null>(null);
 
   const {
     register,
@@ -92,12 +95,12 @@ function RegisterForm() {
       await authApi.register({ ...values, privacyPolicy: true });
       try {
         const { token } = await authApi.login({ email: values.email, password: values.password });
-        return { token, firstName: values.firstName };
+        return { token, firstName: values.firstName, email: values.email };
       } catch {
-        return { token: null, firstName: values.firstName };
+        return { token: null, firstName: values.firstName, email: values.email };
       }
     },
-    onSuccess: async ({ token, firstName }) => {
+    onSuccess: async ({ token, firstName, email }) => {
       if (!token) {
         toast.success('Account created! Please sign in.');
         router.push(`/auth/login${suffix}`);
@@ -109,6 +112,20 @@ function RegisterForm() {
         body: JSON.stringify({ token }),
       });
       setUser(await usersApi.me());
+      // Every new account confirms its email before going on: it's how measurements, orders and receipts reach them.
+      let sendError: string | null = null;
+      try {
+        await verificationApi.send('email');
+      } catch (e) {
+        sendError = getApiError(e, 'We couldn\u2019t send the code right now.');
+      }
+      setVerify({ firstName, email, sendError });
+    },
+    onError: (error) => toast.error(getApiError(error, 'Registration failed.')),
+  });
+
+  /** Where a new account goes once its email is confirmed. */
+  const finish = async (firstName: string) => {
       const store = storeHostParam(searchParams.get('store'));
       if (store && !seller) {
         // Signed up from a store's own domain: go back there, signed in for that store.
@@ -126,9 +143,7 @@ function RegisterForm() {
       window.location.assign(seller
         ? dashboardUrl(sellerNext?.startsWith('/dashboard/') ? sellerNext : '/dashboard/register-business')
         : afterAuthPath(from));
-    },
-    onError: (error) => toast.error(getApiError(error, 'Registration failed.')),
-  });
+  };
 
   return (
     <div className="min-h-screen flex">
@@ -179,6 +194,10 @@ function RegisterForm() {
             </Link>
           </div>
 
+          {verify ? (
+            <VerifyEmailStep email={verify.email} initialError={verify.sendError} onDone={() => finish(verify.firstName)} />
+          ) : (
+          <>
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-foreground">{copy.title}</h1>
             <p className="text-muted-foreground text-sm mt-1">{copy.subtitle}</p>
@@ -270,8 +289,68 @@ function RegisterForm() {
               Sign in
             </Link>
           </p>
+          </>
+          )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The 6-digit code we emailed: entered here to finish signing up. */
+function VerifyEmailStep({ email, initialError, onDone }: { email: string; initialError: string | null; onDone: () => Promise<void> }) {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(initialError);
+  const [sendFailed, setSendFailed] = useState(!!initialError);
+  const [leaving, setLeaving] = useState(false);
+  const go = async () => {
+    setLeaving(true);
+    try { await onDone(); } catch { setLeaving(false); }
+  };
+  const confirm = useMutation({
+    mutationFn: () => verificationApi.confirm('email', code.trim()),
+    onSuccess: async () => { toast.success('Email confirmed.'); await go(); },
+    onError: (e) => setError(getApiError(e, 'That code isn\u2019t right. Check it and try again.')),
+  });
+  const resend = useMutation({
+    mutationFn: () => verificationApi.send('email'),
+    onSuccess: () => { setError(null); setSendFailed(false); toast.success(`We sent a new code to ${email}.`); },
+    onError: (e) => { setError(getApiError(e, 'We couldn\u2019t send the code right now.')); setSendFailed(true); },
+  });
+  const busy = confirm.isPending || leaving;
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-bold text-foreground">Confirm your email</h1>
+        <p className="text-muted-foreground text-sm mt-1">
+          {sendFailed ? <>We couldn&apos;t send a code to <strong className="text-foreground">{email}</strong> yet.</>
+            : <>We sent a 6-digit code to <strong className="text-foreground">{email}</strong>. It expires in 10 minutes.</>}
+        </p>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); if (code.trim().length === 6) confirm.mutate(); }} className="space-y-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="code" className="text-sm font-medium">Code</Label>
+          <Input id="code" value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(null); }}
+            inputMode="numeric" autoComplete="one-time-code" autoFocus placeholder="123456" className="h-12 text-center text-lg tracking-[0.4em] tabular-nums" />
+          {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
+        </div>
+        <Button type="submit" className="w-full h-10 bg-primary text-primary-foreground hover:opacity-90 font-medium" disabled={busy || code.trim().length !== 6}>
+          {busy ? 'Confirming…' : 'Confirm email'}
+        </Button>
+      </form>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <button type="button" onClick={() => resend.mutate()} disabled={resend.isPending || busy} className="font-medium text-primary hover:underline disabled:opacity-50">
+          {resend.isPending ? 'Sending…' : sendFailed ? 'Send the code' : 'Send a new code'}
+        </button>
+        <span className="text-xs text-muted-foreground">Not there? Check spam or promotions.</span>
+      </div>
+      {sendFailed && (
+        <p className="text-xs text-muted-foreground">
+          Email isn&apos;t going out right now. You can{' '}
+          <button type="button" onClick={go} disabled={busy} className="font-medium text-primary underline">confirm it later</button>{' '}
+          from your account.
+        </p>
+      )}
     </div>
   );
 }
